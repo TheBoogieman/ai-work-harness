@@ -114,6 +114,12 @@ enforcement claim the repository cannot cash.
   claim, not a fact — the proof is BYTE-IDENTICAL OUTPUT (a change that alters a
   printed string can never produce it); "an existing guard already catches it"
   is never asserted — that guard is SHOWN failing against the pre-fix code.
+- *Its limit.* ONE GUARD PER DEFECT, ON THE SHIPPED BEHAVIOUR THAT BROKE. A
+  guard is not itself guarded: no guard for a guard, none for a demo helper or a
+  fixture, none for prose (the exemptions above). Extend the case that already
+  covers the behaviour before adding a new one, and keep a guard to the size of
+  the defect. The suite exists to stop regressions in what an estate runs, not to
+  grow.
 - *Why it exists.* A guard that has never been run to failure is
   indistinguishable from a guard that CANNOT fail, because green is what both
   look like from the outside; only an executed red tells them apart. (The decision

@@ -137,6 +137,15 @@ carries every hand-off, waits on CI through your host's PR notifications, and
 brings you only what needs you. It approves, merges or pushes only on your
 word in that session (below); without it, it asks you.
 
+**Tests and review comments.** Each repository's own rules decide its testing:
+write them in its contributor file or its runbook (Repo Workflows), and the
+agents follow them there and nowhere else. Where a repository states none, the
+agents run the checks that already exist and write no new test unless you ask;
+they may suggest one in a line. After a pull request opens they watch its checks
+and its review comments. A check their change broke they fix. A review finding,
+from an automated reviewer or a person, they explain to you with the smallest fix
+proposed, or the reason it can be left alone, and they fix nothing until you say.
+
 Which constitution sections each agent reads: the reading list in
 [AGENTS.md](../AGENTS.md#your-reading-list).
 

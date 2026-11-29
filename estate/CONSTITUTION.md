@@ -975,6 +975,19 @@ agent.
 - Run commands and make small corrections directly when that saves a round trip;
   record each correction under the next prompt's `Context the planner already
   verified` so the implementer's picture stays true.
+- Take the testing rule from the repository, never from the harness: its
+  contributor file or its delivery runbook ([§9.2](#92-pipeline-and-repo-pages))
+  says what a change owes. Where it states none, run the checks that already exist
+  (its CI, or the local suite the runbook names) and have no new test written
+  unless the operator asks; suggest one in a line when it would earn its place.
+  One repository's rule is never carried into another.
+- After a pull request opens, watch it through the host's notifications, never a
+  polling loop: its checks and its review comments. A check the change broke is
+  put right in the next prompt. A finding from a review of the pull request, an
+  automated reviewer's or a person's, is explained to the operator in plain words
+  with the smallest fix proposed, or the reason it can be left alone; none is
+  fixed until the operator says so, and none is answered with a test larger than
+  the finding.
 - Own the record: invoke `ticket-scribe` for each completed milestone, and
   `check-scribe` / `knowledge-keeper` only through their gates (§4.2, §7.1);
   maintain Work Map links (§9.1); call `recall` or `doc-writer` when they

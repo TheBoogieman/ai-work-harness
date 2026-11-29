@@ -39,7 +39,9 @@ running anything.
      sets. Write the exact error or question and what you would do, then go on
      with every step that does not depend on it.
 
-   Do not improve what you were not asked to change.
+   Do not improve what you were not asked to change, and write no test the
+   prompt did not ask for: the repository's own rules, which the prompt states,
+   decide what a change owes.
 2. **Write only:** your output file `Tickets/<ticket>/Agent-Output/NN-<slug>.md`
    (same `NN-<slug>.md` as the prompt), bulky logs as
    `Tickets/<ticket>/Logs/NN-<topic>.txt`, the repo files the prompt

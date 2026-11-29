@@ -78,8 +78,12 @@ memory of the old one.
 6. **Configuration and parameters.** Hardcoded values that belong in configuration,
    parameters that are accepted but ignored, defaults that are wrong for another
    environment, a setting that cannot be changed without a code change.
-7. **Tests and rollback.** Whether the tests would fail if the change were wrong,
-   and whether the change can be undone.
+7. **Tests and rollback.** Whether the tests the repository's own rules ask for
+   exist and would fail if the change were wrong, and whether the change can be
+   undone. Where the repository asks for no test, a missing one is an
+   improvement at most, unless the change cannot be verified any other way. Ask
+   for the smallest thing that closes a finding, never a test larger than the
+   defect.
 
 ## Evidence
 

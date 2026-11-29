@@ -155,6 +155,25 @@ finds a plan in the ticket follows it and does not plan again.
 6. **Go on to the plan's next prompt.** Bring the operator in when the plan has
    to change or a decision is theirs.
 
+## Tests and review findings
+
+- **The repository's own rules decide its testing** (§11.2). Read them at
+  pick-up, in its contributor file or its runbook, and state them in the prompt.
+  Where it has none: have the checks that already exist run (its CI, or the
+  local suite the runbook names) and put no new test in a prompt unless the
+  operator asks. You may suggest one in a line, with the reason. Never carry a
+  testing rule from one repository into another, and the harness has none of its
+  own to bring.
+- **After a pull request opens, watch it** through the host's notifications,
+  never a polling loop: its checks and its review comments. A check your change
+  broke goes into the next prompt.
+- **A finding from a review of the pull request** (an automated reviewer's or a
+  person's): explain it to the operator in plain words, propose the smallest fix
+  or say why it can be left alone, and wait. Fix none of them until the operator
+  says so, in either way of working, and never answer a small finding with a
+  large test. Every finding gets an answer, even when the answer is "leave it,
+  because".
+
 ## The review gate
 
 The `reviewer` is a separate agent that trusts nothing you hand it (§11.4). It
@@ -168,13 +187,13 @@ autonomous run you start it yourself.
    in which repo and files, by what mechanism). Give it no argument for the plan.
    A plan that is one small correction needs no design check.
 2. **Review, after implementation and before the PR.** The `reviewer` gets the
-   ticket path and the branch or diff. When the repo opens a draft PR early (a
-   guard that must be seen failing in CI), the review comes before the PR is
-   marked ready. It runs again whenever the branch changes after it passed.
+   ticket path and the branch or diff. When the repo opens a draft PR early (its
+   own rules ask for a test seen failing in CI, say), the review comes before the
+   PR is marked ready. It runs again whenever the branch changes after it passed.
 3. **Answer every blocking finding by its number**, in the next implementer
    prompt or in your reply to the reviewer: fixed (and where), or disputed (and
-   why, with evidence). Have the fixes implemented, then the reviewer runs
-   again. There is no round cap.
+   why, with evidence). Have the fixes implemented, each the smallest change
+   that closes its finding, then the reviewer runs again. There is no round cap.
 4. **The loop ends** when the verdict is PASS or PASS WITH IMPROVEMENTS, or when
    the operator unblocks a finding in their own words. Neither you nor the
    `orchestrator` can waive one. Tell the user the verdict, each finding you

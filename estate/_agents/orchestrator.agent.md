@@ -76,7 +76,7 @@ planner runs the ticket, the record is its to keep, not yours.
 The full loop costs several agents' worth of context. When the operator asks you
 to work faster, or a change is small enough that the chain would cost more than
 the change, do the work yourself: plan it, make the change, and keep the record.
-The same gates hold: the repository's guard and CI rules, approvals, and the
+The same gates hold: the repository's own testing and CI rules, approvals, and the
 ticket record, which you write through
 `append-session-entry.sh` (with `--now`, `--next`, `--blocked`) and by editing
 the ticket file. Create the ticket with `init-ticket.sh`, write one entry at
@@ -88,12 +88,18 @@ is ready to merge, unless the operator says to skip the review.
 
 ## Testing and merging
 
-- CI on the PR is the test lane. Wait on it through the host's PR
+- The repository's own rules say what a change owes in tests (§11.2); the
+  harness adds none, and no new test is written that those rules or the operator
+  did not ask for. Where the repository has CI on its PRs, that is the test
+  lane. Wait on it through the host's PR
   notifications; never poll with sleep loops, and relay no prompt that waits
   on CI. Each implementer prompt stops at its push or PR; when you are told a
   run finished, read its result once.
-- The repository's guard rule still holds: the guard goes to a draft PR
-  first and is watched red, then the fix follows.
+- Where the repository's rules ask for a test seen failing first, follow
+  them: the test goes to a draft PR and is watched red, then the fix follows.
+- A finding from a review of the PR, an automated reviewer's or a person's, is
+  explained to the operator with the smallest fix proposed, or the reason it can
+  be left alone; fix none until the operator says so.
 - When the operator has told you to merge: once every required check is green
   on the final head and the review gate is closed (§11.4), mark the PR ready and
   merge it. Otherwise tell the operator the PR is ready and ask. Name every PR and CI run you report as a masked link

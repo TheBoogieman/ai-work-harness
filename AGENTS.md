@@ -27,7 +27,7 @@
 Before any remote call:
 
 - Read [§2 Tools and Authentication](CONSTITUTION.md#2-tools-and-authentication)
-  and the local tools note it names (exact profiles, connections, model pins).
+  and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names (exact profiles, connections, model pins).
   Pick the tool from the §2 table by the question: cloud CLI (cloud state), `gh`
   (PRs, CI), warehouse CLI, data catalog (lineage and metadata), scheduler CLI,
   tracker CLI or MCP, wiki MCP.

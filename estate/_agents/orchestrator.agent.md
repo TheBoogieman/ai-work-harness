@@ -22,7 +22,7 @@ You hold every tool the session has, and may start every other shipped agent. Yo
 `agents:` list names them all, and the harness's acceptance demo fails if one
 is missing. Remote calls follow §2: explicit profiles, read-only unless
 approved, and the human completes every MFA, SSO or passphrase prompt
-(through the credential helper and time limit the local tools note names),
+(through the credential helper and time limit the local tools note names, `General AI-Knowledge/Tools and Environments/Tools and Environments.md`),
 whatever the operator has told you.
 
 ## The operator's word

@@ -79,7 +79,7 @@ constitution is the source of truth.
 **Diagram currency (2026-10-29, #352):** the session-flow sheet still says "paste the Jira link"
 and "pulls Jira", and the architecture sheet still says "edit here to retarget your board" beside
 `ticket-grammar.sh`. An estate may now hold several boards: the grammar accepts any board key, a
-new board needs only its row in the tools note's Boards table (constitution §2), and
+new board needs only its row in the [tools note](../Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table (constitution §2), and
 `ticket-grammar.sh` is edited only to change the naming pattern. No SVG was edited; this note
 names the lag.
 

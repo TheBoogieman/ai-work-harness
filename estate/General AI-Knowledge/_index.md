@@ -8,6 +8,7 @@ the task, then follow its link. Mutable operational facts still need live checks
 - [Human knowledge and repo workflows](../General%20Human%20Knowledge/_index.md) - choose build, branch, deployment and environment steps.
 - [Craft skills](Skills/_index.md) - find guidance before writing SQL, transforms or scripts, and the `Doc-*` targets `doc-writer` writes to.
 - [Harness design](AI%20Harness/DESIGN.md) - understand the harness machinery and diagram currency.
+- [Tools and Environments](Tools%20and%20Environments/Tools%20and%20Environments.md) - read before any remote call, before starting a ticket and before a sign-in: this seat's tools, profiles, boards and sign-in route (CONSTITUTION §2). Ships blank; fill it in.
 
 Add one relative Markdown link and a specific "read before" trigger for each
 new reusable topic. Update the existing topic instead of creating another owner.

@@ -6,7 +6,7 @@
 >
 > **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
-> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local tools note it names. Read-only by default; the human completes MFA/SSO; secrets never reach the model.
+> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; the human completes MFA/SSO; secrets never reach the model.
 >
 > **Check retention (STRICT):** routine verification is ephemeral. Preserve only an observed result that passes the [Durable Evidence Gate](#42-durable-evidence-gate) in the ticket's `Checks/checks_master.ipynb`; most searches, probes and validation runs never enter a notebook.
 
@@ -92,7 +92,7 @@ Ticket folders live **outside** the VS Code multi-repo workspace (`GitHub/<your>
 
 ## 2. Tools and Authentication
 
-> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note under `General AI-Knowledge/` (for example `Tools and Environments/`), routed from its index, with per-tool setup notes beside it. This section owns the rules; that note owns the facts.
+> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note, [Tools and Environments](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md), routed from the General AI-Knowledge index, with per-tool setup notes beside it. A fresh install lays down a blank copy; it is the estate's own from then on. This section owns the rules; that note owns the facts.
 
 Use available tools for task-relevant authoritative facts before asking the user
 to paste output. They are optional adapters, not harness dependencies. Pick the
@@ -1158,7 +1158,7 @@ for every other agent, which the operator may change like a pin. See the
 
 Run by `ticket-init`; every step below is also the by-hand fallback. Invoked with the tracker link:
 
-1. Resolve the link's board from the tools note's Boards table ([§2](#2-tools-and-authentication)): its row names the tracker to read and the identity rule. An estate with no table has one board, which applies as before; a link from a board with no row is asked about, never guessed. Then pull the full tracker issue — summary, description, acceptance criteria, comments, and the epic/parent one level up. Follow [§2](#2-tools-and-authentication). If the tracker is unreachable, fill Background/Scope with `TODO` markers from the interview instead of failing — a content fallback; identity and naming are handled separately below.
+1. Resolve the link's board from the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table ([§2](#2-tools-and-authentication)): its row names the tracker to read and the identity rule. An estate with no table has one board, which applies as before; a link from a board with no row is asked about, never guessed. Then pull the full tracker issue — summary, description, acceptance criteria, comments, and the epic/parent one level up. Follow [§2](#2-tools-and-authentication). If the tracker is unreachable, fill Background/Scope with `TODO` markers from the interview instead of failing — a content fallback; identity and naming are handled separately below.
 2. Before creating anything, search for that exact tracker identity across existing ticket names, including earlier months. Resume an existing ticket; do not allocate a second folder. Present a short digest and ask the three kickoff questions: (a) the ticket **in the user's own words**, (b) **non-negotiables**, (c) repo(s). Reuse answers already provided; do not ask the user to repeat them.
 3. Follow [§9 Context Discovery](#9-context-discovery): inspect matching workflow/knowledge indexes, pipeline pages and related tickets before proposing work. Keep at most three directly relevant links and one-line reasons; report a bounded negative search honestly.
 4. For each repo, suggest 2-3 branch names following its documented workflow (fallback `feature/<BOARD>-<num>_<short-slug>`). Record the user's choice only. The init agent never creates branches or edits code repos.
@@ -1508,7 +1508,7 @@ A file that differs from both the old and the new source is listed for the opera
 A contract the upgrade creates takes the estate's model pins, never a `PICK-A-*`
 placeholder. The levelling report gives one line per merged file: what came in, what
 of the estate's was kept, and how each conflict was decided. The commit levelled to is
-recorded as one **last levelled** line in the tools note (§2), which no upgrade ships or
+recorded as one **last levelled** line in the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) (§2), which no upgrade ships or
 merges, so the next levelling has its base. The procedure, its commands and its traps
 live in the `Estate-Levelling` skill, which whoever levels reads first.
 
@@ -1558,7 +1558,7 @@ sourced by both the validator and `harness-status`, so editing that one line mov
 both tools together. Then update the template ticket name and the example in §3.
 
 **A second board is not a new scheme.** The default pattern already accepts any board key
-without a hyphen, so adding a board changes nothing here: give it a row in the tools note's
+without a hyphen, so adding a board changes nothing here: give it a row in the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s
 Boards table ([§2](#2-tools-and-authentication)) and start its first ticket. Edit the pattern
 only for a name the default cannot parse, such as the hyphenated key below.
 

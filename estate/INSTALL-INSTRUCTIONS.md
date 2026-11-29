@@ -182,7 +182,7 @@ Re-running `install.sh` serves three different intents, each with its own home:
   stays your (or your assistant's) deliberate act via `AI-SETUP-PROMPT.md`, on the record.
   A board key the estate does not hold yet is not a change: an estate may hold several
   boards and the grammar already accepts it, so the re-run prints a NOTE pointing at your
-  tools note's Boards table (CONSTITUTION §2) instead, and the summary lists every board
+  [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table (CONSTITUTION §2) instead, and the summary lists every board
   the estate's tickets carry.
 - **Complete or repair** (add or fix estate files): run `install.sh` from your
   **source checkout**, targeting the estate (`bash estate/install.sh ~/Work`). The estate's
@@ -262,6 +262,13 @@ Re-running `install.sh` serves three different intents, each with its own home:
   walkthrough for every closed ticket. Now the closer writes one when you ask
   ("close it, with a walkthrough", or once for a session), and the audit no longer
   lists closed tickets without one as gaps.
+
+  **The tools note.** A fresh install lays down a blank
+  [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md),
+  the file CONSTITUTION §2 has agents read before any remote call. An upgrade never
+  creates a record, so an estate installed before the template shipped does not get
+  one: if you already keep such a note, nothing changes; if you keep none, copy the
+  template from the source and fill it in.
 
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the

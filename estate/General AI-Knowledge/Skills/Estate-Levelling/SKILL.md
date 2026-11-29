@@ -24,7 +24,7 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
 - Confirm with the operator the estate root (it holds `CONSTITUTION.md`, `AGENTS.md`, `_agents/`,
   `Tickets/`) and the source checkout. A source checkout on a feature branch is switched to `main`
   only when its working tree is clean.
-- Read the estate's **last levelled** line in its tools note (§2). It names the source commit this
+- Read the estate's **last levelled** line in its [tools note](../../Tools%20and%20Environments/Tools%20and%20Environments.md) (§2). It names the source commit this
   estate was last levelled to: the merge base for every file below. No line: prove the base (step 5).
 - Approvals follow AGENTS.md rule 8.
 

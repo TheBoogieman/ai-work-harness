@@ -80,7 +80,7 @@ Anything marked *swappable* degrades gracefully if you differ.
   the acceptance demo, and afterwards only if you parse design workbooks with
   `parse-workbook.py`.)
 - **An issue tracker, or several** — any works (*swappable*): Jira, GitHub
-  Issues or another. Each board you work from gets a row in your tools note's
+  Issues or another. Each board you work from gets a row in your [tools note](estate/General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s
   Boards table (constitution §2); the template's `PROJ` key is only an example.
   `ticket-init` degrades to template-with-TODOs when a tracker is unreachable.
 - **Your real code lives under `GitHub/`** in the workspace (a folder of

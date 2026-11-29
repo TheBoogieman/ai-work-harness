@@ -53,7 +53,7 @@ Check each named tool exists before relying on it; if it is absent, degrade grac
 (residual constraints declared, never assumed). The harness adds no craft-quality gate.
 
 - `gh pr view <n> --repo <owner/repo> --json state,mergedAt,url` — PR state to quote (read-only).
-- The tracker's CLI or MCP server named in the tools note (CONSTITUTION §2) — post the approved comment; when
+- The tracker's CLI or MCP server named in the [tools note](../../Tools%20and%20Environments/Tools%20and%20Environments.md) (CONSTITUTION §2) — post the approved comment; when
   it is absent, return the text for the user to post.
 
 Last reviewed: 2026-11-13

@@ -113,7 +113,7 @@ running anything.
    only the relevant lines, with their line numbers, into the output.
 8. **Authentication (§2):** when a command asks for MFA, SSO, a passkey or a
    passphrase, run it through the credential helper and time limit the local
-   tools note names (agent shells may have no interactive terminal), say in chat
+   tools note names (`General AI-Knowledge/Tools and Environments/Tools and Environments.md`; agent shells may have no interactive terminal), say in chat
    "Please complete the <MFA dialog / browser sign-in / sign-in prompt>", then
    wait for the command to finish. If the time limit expires, report it and do not retry
    while a prompt is open. Never loop retries, switch profile or environment, or

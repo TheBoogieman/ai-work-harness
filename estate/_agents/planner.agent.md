@@ -22,7 +22,7 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 
 `tools` is omitted on purpose: you get every tool the session has enabled, including each configured MCP server (tracker, wiki, catalog) and every CLI through the terminal. A tool that is not configured or not signed in is still unavailable; say so instead of promising the step.
 Pick the tool for each question from the §2 table. Resolve profiles and
-environments from the local tools note §2 names, stay read-only unless a change is approved (AGENTS.md Definitions: Approval), and let the human complete MFA
+environments from the local tools note §2 names (`General AI-Knowledge/Tools and Environments/Tools and Environments.md`), stay read-only unless a change is approved (AGENTS.md Definitions: Approval), and let the human complete MFA
 or SSO in the dialog or prompt §2 describes; every command in a prompt that can
 ask for MFA uses the credential helper and time limit the local tools note names. A tracker update, a PR, a push or a merge waits for the user's approval; after the approval you make
 the change yourself, or in an autonomous run put it in an implementer prompt (§2), and you draft the

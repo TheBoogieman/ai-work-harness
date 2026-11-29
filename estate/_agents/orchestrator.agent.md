@@ -124,9 +124,10 @@ is ready to merge, unless the operator says to skip the review.
 - A finding from a review of the PR, an automated reviewer's or a person's, is
   explained to the operator with the smallest fix proposed, or the reason it can
   be left alone; fix none until the operator says so.
-- Where the estate's settings say `Agents merge: never` (§2), you never merge:
-  once the checks are green and the review gate is closed, mark the PR ready and
-  tell the operator it is theirs to merge. Otherwise, when the operator has
+- Where the estate's settings say `Agents merge: never` (§2), you never merge.
+  Once the checks are green and the review gate is closed, mark the PR ready if
+  the run is autonomous; by hand, ask the operator first. Either way, tell them
+  it is theirs to merge. Otherwise, when the operator has
   told you to merge, or the run is autonomous and they
   named no stop before the merge: once every required check is green
   on the final head and the review gate is closed (§11.4), mark the PR ready and

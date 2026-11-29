@@ -129,7 +129,7 @@ whole list.
 | Line in the tools note | What it does | With no such line |
 |---|---|---|
 | `Walkthroughs: always` | Every closed ticket gets a walkthrough ([§14.1](#141-walkthrough-document)), and the estate audit treats a closed ticket without one as a gap ([§15](#15-estate-audit-procedure)). The operator may still say "skip it" for one ticket. | A walkthrough is written on request: `ticket-closer` closes a ticket without one unless the operator asks for one on that ticket. |
-| `Agents merge: never` | No agent working from this estate merges a pull request, in any repository: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. A run ends with the pull request green, marked ready and waiting, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
+| `Agents merge: never` | No agent working from this estate merges a pull request, in any repository: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. An autonomous run ends with the pull request green, marked ready and waiting, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
 
 - **A setting only limits, or chooses between behaviours this constitution already describes.** It
   never grants an agent authority, and it never holds prose, a condition or a quotation.

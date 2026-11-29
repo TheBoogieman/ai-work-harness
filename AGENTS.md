@@ -35,10 +35,7 @@ Before any remote call:
   need no permission: run them and say what you ran. A change waits for the
   user's approval; after it, the agent that asked makes the change itself, a
   tracker post, a PR or a push included.
-- A sign-in the tools note sets up to complete by itself (a cached session, a
-  keychain helper, a service profile) just runs: use it, and do not ask the human
-  to sign in by hand. Only a prompt that needs a person is theirs: for MFA, SSO,
-  passkeys and passphrases, leave the prompt visible, ask the human to
+- MFA, SSO, passkeys, passphrases: leave the prompt visible, ask the human to
   complete it, wait, then resume the same command. Where agent commands have no
   interactive terminal, use the route the tools note names (a dialog or keychain
   helper, or the host's secure sign-in prompt if it has one) inside the time

@@ -141,11 +141,7 @@ a tool is unavailable, state the limit and the next useful action.
   agent that asked makes the change itself, a tracker post, a PR or a push
   included; it does not hand the user a draft and send them elsewhere. Do not run
   unrelated services on every task.
-- **The human authenticates, where a person is needed.** A sign-in the tools note
-  sets up to complete by itself (a cached session, a keychain helper, a service
-  profile) just runs: use the configured route, do not stop for it, and do not ask
-  the human to sign in by hand. What stays theirs is the prompt only a person can
-  answer. For MFA, passkeys, SSO or key passphrases, leave the
+- **The human authenticates.** For MFA, passkeys, SSO or key passphrases, leave the
   terminal, system or browser prompt visible and ask the human to complete it
   directly (for example "Please enter the MFA code in the dialog"). Some agent
   hosts run commands without an interactive terminal (stdin is not a TTY), so a

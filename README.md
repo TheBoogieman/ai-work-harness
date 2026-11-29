@@ -289,7 +289,8 @@ telling lives in `CONSTITUTION.md` (Part II) or the home named inline.
   pipeline-page gaps) that feeds the `estate-auditor`; CONSTITUTION §15.
 - `anchor-style.py` — rewrites section links between GitHub slugs
   (`#42-durable-evidence-gate`) and Obsidian heading text
-  (`#4.2%20Durable%20Evidence%20Gate`); `--check` reports unresolved links.
+  (`#4.2%20Durable%20Evidence%20Gate`); `--check` fails on an unresolved link or
+  one in the other style. An estate keeps one style, recorded at install.
 - `tracker-sweep.sh` — board-vs-estate drift through a pluggable, tracker-agnostic
   fetch seam that fails open offline; the seam is documented in the script's header.
 - `make-context-pack.sh` — scrubbed, disposable zip of the harness for external

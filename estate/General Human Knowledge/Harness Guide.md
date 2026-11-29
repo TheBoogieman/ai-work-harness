@@ -341,6 +341,10 @@ stay generic either way.
 Nothing in the harness needs Obsidian; this recipe makes an estate easier to browse in it. Obsidian keeps its
 settings in the estate's `.obsidian/` folder, which the estate does not track, so set these once per machine.
 
+0. **Strict line breaks** (Settings → Editor → Strict line breaks): turn it on. The shipped files are
+   wrapped at a fixed width, and without it Obsidian shows a line break at every wrap, which reads as a
+   break after every link. Section links follow the estate's recorded style (`git config
+   harness.linkstyle`, CONSTITUTION §6.1); in `obsidian` style every one of them opens in Obsidian.
 1. **Excluded files** (Settings → Files and links → Excluded files): `GitHub/`, `_retired/`, the Python
    environment folder (for example `venv_global/`) and your assistant's settings folder (for example
    `.claude/`). Code checkouts otherwise fill the graph with notes that are not records.

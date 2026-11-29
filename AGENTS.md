@@ -71,10 +71,12 @@ Before any remote call:
    (§6.1 Links). Every estate file a ticket names is linked, and every file you
    create for a ticket is linked from it before you finish; the entry helper links
    prompts, outputs and reviews by itself, and every other retained file of the
-   ticket folder under its Ticket files section (§6.1 Links). Section links use GitHub-style slugs
-   (`CONSTITUTION.md#42-durable-evidence-gate`); after editing links run
-   `python3 _harness/scripts/anchor-style.py --to github --check <files>`. An estate
-   read in Obsidian may convert to its form with `--to obsidian` instead.
+   ticket folder under its Ticket files section (§6.1 Links). Section links are in the estate's one style, which
+   `git config harness.linkstyle` names: `obsidian`, the heading as written
+   (`CONSTITUTION.md#4.2%20Durable%20Evidence%20Gate`), or `github`, a slug
+   (`CONSTITUTION.md#42-durable-evidence-gate`). After editing links run
+   `python3 _harness/scripts/anchor-style.py --to <that style> --check <files>`;
+   it fails on a link in the other style (§6.1 Links).
 6. Completed ticket work ends with one `ticket-scribe` entry from the parent agent.
    Non-ticket work writes no ticket log. After link changes run
    `python3 _harness/scripts/check-work-map.py` once (warning-only).

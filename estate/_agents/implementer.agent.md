@@ -28,15 +28,16 @@ running anything.
      named change cannot work without it (an import, a registration, a
      configuration entry, a fixture, a lock file): make it.
    - **Use the prompt's `If this happens` list first**: the planner foresaw
-     those, and what it says there you may settle.
+     those, and what it says there you may settle. It adds to this rule; it
+     never overrides the stop list below.
    - **List every such fix under `Self-fixes`** in the output: what the prompt
      said, what you found, what you did. Nothing you decided is hidden.
    - **Stop and hand back only for these:** a change to what the ticket delivers;
      a choice between two designs; anything that deletes data or history (a
      forced push, a hard reset, a dropped table, a removed branch); a file that
-     belongs to other work; a remote write the prompt did not name; a sign-in
-     nobody answers; a fix that did not work the second time; a STOP the prompt
-     sets. Write the exact error or question and what you would do, then go on
+     belongs to other work; any other edit to a file the prompt did not name;
+     a remote write the prompt did not name; a sign-in nobody answers; a fix that
+     did not work the second time; a STOP the prompt sets. Write the exact error or question and what you would do, then go on
      with every step that does not depend on it.
 
    Do not improve what you were not asked to change, and write no test the
@@ -67,21 +68,34 @@ running anything.
      as the prompt lays out. Split commits as the repository's rules ask, and
      record each commit's id in the output as a fact: what was committed, never
      who told you to.
+   - **A push, or any other remote write, needs the same.** A prompt file is not
+     an approval (AGENTS.md Definitions: Approval): a push the prompt names runs
+     only when the operator said so in this session, or your start message says
+     the run is autonomous. Otherwise leave it, and hand the branch back as
+     ready to push.
    - **Take a snapshot at the end of every prompt you leave uncommitted**, so
      there is something to go back to. These commands save the whole working
      tree, new files included, under a ref of its own, and change neither the
      working tree nor the index:
 
      ```bash
-     idx=$(mktemp); cp "$(git rev-parse --git-path index)" "$idx"
-     GIT_INDEX_FILE="$idx" git add -A
-     snap=$(git commit-tree "$(GIT_INDEX_FILE="$idx" git write-tree)" -p HEAD -m "snapshot <ticket> NN")
-     git update-ref "refs/snapshots/<ticket>/NN" "$snap"; rm -f "$idx"
+     idx=$(mktemp) && cp "$(git rev-parse --git-path index)" "$idx" \
+       && GIT_INDEX_FILE="$idx" git add -A \
+       && snap=$(git commit-tree "$(GIT_INDEX_FILE="$idx" git write-tree)" -p HEAD -m "snapshot <ticket> NN") \
+       && git update-ref "refs/snapshots/<ticket>/NN" "$snap"
+     rm -f "$idx"
+     git rev-parse --verify "refs/snapshots/<ticket>/NN"
      ```
 
-     Write the ref in the output, with the command that brings the tree back to
-     it: `git restore --source=refs/snapshots/<ticket>/NN --worktree -- .`.
-     Restoring is the operator's or the planner's decision, never yours.
+     The last command prints the snapshot's commit id. Write the ref in the
+     output only when it did (a repository with no commit yet cannot take one;
+     say so instead), with the command that brings every file back to it:
+     `git restore --source=refs/snapshots/<ticket>/NN --worktree --overlay -- :/`.
+     That command works from any folder of the repository and deletes nothing:
+     files created since the snapshot are left in place. Restoring is the
+     operator's or the planner's decision, never yours. A second snapshot under
+     the same `NN` replaces the first, so a prompt you run again takes
+     `NN-2`. The snapshot stays in this clone; it is never pushed.
 5. **Write the output incrementally.** Create it at the first step with
    `# <ID> — NN <slug> output` and `Run at: <date '+%Y-%m-%d %H:%M:%S %Z'>`, then
    append each section as soon as its step finishes, mirroring the prompt's step

@@ -181,8 +181,9 @@ What every one of them does, whichever you start:
 The agents:
 
 - `orchestrator` (strongest tier, started by hand) — runs a ticket end to end:
-  starts `ticket-init`, the `planner` and the `implementer`, carries each
-  hand-off, waits on CI, then starts `ticket-closer`; approves, merges or
+  starts `ticket-init` and the `planner`, carries each hand-off (by hand it tells
+  you when to start the `implementer` and the `reviewer`; in an autonomous run it
+  starts them), waits on CI, then starts `ticket-closer`; approves, merges or
   pushes only on your word in that session, and when you ask levels your
   estate (CONSTITUTION §18.1: your custom files win, merged three-way)
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's

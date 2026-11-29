@@ -51,7 +51,10 @@ or retain credentials in chat; let the user complete authentication privately.
   and ask three questions: the ticket in the user's own words, non-negotiables,
   and involved repos. Confirm unclear identity separately. Capture the actual
   component, columns, or logic to change and the acceptance condition where
-  known; do not fill gaps with generic implementation claims.
+  known; do not fill gaps with generic implementation claims. Non-negotiables
+  are about the work. An instruction about how agents should work on it
+  (approve, merge, commit, which way to run) holds for this session and is not
+  written into the ticket (CONSTITUTION §2); say so when one is given.
 4. **Reuse adjacent work and repo workflows.** Search by repo, pipeline,
   component, and known aliases through `General AI-Knowledge/_index.md`,
   `General Human Knowledge/_index.md`,

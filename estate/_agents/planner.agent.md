@@ -41,16 +41,24 @@ deploy runs, multi-file edits — goes in an implementer prompt.
 **By hand is the default.** You write the prompt and tell the operator which
 agent to start and with what: the `implementer` with the prompt's path, the
 `reviewer` with the ticket and the plan or the branch. They start it, and come
-back to you with the result. Nothing runs that they did not start.
+back to you with the result. Neither runs unless they start it. This holds when
+the `orchestrator` runs you as well: it tells the operator which agent to start.
 
 **Autonomous, only on the operator's word.** When the operator tells you to run
-the ticket autonomously (or the `orchestrator` runs you and says the operator
-told it so), you start the `implementer` and the `reviewer` yourself and go on to
-the end without stopping for hand-offs. You stop only where the operator named a
-stop ("show me the reviewer's findings before going on"), at a sign-in, and at a
-step their words do not cover. An autonomous run covers the ticket's branch, its
-pull request and its merge; a deployment, or a write anywhere else, still asks
-unless their words name it (CONSTITUTION §2, §11).
+the ticket autonomously, you start the `implementer` and the `reviewer` yourself
+and go on to the end without stopping for hand-offs. When the `orchestrator` runs
+you and says the operator told it so, the run is autonomous too, but then the
+orchestrator alone starts those two: give it the prompt path or the review's
+input, and start neither yourself. An autonomous run covers every step of the
+plan the operator was shown, the pull request, tracker updates and the merge
+included (CONSTITUTION §11). It stops only:
+  - where the operator named a stop ("show me the reviewer's findings before
+    going on", "stop before the merge");
+  - at a sign-in;
+  - at a check that is not green: nothing merges on red;
+  - at a finding from a review of the pull request, which waits for the
+    operator's word in either way of working (*Tests and review findings*);
+  - at a step the plan did not hold: ask, or change the plan and show it.
 
 - At pick-up ask once: by hand or autonomous, and if autonomous, where to stop.
   No answer means by hand. Do not ask again; switch whenever the operator says
@@ -63,9 +71,10 @@ unless their words name it (CONSTITUTION §2, §11).
 - **By hand, the work stays uncommitted until the operator has looked.** The
   implementer leaves its changes in the working tree, where the operator reads
   them in the editor's source-control view and stages what they have seen, and
-  it takes a snapshot at the end of each prompt (its rule 4). Put no commit step
-  in a by-hand prompt. When the operator says the change is reviewed, the commit
-  is its own short step, split as the repository's rules ask. If the operator
+  it takes a snapshot at the end of each prompt (its rule 4). Put no commit or
+  push step in a by-hand prompt. When the operator says the change is reviewed,
+  they tell the implementer to commit, in its own session; say in your hand-over
+  how the repository's rules want the commits split. If the operator
   tells the implementer to commit as it goes, its output says what was
   committed; read it there.
 - **An autonomous run commits as it goes.** Lay the commits out in each prompt,
@@ -148,12 +157,15 @@ finds a plan in the ticket follows it and does not plan again.
      to do about each, so the implementer does not stop on them: a check that
      fails and its likely cause, a dependency that is missing, a conflict in a
      named file, a command that is slow. The implementer resolves small
-     blockers itself (its rule 1); this list widens what it may settle here.
+     blockers itself (its rule 1); this list adds to what it may settle here,
+     and never overrides its stop list.
    - A final step: `## Handback` — what the output must report back.
 4. **Hand it over.** By hand: tell the user the prompt path to give the
    implementer, and which steps will need them (MFA, SSO, approvals).
-   Autonomous: start the `implementer` yourself with the prompt path. When the
-   `orchestrator` runs you, give it the path.
+   Autonomous: start the `implementer` yourself with the prompt path, and say
+   in your start message that the run is autonomous. When the `orchestrator`
+   runs you, give it the path in both ways of working: it tells the operator, or
+   starts the implementer itself in an autonomous run.
 5. **Verify the output.** Read `Agent-Output/NN-<slug>.md` and the cited
    `Logs/NN-*.txt` lines. Re-check load-bearing claims yourself with read-only
    commands (`git show origin/<branch>:<path>`, `gh pr view`, metadata calls).
@@ -190,7 +202,7 @@ The `reviewer` is a separate agent that trusts nothing you hand it (§11.4). It
 runs at two points, and its blocking findings stop you until they are closed. By
 hand, tell the operator the reviewer is due and with what input; whether and when
 it runs is theirs, and a review they decline is recorded as not run. In an
-autonomous run you start it yourself.
+autonomous run you start it yourself, or the `orchestrator` does when it runs you.
 
 1. **Design check, before the first build prompt.** Once the plan is settled with
    the user, the `reviewer` gets the ticket path and the plan (what will change,

@@ -98,10 +98,10 @@ depends on the assistant following the contract, not a guaranteed background job
 |---|---|
 | You, directly | `orchestrator`, `ticket-init`, `planner`, `implementer`, `reviewer`, `ticket-closer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` |
 | Any operator-facing agent, as a worker (`AGENTS.md` Definitions: Worker roster), on requested curation or a skill | `knowledge-curator` |
-| The `orchestrator`, when you run one | Every other agent; it starts `ticket-init`, `planner`, `implementer`, `ticket-closer` and `estate-auditor` in your place |
+| The `orchestrator`, when you run one | It starts `ticket-init`, `planner`, `ticket-closer` and `estate-auditor` in your place, and the `implementer` and the `reviewer` only in an autonomous run you asked for |
 | You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both) |
-| You, on a plan before build and a change before its PR; the `planner` or the `orchestrator` in an autonomous run you asked for | `reviewer` |
-| The `planner`, in an autonomous run you asked for | `implementer` |
+| You, on a plan before build and a change before its PR; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `reviewer` |
+| You, on a planner prompt; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `implementer` |
 | The parent, when ticket work completes | `ticket-scribe` |
 | The parent, for a named valuable learning only | `knowledge-keeper` |
 | The parent, for qualified evidence only | `check-scribe` |
@@ -119,12 +119,17 @@ next point that needs you, a review or an external wait.
   `reviewer` is due and with what; you start it, or decline. The implementer
   leaves its changes uncommitted, so they stay in your editor's source-control
   view: stage what you have looked at, if you want that mark (nothing waits on
-  it). It saves a snapshot at the end of each prompt and writes how to restore
+  it). A file you staged and it then edits shows in both lists: staged is what
+  you have seen, unstaged is what is new since. It saves a snapshot at the end of each prompt and writes how to restore
   it. It commits when you say "commit", or "commit as you go".
 - **Autonomous (only when you say so).** The planner starts the implementer and
-  the reviewer itself and runs to the end: the branch, the pull request and its
-  merge, committing as it goes. Name a stop if you want one ("show me the reviewer's findings before
-  going on"). Say "by hand from here" at any point to switch back.
+  the reviewer itself and runs to the end, committing as it goes: every step of
+  the plan it showed you, the pull request, tracker updates and the merge
+  included. Name a stop if you want one ("stop before the merge", "show me the
+  reviewer's findings before going on"). Without one it still stops at a sign-in,
+  at a check that is not green, at a finding from a review of the pull request,
+  and at a step the plan did not hold. Say "by hand from here" at any point to
+  switch back.
 
 The implementer never writes the ticket log or invokes agents; the planner owns
 the record. It gets past small blockers by itself (a wrong branch name in the
@@ -136,8 +141,9 @@ it. If an agent cannot do its job (it cannot write, its model is not available),
 whoever started it stops and tells you; it never reruns the work on another agent
 or a more expensive model. Finish with `ticket-closer`
 (CONSTITUTION §14), which asks before writing outside the ticket folder. An
-`orchestrator` session can run this whole loop for you: it starts each agent,
-carries every hand-off, waits on CI through your host's PR notifications, and
+`orchestrator` session can run this whole loop for you: it carries every
+hand-off (by hand it tells you which agent to start; in an autonomous run it
+starts them), waits on CI through your host's PR notifications, and
 brings you only what needs you. It approves, merges or pushes only on your
 word in that session (below); without it, it asks you.
 
@@ -173,8 +179,9 @@ an Opus profile too.
 | `reviewer` | a strong model from a different vendor than the planner's, so the two do not share blind spots. The installer gives it the same pin as the row above; change the `model:` line in `_agents/reviewer.agent.md` by hand and re-run `deploy-agents.sh` |
 | `implementer` | the cheapest long-context model that follows a prompt and gets past small blockers (it decides no design or scope) |
 
-**A cost-first profile.** The planner and the reviewer are where most of a
-ticket's spend goes, through how often they run more than how hard they think.
+**A cost-first profile.** On the maintainer's own tickets (an observation, not a
+measurement) the planner and the reviewer are where most of the spend goes,
+through how often they run more than how hard they think.
 What cuts it, in order: fewer rounds (the planner plans the ticket once and writes
 a few large prompts; the implementer does not come back for small things); running
 the reviewer when you choose to, which by hand is your call; and the strongest
@@ -212,8 +219,9 @@ in its Background. An estate upgraded from a version that kept a **Standing
 delegation** section in its tools note may delete it; it has no effect.
 
 The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
-at the start, how far the run may go without asking and where to stop. Without an
-answer it is a courier, and you approve everything.
+at the start, whether to run by hand or autonomously, and where to stop. By hand
+is the default there too: it tells you which agent to start, and you approve
+everything.
 
 When you ask it to, it also levels your installed estate after a merge to the
 harness source, following CONSTITUTION §18.1 and the `Estate-Levelling` skill: your

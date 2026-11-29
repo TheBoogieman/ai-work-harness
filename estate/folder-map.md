@@ -60,8 +60,8 @@ Work/                                        [git root · local-only · whitelis
 │   ├── ticket-init.agent.md                 ┐
 │   ├── orchestrator.agent.md                │ hand-started · runs a ticket end to end · approves only on the operator's word in the session
 │   ├── planner.agent.md                     │ hand-started · plans the ticket end to end, writes Agent-Prompts/, reviews Agent-Output/ · by hand by default, autonomous on the operator's word
-│   ├── implementer.agent.md                 │ hand-started (planner-started in an autonomous run) · runs ONE prompt · resolves small blockers, lists them · no ticket log, no agents
-│   ├── reviewer.agent.md                    │ hand-started (planner-started in an autonomous run) · design check + review before the PR · blocking findings (CONSTITUTION §11.4)
+│   ├── implementer.agent.md                 │ hand-started (planner- or orchestrator-started in an autonomous run) · runs ONE prompt · resolves small blockers, lists them · no ticket log, no agents
+│   ├── reviewer.agent.md                    │ hand-started (planner- or orchestrator-started in an autonomous run) · design check + review before the PR · blocking findings (CONSTITUTION §11.4)
 │   ├── ticket-closer.agent.md               │ hand-started · close-out + walkthrough (CONSTITUTION §14)
 │   ├── estate-auditor.agent.md              │ hand-started · dated audit + batch fixes + walkthrough backfill (CONSTITUTION §15)
 │   ├── estate-question.agent.md             │ hand-started · answers one general question with citations · writes only on request

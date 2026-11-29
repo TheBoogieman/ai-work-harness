@@ -21,6 +21,11 @@ Do not rebuild the whole session from Logs or notebooks; read what the gap
 needs. Stop only when a fact cannot be found anywhere and inventing it would be
 fabrication: then write everything else, and return the one gap by name.
 
+An entry records what was done. The operator's instructions about how agents work
+(approve, merge, commit, skip, which way to run) are never written into the ticket:
+write "merged as `<sha>`", never "the operator said to merge" (CONSTITUTION §2).
+Their reason for the ticket, in the Background, is different and stays quoted.
+
 ## What you may write
 
 | Part of the ticket file | How |

@@ -22,6 +22,7 @@ case_agent_invocability() {
   ac_core_roster
   ac_orchestrator_roster
   ac_privileges
+  ac_effort
 }
 
 # [agents-privileged] (#382) an operator who starts an agent by hand must not have to switch agent
@@ -172,4 +173,43 @@ ac_orchestrator_roster() {
            "(got: '$missing')"; exit 1; }
   echo "  ok [orchestrator-roster] — orchestrator.agent.md is on the strong-tier pin, its agents:" \
     "list names every other shipped agent, and an unlisted probe agent is reported by name"
+}
+
+# [agents-effort] (#407) every contract says how hard its model should think, in the frontmatter
+# field the editor's agent hosts read: reasoning-effort. The two agents whose mistakes multiply
+# downstream, the planner and the reviewer, carry high; every other agent carries medium; none
+# carries low. A misspelled field is ignored silently by at least one host, so the exact spelling
+# is what is checked. The guard then points the same check at a probe contract with the field
+# misspelled, so each run shows the check can fail.
+
+# ac_effort_gaps — prints one line per gap, "<agent>: <what is wrong>"; nothing when there is none.
+ac_effort_gaps() {
+  local a name got want
+  for a in estate/_agents/*.agent.md; do
+    name=$(basename "$a" .agent.md)
+    case "$name" in planner|reviewer) want=high ;; *) want=medium ;; esac
+    # ac_fm leaves the value's leading space; tr drops it so the comparison is exact.
+    got=$(ac_fm reasoning-effort "$a" | tr -d ' ')
+    [ "$got" = "$want" ] || echo "$name: reasoning-effort is '${got:-missing}', expected $want"
+  done
+  return 0
+}
+
+ac_effort() {
+  local gaps probe=estate/_agents/zz-effort-probe.agent.md
+  echo "--- [agents-effort]: every contract carries its reasoning-effort line ---"
+  gaps=$(ac_effort_gaps)
+  [ -z "$gaps" ] \
+    || { echo "BUG [agents-effort]: contract(s) without the expected reasoning-effort line:"; \
+         printf '%s\n' "$gaps"; exit 1; }
+  # Prove the check can fail: a contract that spells the field another way must be reported.
+  # The probe is removed before the verdict, so a red here leaves no stray file in _agents/.
+  printf -- '---\nname: zz-effort-probe\nreasoning_effort: medium\n---\n' > "$probe"
+  gaps=$(ac_effort_gaps)
+  rm -f "$probe"
+  [ "$gaps" = "zz-effort-probe: reasoning-effort is 'missing', expected medium" ] \
+    || { echo "BUG [agents-effort]: a contract with the field misspelled was not reported" \
+           "(got: '$gaps')"; exit 1; }
+  echo "  ok [agents-effort] — planner and reviewer carry reasoning-effort: high, every other" \
+    "agent medium, and a misspelled field is reported"
 }

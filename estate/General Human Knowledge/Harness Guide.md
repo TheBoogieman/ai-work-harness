@@ -53,6 +53,7 @@ work: fall back to a scoped search of ticket headers and knowledge indexes.
 python3 _harness/scripts/check-work-map.py            # human-readable notes
 python3 _harness/scripts/check-work-map.py --json     # counts and findings
 python3 _harness/scripts/check-work-map.py --strict   # exit 1 on findings; manual use only
+python3 _harness/scripts/check-work-map.py --history  # older-entry link notes per ticket, for an audit
 ```
 
 Its notes also cover the `repos` / `pipelines` frontmatter (CONSTITUTION §9.2): a document of a kind that
@@ -63,8 +64,10 @@ not list itself (`FRONTMATTER_MISMATCH`), and a block it cannot read or a YAML c
 
 It also notes links outside the estate that are not masked (CONSTITUTION §6.1, "Links"): a web
 address left in prose (`BARE_URL`, an autolink included) and a pull request named by number without a
-link (`UNLINKED_PR`), one note per file with a count. Code, frontmatter, earlier audits and every
-Session Log entry but the newest are ignored. Tracker keys, comments, wiki pages and DAG runs are not
+link (`UNLINKED_PR`), one note per file with a count. Code, frontmatter and earlier audits are
+ignored. The same two in older Session Log entries are one note for the whole estate with counts
+(`OLDER_ENTRY_LINKS`), so a long history does not fill every session start; `--history` lists them per
+ticket for an audit, and each is repaired as CONSTITUTION §6 says. Tracker keys, comments, wiki pages and DAG runs are not
 matched; the writing agents link them when they found the address, and leave the plain name when
 they did not.
 

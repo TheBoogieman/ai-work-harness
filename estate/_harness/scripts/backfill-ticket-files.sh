@@ -14,14 +14,20 @@
 #
 # WHAT IT WRITES, per ticket with something to do:
 #   1. AI-Knowledge/_index.md: the missing link on each entry and tombstone (ticket-files.py
-#      --index --write). An entry with no file, or a tombstone whose note cannot be found, is
-#      reported and left as it is: a link to nothing would claim a file exists.
+#      --index --write).
 #   2. ONE new Session Log entry through append-session-entry.sh, which links the Iterations files,
 #      refreshes the Ticket files section and adds the header's agent pointer (the links to
 #      AGENTS.md and CONSTITUTION.md) when the header lacks it, in the same write. The entry is what keeps the
 #      validator green: a ticket file that changes with no new entry is a FAIL. No older entry,
 #      Current State line or other section changes, so a closed ticket stays closed.
 # If the entry is refused, the index is put back as it was and the ticket is reported as skipped.
+#
+# A TICKET IT CANNOT FINISH IS SKIPPED WHOLE. An index entry with no file, or a tombstone whose
+# promoted note cannot be found, cannot be linked: a link to nothing would claim a file exists.
+# Nothing is written for that ticket, not even the entry, because the entry would mark the ticket
+# changed and the validator would then fail it for a gap this script cannot close. The ticket is
+# named as SKIPPED with the line at fault, and the run ends non-zero, so a person puts the line
+# right and runs this again.
 # Linking a file is navigation: nothing here reads a file's contents or says what a step produced.
 #
 # IDEMPOTENT. A second run finds nothing to do and writes nothing.
@@ -64,6 +70,15 @@ while IFS= read -r name; do
   set -e
   if [ "$idx_rc" -ge 2 ] || [ "$sec_rc" -ge 2 ]; then
     printf 'SKIPPED: %s — %s\n' "$name" "$(printf '%s\n%s\n' "$idx_out" "$sec_out" | grep -m1 'REFUSED' || true)"
+    skipped=$((skipped + 1)); continue
+  fi
+  # A line of the index that cannot be linked needs a person; see the header. The first such line
+  # is the reason given, and every one is printed by the report line below on the next run too.
+  unlinkable=$(printf '%s\n' "$idx_out" | grep -m1 '^UNLINKED:' || true)
+  if [ -n "$unlinkable" ]; then
+    printf '%s\n' "$idx_out" | grep '^UNLINKED:' | tail -n +2 || true
+    printf 'SKIPPED: %s — nothing written: its knowledge index has a line that cannot be linked (%s). Put the line right, then run this again.\n' \
+      "$name" "${unlinkable#UNLINKED: "$name" AI-Knowledge/_index.md }"
     skipped=$((skipped + 1)); continue
   fi
   # Problems and skips the probes found are reported whether or not anything else changes.

@@ -541,7 +541,21 @@ def report(name: str, summary: dict):
         print(f"NOTE: {name} — no '# ' title heading, so the header's rules pointer was not added")
 
 
+def utf8_output():
+    """Print UTF-8 with LF line ends, whatever the platform's code page is.
+
+    On Windows, Python encodes what it prints to a pipe in the ANSI code page (cp1252 on a western
+    seat) and ends lines with CR LF. The shell helpers read these lines: an em dash in another
+    encoding never matched their patterns, so the backfill counted nothing, and a file name the code
+    page cannot hold raised UnicodeEncodeError and refused the entry. A name that is not valid
+    Unicode at all (a stray byte on Linux) is printed escaped rather than failing."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+
+
 def main(argv: list[str]) -> int:
+    utf8_output()
     arguments = argparse.ArgumentParser(description="Link every retained ticket file from its ticket file.")
     arguments.add_argument("ticket", type=Path, help="the ticket file, Tickets/<t>/<t>.md")
     arguments.add_argument("--write", action="store_true", help="write the change (atomic); default is a dry run")

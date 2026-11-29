@@ -166,8 +166,8 @@ report_unlinked() {
     [[ -z "$ref" ]] && continue
     if [[ "$ref" == *" (tombstone)" ]]; then
       echo "FAIL: $name tombstone '${ref% (tombstone)}' in _index.md has no link to the promoted note." \
-           "Fix: append ' — [Read promoted note](<relative path to the note>)', or run" \
-           "_harness/scripts/backfill-ticket-files.sh."
+           "Fix: append ' — [Read promoted note](<relative path to the note>)' to that line. If the" \
+           "promoted note has moved or is gone, correct the '(promoted -> ...)' topic or restore the note first."
     else
       echo "FAIL: $name index entry '$ref' in _index.md has no link to its note." \
            "Fix: write it as '- $ref — [Read note]($ref) — <what it covers> — <when to read it>', or run" \

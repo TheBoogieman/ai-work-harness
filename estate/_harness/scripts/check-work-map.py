@@ -822,7 +822,21 @@ class Observer:
                              "complete": not self.findings}}
 
 
+def utf8_output():
+    """Print UTF-8 with LF line ends, whatever the platform's code page is.
+
+    On Windows, Python encodes what it prints to a pipe in the ANSI code page (cp1252 on a western
+    seat) and ends lines with CR LF. The shell helpers read these lines: an em dash in another
+    encoding never matched their patterns, so the backfill counted nothing, and a file name the code
+    page cannot hold raised UnicodeEncodeError and refused the entry. A name that is not valid
+    Unicode at all (a stray byte on Linux) is printed escaped rather than failing."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+
+
 def main() -> int:
+    utf8_output()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2],
                         help="estate root (defaults to this script's estate)")

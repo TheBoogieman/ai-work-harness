@@ -687,8 +687,9 @@ class Observer:
                 if hits:
                     self.note(code, path, LINK_MESSAGES[code].format(n=len(hits)),
                               text.count("\n", 0, hits[0].start()) + 1)
-            # The same two patterns in the older entries of a ticket file (#410). Only ticket files
-            # have a Session Log; for anything else history_only() leaves nothing to match.
+            # The same two patterns in the older entries of a ticket file (#410). Only a ticket file's
+            # Session Log is a log of entries, so every other document stops here, whatever headings
+            # it happens to carry.
             if path not in self.tickets:
                 continue
             older = without_links(history_only(body))

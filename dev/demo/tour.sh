@@ -76,8 +76,7 @@ tour_deploy() {
 # other's save and BOTH restores then took the wrong file — the mechanical reason the "never
 # overlap demo runs" instruction had to exist. ONE variable feeds BOTH the save and the restore
 # below, so the pair cannot drift into a half-fix that randomises the save and leaves the restore
-# pointing at the old location, which would be worse than the original defect. The [no-fixed-temp]
-# case scans this file (and every other file of the suite) to keep that true.
+# pointing at the old location, which would be worse than the original defect.
 tour_break_restore() {
   local dw_bak_dir dw_bak
   bash estate/_harness/scripts/harness-status.sh
@@ -88,8 +87,7 @@ tour_break_restore() {
   mv "$dw_bak" "$HARNESS_AGENT_DEPLOY_DIR/doc-writer.agent.md"
   rm -rf "$dw_bak_dir"
   # This line is the RESTORE's own check: status must read healthy again, and under set -e a
-  # failure here aborts the demo. The [no-fixed-temp] case proves the save path was private; this
-  # proves the file landed back.
+  # failure here aborts the demo. It proves the file landed back.
   bash estate/_harness/scripts/harness-status.sh >/dev/null && echo "healthy after fix"
 }
 

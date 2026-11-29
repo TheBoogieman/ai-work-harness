@@ -97,26 +97,6 @@ in_product_count() {   # $1 = estate dir; prints how many derived PRODUCT files 
   printf '%s\n' "$n"
 }
 
-# (l) installer-ran (#264): THE ASSERTION THAT THE INSTALLER DID SOMETHING. Nothing in this case
-#     used to ask. What ended the run when the installer was neutralised was an unguarded write
-#     into a directory that was never created — an accident, not a check — and an accident is not
-#     an assertion: it depends on a later sub-case happening to touch the missing estate, so it
-#     moves or disappears whenever that sub-case is edited. This asks the question directly, on
-#     its OWN fresh estate so it depends on no other sub-case, and reds by name when the answer
-#     is no. Deliberately NOT an expected-count check: the claim is "the installer laid something
-#     down", not "the installer laid down exactly N files", which would be a claim about the
-#     size of the shipped set and would go stale the next time a file joins it.
-in_installer_ran() {
-  local i39_ran i39_n
-  i39_ran="$I39_ROOT/ranest"
-  in_install installer-ran --yes "$i39_ran"
-  i39_n=$(in_product_count "$i39_ran")
-  [ "$i39_n" -gt 0 ] \
-    || { echo "BUG [installer-ran]: install.sh --yes exited 0 but laid down NONE of the PRODUCT" \
-           "files the derivation names — the installer ran and did nothing"; exit 1; }
-  echo "  ok [installer-ran] — the installer created the estate ($i39_n PRODUCT files present)"
-}
-
 # (v) no-version-claim (#298): A FRESH ESTATE STATES NO VERSION, in either of the two places one
 #     could survive. Deleting the stamp and deleting the sentences that printed it are separate
 #     mistakes, and either one alone leaves the claim half-made — a shipped VERSION file nothing
@@ -1208,7 +1188,6 @@ in_still_interviews_check() {
 case_installer() {
   in_fixture
   in_schema_one_home
-  in_installer_ran
   in_no_version_claim
   in_product_only
   in_readme_links

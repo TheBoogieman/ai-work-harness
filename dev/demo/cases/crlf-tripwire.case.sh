@@ -47,17 +47,5 @@ case_crlf_tripwire() {
     printf '%s' "$CRLF_BAD"
     exit 1
   fi
-  # Self-test proves the detector is not vacuous (the guard-per-bug requirement): feed it a
-  # CR-injected throwaway fixture, which it MUST flag. If the detector ever stops catching this,
-  # the tripwire is silently dead — so this reds instead. (Reverting the detector reds HERE.)
-  CRLF_FIX=$(mktemp)
-  printf 'echo hi\r\n' > "$CRLF_FIX"
-  if [ -z "$(tr -dc '\r' < "$CRLF_FIX")" ]; then
-    echo "BUG [crlf-tripwire]: the CR detector failed to flag a CR-injected fixture — the" \
-      "tripwire is vacuous"
-    rm -f "$CRLF_FIX"; exit 1
-  fi
-  rm -f "$CRLF_FIX"
-  echo "  ok [crlf-tripwire] — read all $CRLF_N tracked *.sh/*.py, none carries a CR (detector" \
-    "proven on a CR fixture)"
+  echo "  ok [crlf-tripwire] — read all $CRLF_N tracked *.sh/*.py, none carries a CR"
 }

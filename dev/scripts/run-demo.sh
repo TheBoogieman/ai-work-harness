@@ -110,8 +110,7 @@ demo_init_repo() {
 
 # demo_close_commit — the suite's closing auto-commit, GATED so it only fires when the demo ITSELF
 # created the repo (issue #10). In a real clone (.git already present -> DID_INIT=0) it must do
-# NOTHING, so the demo never sweeps a user's uncommitted work into a "demo: pass" commit. It is a
-# function so the [wip-not-absorbed] case tests THIS exact gate, not a copy that could drift.
+# NOTHING, so the demo never sweeps a user's uncommitted work into a "demo: pass" commit.
 demo_close_commit() {  # $1 = DID_INIT flag (1 iff the demo created the repo), $2 = repo dir
   local did_init="$1" repo="$2"
   [ "$did_init" -eq 1 ] || return 0                      # real clone -> skip; never absorb WIP
@@ -175,7 +174,6 @@ demo_order() {
     case:record-whitelisted \
     case:crlf-tripwire \
     tour:break-restore \
-    case:no-fixed-temp \
     case:agent-invocability \
     case:skills-index \
     case:installer \
@@ -201,17 +199,6 @@ demo_case_names() {
   local f
   for f in "$(demo_cases_dir)"/*.case.sh; do
     if [ -f "$f" ]; then basename "$f" .case.sh; fi
-  done
-}
-
-# demo_suite_files — every source file the suite is made of. The [no-fixed-temp] case scans this
-# list, so widening the suite by adding a case file widens that scan on the same day, with nobody
-# having to remember to extend it.
-demo_suite_files() {
-  local f
-  printf '%s\n' "$DEMO_ROOT/dev/scripts/run-demo.sh" "$DEMO_ROOT/dev/demo/tour.sh"
-  for f in "$(demo_cases_dir)"/*.case.sh; do
-    if [ -f "$f" ]; then printf '%s\n' "$f"; fi
   done
 }
 

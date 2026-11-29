@@ -57,6 +57,10 @@ diffs before every write:
    ticket-folder format, warn me it will break the harness and show exactly
    what would have to change — never rename or edit my tickets for me.
 
+Then open `General AI-Knowledge/Tools and Environments/Tools and Environments.md`, the blank tools note
+CONSTITUTION §2 names, and fill in with me what applies to this seat: the tools and the exact profile for
+each, the boards, the sign-in route and time limit, the model pins. Never a secret.
+
 Non-goals: no orchestrator agents, no dashboards, no self-healing, no remote on
 this repo, no changes inside `GitHub/`. Propose anything beyond this in a plan
 and wait.

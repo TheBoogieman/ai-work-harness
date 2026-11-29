@@ -182,7 +182,7 @@ Re-running `install.sh` serves three different intents, each with its own home:
   stays your (or your assistant's) deliberate act via `AI-SETUP-PROMPT.md`, on the record.
   A board key the estate does not hold yet is not a change: an estate may hold several
   boards and the grammar already accepts it, so the re-run prints a NOTE pointing at your
-  tools note's Boards table (CONSTITUTION §2) instead, and the summary lists every board
+  [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table (CONSTITUTION §2) instead, and the summary lists every board
   the estate's tickets carry.
 - **Complete or repair** (add or fix estate files): run `install.sh` from your
   **source checkout**, targeting the estate (`bash estate/install.sh ~/Work`). The estate's
@@ -258,6 +258,19 @@ Re-running `install.sh` serves three different intents, each with its own home:
   upgrade, and, in an estate read in Obsidian, `anchor-style.py --to obsidian` over your living
   documents. It needs `python3`.
 
+  **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
+  walkthrough for every closed ticket. Now the closer writes one when you ask
+  ("close it, with a walkthrough", or once for a session), and the audit no longer
+  lists closed tickets without one as gaps.
+
+  **The tools note.** A fresh install lays down a blank
+  [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md),
+  the file CONSTITUTION §2 has agents read before any remote call. An upgrade never
+  creates a record, so an estate installed before the template shipped does not get
+  one: if you already keep such a note, nothing changes, as long as the General
+  AI-Knowledge index routes to it; if you keep none, copy the
+  template from the source and fill it in.
+
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the
   three-way merge of every file your estate customised (CONSTITUTION §18.1), and
@@ -266,8 +279,8 @@ Re-running `install.sh` serves three different intents, each with its own home:
   [the Estate-Levelling skill](General%20AI-Knowledge/Skills/Estate-Levelling/SKILL.md)
   first, which carries the whole runbook (proving the base commit, the merges, the
   traps, the last levelled line in your tools note), and it shows you every merge as
-  a diff before writing it. Without a standing delegation it acts as a courier and
-  brings each approval to you.
+  a diff before writing it. Unless you tell it otherwise in that session it acts as
+  a courier and brings each approval to you.
 
 ## Hook activation caveat
 
@@ -362,7 +375,10 @@ point against their current documentation.
   "Host compatibility", says in which form). Give the Claude Code
   copies their own models by the Harness Guide's tiers. On a Copilot plan whose
   picker offers only Auto, pin `Auto`: every Copilot agent then runs on that one
-  model.
+  model. The `reasoning-effort:` line maps to a subagent file's `effort:` field
+  (read 2026-11-29 in that assistant's subagent reference, values `low` to `max`;
+  not verified on a live session); a field spelled any other way is ignored without
+  an error.
 - **Keeping the adapter on the record.** The estate's whitelist `.gitignore` ignores
   every adapter file (`CLAUDE.md`, `.claude/`). To version the ones you write, add
   them once with `git add -f <path>`: an ignore rule never untracks a tracked file,

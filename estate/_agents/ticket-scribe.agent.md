@@ -2,6 +2,7 @@
 name: ticket-scribe
 description: "Use after completed ticket work, or when the operator says \"log this\": keep the ticket file true — record the component, fields and logic changed, append one concise outcome delta and refresh Now/Next/Blocked in the same command."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---
@@ -20,6 +21,11 @@ Do not rebuild the whole session from Logs or notebooks; read what the gap
 needs. Stop only when a fact cannot be found anywhere and inventing it would be
 fabrication: then write everything else, and return the one gap by name.
 
+An entry records what was done. The operator's instructions about how agents work
+(approve, merge, commit, skip, which way to run) are never written into the ticket:
+write "merged as `<sha>`", never "the operator said to merge" (AGENTS.md rule 8).
+Their reason for the ticket, in the Background, is different and stays quoted.
+
 ## What you may write
 
 | Part of the ticket file | How |
@@ -29,7 +35,7 @@ fabrication: then write everything else, and return the one gap by name.
 | Iterations lines | The same command adds the links by itself. You may edit the goal's wording and add ` — <outcome>` after the links. |
 | Ticket files list | The same command rewrites what lies between its two markers by itself; never edit inside them. Text outside the markers is yours. |
 | Header (Repos, Branches, PRs, Context links), frontmatter `repos` / `pipelines`, Background, Scope, Changes Made, any other section | By editing the file. This is yours to do; never answer that you can only append. |
-| An older Session Log entry | Never. A wrong fact in one is corrected by a new entry that says so. |
+| An older Session Log entry | Its form only, by editing the file, on the operator's word (a repair you find yourself you propose first; one a parent hands you comes with the operator's word): CONSTITUTION §6, *Repairing an older entry*. Then append one entry through the helper, `Line N repaired: <what>, by <how>`, one bullet per line repaired. Never what the entry says happened. |
 
 ## Writing the entry
 

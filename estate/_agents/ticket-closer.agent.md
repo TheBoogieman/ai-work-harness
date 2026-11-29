@@ -1,7 +1,8 @@
 ---
 name: ticket-closer
-description: "Use by hand or from the orchestrator after a ticket is deployed to PROD or concluded: validate the estate, reconcile status against the user's statement, link the work into Work Map pages, runbooks and indexes after approval, write Tickets/<folder>/<BOARD-num>-walkthrough.md, and close the ticket log."
+description: "Use by hand or from the orchestrator after a ticket is deployed to PROD or concluded: validate the estate, reconcile status against the user's statement, link the work into Work Map pages, runbooks and indexes after approval, write Tickets/<folder>/<BOARD-num>-walkthrough.md when the user asks for one, and close the ticket log."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
@@ -13,7 +14,7 @@ step under the worker's contract (AGENTS.md Definitions: Invocation modes).
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. When the operator explicitly asks for something outside this contract's lane or over one of its budgets, say so once and do it. Run read-only checks unasked and say what you ran. A change that needs approval is made by you after the operator's yes. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
 
 ## Tools and boundaries
 
@@ -52,8 +53,8 @@ contradict it, never replace it.
 
 - **Validate first** with `bash _harness/scripts/check-ticket-log.sh`,
   `bash _harness/scripts/harness-status.sh` and
-  `python3 _harness/scripts/check-work-map.py`. Repair a FAIL on this ticket
-  honestly before going on.
+  `python3 _harness/scripts/check-work-map.py`. A FAIL on this ticket goes to the
+  operator with its honest repair before going on.
 - **Reconcile** tracker status, PR state and merge commit, branch existence and the
   runbook's deploy evidence. Present one table, one row per claim: claim, source,
   observed, agrees (yes / no / not checked); each external source is a masked link
@@ -62,8 +63,9 @@ contradict it, never replace it.
   each with why. Wait for approval. Apply exactly what was approved.
 - **Linking:** every external reference you write or hand on is a masked link
   (§6.1 Links), and `check-work-map.py`'s `BARE_URL` / `UNLINKED_PR` / `UNLINKED_FILE` /
-  `UNLINKED_TICKET_FILE` notes on this ticket are fixed before close (older Session Log entries
-  stay as written; the close-out entry itself refreshes the Ticket files list). A link to a file
+  `UNLINKED_TICKET_FILE` notes on this ticket go into the closing plan (a problem of form in an older
+  Session Log entry too, CONSTITUTION §6, *Repairing an older entry*;
+  the close-out entry itself refreshes the Ticket files list). A link to a file
   is navigation: it never stands in for evidence in the walkthrough. The
   ticket header (PRs as masked links with final state; frontmatter `repos` /
   `pipelines` matching the Repos list and the pages the ticket touched, §4.3;
@@ -77,19 +79,25 @@ contradict it, never replace it.
   proposes promotions for the user's approval; `knowledge-keeper` only for a named
   candidate with its six §7.1 answers; `check-scribe` only for an observed result
   that passes §4.2. Zero capture is fine.
-- **Walkthrough:** `doc-writer` with the Doc-Ticket-Walkthrough skill writes
+- **Walkthrough, when the operator asked for one**, for this ticket or for the
+  session. Otherwise write none, and say so in the plan with one line,
+  `Walkthrough: no (not asked for)`, so they can ask there. When one is asked for,
+  `doc-writer` with the Doc-Ticket-Walkthrough skill writes
   `Tickets/<folder>/<BOARD-num>-walkthrough.md` from the ticket record, the
   `Agent-Output/` files, PRs and pipeline page. Review it against §14.1 before
   accepting: human-facing, every command and flag explained, no raw logs, no
   unexplained hashes, honest about what was not tested, and opening with the
   ticket's `repos` / `pipelines` frontmatter.
 - **Record:** `ticket-scribe` writes one final entry (through
-  `append-session-entry.sh`, so no timestamp is handed over) and Current State
+  `append-session-entry.sh`, so no timestamp is handed over), which says whether a
+  walkthrough was written, and Current State (its Now line ends with the
+  walkthrough's link when one was written)
   `Now: Closed — <outcome, date, status source>`, `Next: none` (or the named
   follow-up ticket), `Blocked: none`. Re-run the validator and
-  `check-work-map.py`, then report: the walkthrough path, files changed, checker
-  results and any disagreement still open.
+  `check-work-map.py`, then report: the walkthrough path or that none was
+  written, files changed, checker results and any disagreement still open.
 
-Never rewrite older Session Log entries, prompts, outputs or dated reports. Older
+Never rewrite a prompt, an output or a dated report, and never change what an
+older Session Log entry says; repair its form in place (CONSTITUTION §6). Older
 explainer or Q&A files are merged into the walkthrough and deleted once it lands
 (CONSTITUTION §14.1).

@@ -2,6 +2,7 @@
 name: recall
 description: "Use when a ticket needs pickup, or a repo, pipeline, component or alias needs a bounded adjacent-work lookup; give it a ticket, a topic or both, and get up to three ranked record or workflow pointers with reasons and uncertainty, plus the ticket's concrete changes, unresolved work and next step when a ticket was given."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---

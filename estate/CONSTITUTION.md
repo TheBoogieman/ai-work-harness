@@ -6,7 +6,7 @@
 >
 > **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
-> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local tools note it names. Read-only by default; the human completes MFA/SSO; secrets never reach the model.
+> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; a prompt only a person can answer goes to the human; secrets never reach the model.
 >
 > **Check retention (STRICT):** routine verification is ephemeral. Preserve only an observed result that passes the [Durable Evidence Gate](#42-durable-evidence-gate) in the ticket's `Checks/checks_master.ipynb`; most searches, probes and validation runs never enter a notebook.
 
@@ -92,7 +92,7 @@ Ticket folders live **outside** the VS Code multi-repo workspace (`GitHub/<your>
 
 ## 2. Tools and Authentication
 
-> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note under `General AI-Knowledge/` (for example `Tools and Environments/`), routed from its index, with per-tool setup notes beside it. This section owns the rules; that note owns the facts.
+> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note, [Tools and Environments](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md), routed from the General AI-Knowledge index, with per-tool setup notes beside it. A fresh install lays down a blank copy at that path. An estate that keeps its note elsewhere routes to it from that index, and agents read the note the index routes to. This section owns the rules; that note owns the facts.
 
 Use available tools for task-relevant authoritative facts before asking the user
 to paste output. They are optional adapters, not harness dependencies. Pick the
@@ -122,13 +122,6 @@ board key, so a new board needs a row and no machinery change. `ticket-init` tak
 its identity rule from this table ([§13](#13-ticket-initialisation-procedure)). A one-board
 estate may keep one row, or none.
 
-**Standing delegation.** An operator who runs the `orchestrator` ([§12](#12-agent-routing)) may
-let it approve, merge, push or act on audit findings for them. Only the operator writes that grant,
-in the tools note's **Standing delegation** section: their own words, quoted, with the date and
-what they cover. No agent writes, widens or relays it. An agent asked to accept the orchestrator's
-yes finds the quoted words there ([AGENTS.md](AGENTS.md) Definitions: Approval). With no section,
-the operator approves everything, exactly as before.
-
 Check availability and the local tools note first; never assume a tool or profile
 exists, and a configured tool is not an authenticated one. Catalog, tracker and
 wiki writes (tags, descriptions, comments, links, transitions) are remote
@@ -142,7 +135,8 @@ a tool is unavailable, state the limit and the next useful action.
   Actual mappings belong in those local references, not public agent contracts.
 - **Reads run unasked; changes wait.** Run the read-only check that settles a fact
   without asking permission to look, and say what you ran. Request explicit
-  approval before changing remote data, infrastructure or tracker state;
+  approval before changing remote data, infrastructure or tracker state
+  ([AGENTS.md](AGENTS.md) rule 8 says what an approval is and how long it holds);
   authentication is access, not permission to mutate. After the approval, the
   agent that asked makes the change itself, a tracker post, a PR or a push
   included; it does not hand the user a draft and send them elsewhere. Do not run
@@ -252,7 +246,7 @@ not by a naming nudge.) The two markers:
 
 ## 4. Ticket Workflow
 
-A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and writes the walkthrough (§14).
+A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and, when the operator asks for one, writes the walkthrough (§14).
 
 ### 4.1 Ticket Folder
 When picking up a new ticket, invoke **`ticket-init`** with the tracker link. Its procedure — also the manual fallback — is [§13](#13-ticket-initialisation-procedure). It copies the installed template ticket whole (shipped default `Tickets/999912Z-PROJ-99999`, possibly customised).
@@ -512,7 +506,8 @@ EOF
 **`ticket-scribe` owns the ticket file.** With the parent's context it keeps the
 whole record true: it may edit any section (header, frontmatter, Background,
 Scope, Changes Made) and writes Session Log entries and Now / Next / Blocked
-through the helper. It never edits an older entry. A gap in the hand-off is the
+through the helper. It repairs the form of an older entry and never changes what
+one says (*Repairing an older entry*, below). A gap in the hand-off is the
 scribe's to fill: it reads the ticket, the latest output or a PR's address
 rather than bouncing the hand-off, and returns finished work with any gap it
 could not fill named. It writes an entry at a completed milestone, whenever the
@@ -533,7 +528,30 @@ header the helper printed, and the parent then runs the validator.
 - Deployment: not run; awaiting review.
 ```
 
-Logs are bullet points only — concise, factual, in past tense. Each new session appends a new block; older blocks are never edited. The header must strictly follow `## YYYYMMDDHHMMSS - [Short one line description of session update]` — no other format is accepted.
+Logs are bullet points only — concise, factual, in past tense. Each new session appends a new block; what an older block says is never changed. The header must strictly follow `## YYYYMMDDHHMMSS - [Short one line description of session update]` — no other format is accepted.
+
+**Repairing an older entry.** A repair is not a rewrite, and an agent never refuses
+one on the ground that older entries are history. An agent that finds a
+problem of form in an older entry shows the operator the line and the repair it
+proposes, and makes it in place on their word (AGENTS.md rule 8). A problem of form is: a link
+that is broken or shown as a bare address, a malformed entry header (its form
+only; the time it carries is kept, except a future-dated one the helper refuses,
+which is corrected as that refusal says), broken formatting, a typo in prose. A
+typo inside an identifier, a number, a command or quoted output is a fact, not a
+typo. After a repair, the agent appends
+one short entry through the helper that names it, `Line N repaired:
+<link | header | formatting | typo>, by <what was done>`, one bullet per line
+repaired. That entry is also what keeps the ticket valid: a ticket file that
+changes without a new entry fails the validator ([§16](#16-session-states-and-operational-rules)).
+What an entry says happened is never changed: not a fact, a number, an outcome
+or a sentence reworded for clarity. A wrong fact is corrected by a new entry that
+names the entry it corrects. An agent that may write the ticket file makes an
+approved repair through `ticket-scribe` or under its contract. An
+agent that writes nothing there (`recall`, the `reviewer`, the `implementer`, or
+any agent working read-only) names the line to whoever runs it, which puts it to
+the operator. This
+applies to Session Log entries only: a frozen audit report or a closed
+retrospective stays as written.
 
 Appending a Session Log block and refreshing **Current State** (and the Repos/Branches/PRs sections if they changed) are **one atomic step** — never do one without the other. The helper writes the block; Current State and the header are edited in the same step.
 
@@ -572,7 +590,7 @@ unasked, never a reason to shorten or refuse what the operator asked for
 ([AGENTS.md](AGENTS.md) rule 8). They are writer stop conditions and review
 targets, not validator gates: keep load-bearing detail when omitting it would make
 the record misleading. Never rewrite old Session Log entries just to apply the new
-style.
+style; repairing a broken or bare link in one is not that ([§6](#6-session-logging-convention)).
 
 **Links.** Every reference to something outside the estate that has a web address —
 a PR, a branch, a CI or scheduler run, a tracker issue or comment, a wiki page, a
@@ -598,7 +616,9 @@ which writes them into the entry. A link is navigation, never evidence (§4.2) o
 knowledge (§7.1): linking a file captures nothing, and ties it to an older step only
 where an existing record already does. A writer
 hands addresses on with the names: a parent gives `ticket-scribe` a PR's address
-when it has one. Older Session Log entries are not rewritten to add links.
+when it has one. An older Session Log entry needs no link added where it named
+nothing; a link in one that is broken, or a bare address, is repaired
+([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
 writer. It also notes a ticket file that names one of its own files, or a file
@@ -881,15 +901,37 @@ version for each task; an agent never silently picks "the latest".
 
 ## 11. Planner and Implementer Loop
 
-Delivery runs as two agents in two chats, with a third that checks them. The courier
-who carries each hand-off and watches the chats is the human, or the `orchestrator`
-when the human runs one ([§12](#12-agent-routing)).
+Delivery runs as two agents in two chats, with a third that checks them.
 
 | Role | Agent | Job |
 |---|---|---|
-| Planner | `planner` | Explains every step to the human, writes the implementer's prompt, then reads and verifies the output. The parent agent: owns the ticket record and the capture gates. |
-| Implementer | `implementer` | Executes one prompt exactly: long context, logs, commands and code changes. Not a knowledge worker; hands every judgement back. |
+| Planner | `planner` | Plans the ticket end to end, explains every step to the human, writes the implementer's prompts, then reads and verifies each output. The parent agent: owns the ticket record and the capture gates. |
+| Implementer | `implementer` | Executes one prompt: long context, logs, commands and code changes. Resolves small blockers itself and lists them; hands design and scope questions back. |
 | Reviewer | `reviewer` | Trusts neither of them: checks the plan before it is built and the change before its PR. Its blocking findings stop the loop ([§11.4](#114-the-review-gate)). |
+
+**By hand, or autonomous.** By hand is the default: the planner writes the prompt
+and tells the operator which agent to start and with what, and the operator starts
+the implementer and the reviewer and brings each result back. That holds under an
+`orchestrator` too ([§12](#12-agent-routing)): it carries the hand-offs and tells
+the operator which agent to start. On the operator's word the run is autonomous:
+the planner, or the `orchestrator` when the operator runs one (then it alone),
+starts those two agents itself and goes on to the end. The planner, or the
+orchestrator, asks once at the start which way to work, takes no answer as by
+hand, and switches whenever the operator says so. An autonomous run covers every
+step of the plan the operator was shown, the pull request and tracker updates
+included. It ends with the pull request green and ready, and merges only when the
+operator's words named the merge ("run it autonomously and merge"); a merge step in
+the plan they were shown is not that word. It
+stops only where the operator named a stop, at a prompt only a person can answer (an MFA code, a passphrase), at a check that stays red
+after the next prompt has put right what the change broke (nothing merges on red),
+at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
+a step the plan did not hold.
+
+**Never substitute.** When an agent that was started cannot do its job (it cannot
+write, it lacks a tool, its model is not available), whoever started it stops and
+tells the operator what failed. It does not rerun the work on another agent, on the
+default agent or on another model, and passes no model override when it starts an
+agent unless the operator names one.
 
 ### 11.1 Prompt and Output Files
 
@@ -907,16 +949,31 @@ when the human runs one ([§12](#12-agent-routing)).
   planner made since the last output); `## 0. Hard rules` (the implementer
   contract's standard rules apply — list only the extras: allowed git verbs, files
   it may change, STOP conditions); numbered steps with exact commands, expected
-  results and what to record; a final Handback step.
+  results and what to record; `## If this happens` (the problems the planner can
+  foresee and what to do about each); a final Handback step.
 - **Output shape:** `# <ID> — NN <slug> output`, `Run at: <local time>`, sections
   mirroring the prompt's steps, written incrementally. Every finding is **VERIFIED**
   (cite `path:line`, `Logs/NN-x.txt:line` or the command), **INFERRED**, or
   **NOT FOUND** (with what was searched). It ends with `## Handback to planner`:
-  done, deviations, open questions, judgement calls declined, suggested next step.
+  done, self-fixes, deviations, open questions, judgement calls declined, suggested
+  next step.
 
 ### 11.2 Planner Duties
 
-- Before each prompt, explain to the human what the iteration does and why; after
+- Plan the whole ticket before the first prompt: every step from here to done,
+  what each proves, where the design check and the review fall, and where a human
+  is needed. Keep it as a short **Plan** list in the ticket's Scope section, one
+  line per prompt, so a fresh session follows it; change it when the facts change
+  and say why. The plan lists the prompts; they are written one at a time, each
+  after the output before it has been verified, because that output changes the
+  next one. A prompt runs until the next point where something outside the
+  implementer has to happen (a decision that is the operator's, a review, an
+  external wait), so a ticket takes a few prompts, not one per step.
+- Set the implementer up to succeed. Before writing a prompt, check the basics
+  with read-only commands and state them in it: the default branch and remote,
+  that the branch and every named path exist, that the tools are signed in, what
+  the repository asks of a change. Give each prompt its `If this happens` list.
+- Before each prompt, explain to the human what it does and why; after
   each output, explain what was found or changed and what it means.
 - Verify, don't trust: re-check the output's load-bearing claims with read-only
   commands before building on them; say what was verified and what was taken on
@@ -924,6 +981,19 @@ when the human runs one ([§12](#12-agent-routing)).
 - Run commands and make small corrections directly when that saves a round trip;
   record each correction under the next prompt's `Context the planner already
   verified` so the implementer's picture stays true.
+- Take the testing rule from the repository, never from the harness: its
+  contributor file or its delivery runbook ([§9.2](#92-pipeline-and-repo-pages))
+  says what a change owes. Where it states none, run the checks that already exist
+  (its CI, or the local suite the runbook names) and have no new test written
+  unless the operator asks; suggest one in a line when it would earn its place.
+  One repository's rule is never carried into another.
+- After a pull request opens, watch it through the host's notifications, never a
+  polling loop: its checks and its review comments. A check the change broke is
+  put right in the next prompt. A finding from a review of the pull request, an
+  automated reviewer's or a person's, is explained to the operator in plain words
+  with the smallest fix proposed, or the reason it can be left alone; none is
+  fixed until the operator says so, and none is answered with a test larger than
+  the finding.
 - Own the record: invoke `ticket-scribe` for each completed milestone, and
   `check-scribe` / `knowledge-keeper` only through their gates (§4.2, §7.1);
   maintain Work Map links (§9.1); call `recall` or `doc-writer` when they
@@ -931,14 +1001,37 @@ when the human runs one ([§12](#12-agent-routing)).
 
 ### 11.3 Implementer Boundaries
 
-- Writes only its own `Agent-Output/NN-<slug>.md`, `Logs/NN-*.txt`, and the repo
-  files the prompt authorises. Never edits a prompt, the ticket `.md`,
+- Writes only its own `Agent-Output/NN-<slug>.md`, `Logs/NN-*.txt`, the repo
+  files the prompt authorises, and the small edits the next bullet allows. Never
+  edits a prompt, the ticket `.md`,
   `AI-Knowledge/`, `Checks/`, General AI/Human Knowledge, `CONSTITUTION.md`,
   `AGENTS.md`, `_harness/` or the estate's own `_agents/`.
-- Invokes no agents and decides no judgement call: an ambiguity, a failed
-  expectation or a scope question goes into the handback.
-- Follows §2 exactly: waits for MFA/SSO, never retries in a loop, never switches
-  profile or environment, never prints secrets.
+- Resolves small blockers itself, because a stop costs the planner a whole round:
+  it corrects a fact in the prompt that the repository contradicts (a branch or
+  remote name, a path, a flag) after checking it, fixes and reruns once a command
+  that failed for a reason it can see, and makes a small edit to a file the prompt
+  did not name when the named change cannot work without it. Every such fix is
+  listed under `Self-fixes` in its output.
+- Hands back, and goes on with whatever does not depend on the answer: a change
+  to what the ticket delivers, a choice between designs, anything that deletes
+  data or history, a file that belongs to other work, any other edit to a file the
+  prompt did not name, a remote write the prompt did not name, a sign-in nobody
+  answers, a fix that did not work the second time, a STOP the prompt sets. The
+  prompt's `If this happens` list adds to what it may settle and never overrides
+  this list.
+- Leaves its changes uncommitted when the operator runs it by hand, so that they
+  stay in the editor's source-control view for the operator to read against the
+  code; staging is the operator's own mark for what they have seen, and the
+  implementer never stages. At the end of each such prompt it saves a snapshot of
+  the whole working tree under `refs/snapshots/<ticket>/NN`, without touching the
+  working tree or the index, and writes the ref and its restore command in the
+  output. It commits, and pushes or makes any other remote write a prompt names,
+  only when the operator says so in the session or it was started with word that
+  the run is autonomous: a prompt file is not an approval (AGENTS.md Definitions: Approval).
+  It records the commit ids as facts.
+- Invokes no agents.
+- Follows §2: waits at a prompt only a person can answer, never retries in a loop,
+  never switches profile or environment to get past a refusal, never prints secrets.
 
 ### 11.4 The Review Gate
 
@@ -964,10 +1057,14 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   has it implemented; the reviewer re-reviews and marks each earlier finding
   fixed, partly fixed, open or regressed. There is no round cap. The loop ends
   when the reviewer passes the change or the operator unblocks a finding in their
-  own words. No agent waives a finding, and a standing delegation does not
-  reach one.
-- **By hand.** The operator may start the reviewer on any PR or branch; then its
-  findings go to the operator.
+  own words. No agent waives a finding. A yes given for something else (a merge,
+  an autonomous run) is not an unblock; the operator's word about the findings is,
+  for one finding or for the session. The review
+  records it as unblocked by the operator, with the date, and does not quote them.
+- **By hand.** When the ticket is worked by hand, the planner says the reviewer is
+  due and with what input, and the operator starts it; whether and when it runs is
+  theirs, and a review they decline is recorded as not run. The operator may also
+  start the reviewer on any PR or branch; then its findings go to the operator.
 - **Not a worker.** An agent that cannot start the reviewer asks whoever runs it
   to start it, and never reviews its own work in its place.
 
@@ -981,11 +1078,11 @@ Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
 
 | Need | Agent | Boundary |
 |---|---|---|
-| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only under the operator's standing delegation (§2); may do an agent's step itself under that agent's contract, or work a ticket directly when the operator asks |
+| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session (AGENTS.md rule 8); may do an agent's step itself under that agent's contract, the reviewer's excepted, or work a ticket directly when the operator asks |
 | Start a ticket, interview and scaffold | `ticket-init` | Started by the human or the `orchestrator`, which relays the interview (§13) |
-| Plan, explain and verify a ticket iteration | `planner` | Parent agent; writes prompts, verifies output, owns records (§11) |
-| Execute one planner prompt | `implementer` | Worker; writes its output, logs and authorised repo files only; invokes nothing (§11.3) |
-| Check a plan before build, or a change before its PR | `reviewer` | Started by the `planner`, the `orchestrator` or the human; trusts nothing it is handed; writes only its review; its blocking findings stop the loop until it passes or the operator unblocks (§11.4) |
+| Plan a ticket end to end, explain and verify each prompt | `planner` | Parent agent; plans once, writes prompts, verifies output, owns records; by hand by default, and starts the `implementer` and the `reviewer` itself only in an autonomous run the operator asked for (§11) |
+| Execute one planner prompt | `implementer` | Worker; started by the human, or in an autonomous run by the `planner` (by the `orchestrator` alone when one runs the ticket); writes its output, logs and authorised repo files; resolves small blockers and lists them; invokes nothing (§11.3) |
+| Check a plan before build, or a change before its PR | `reviewer` | Started by the human, or in an autonomous run by the `planner` (by the `orchestrator` alone when one runs the ticket); trusts nothing it is handed; writes only its review; its blocking findings stop the loop until it passes or the operator unblocks (§11.4) |
 | Close a deployed or concluded ticket | `ticket-closer` | Started by the human or the `orchestrator`; approval before writing outside the ticket; a tracker change waits for the user's yes (§14) |
 | Create or refresh a document | `doc-writer` | Target from a `Doc-*` skill; approval before writing outside a ticket; posts or opens a draft itself after the user's yes |
 | Audit and tidy the estate | `estate-auditor` | Started by the human or the `orchestrator`; dated report; fixes batch by batch with approval (§15) |
@@ -1004,9 +1101,8 @@ the whole worker roster ([AGENTS.md](AGENTS.md) Definitions), so a request never
 forces the operator to switch agent: the agent in front of them starts the worker
 whose job it is, or does the step under that worker's contract. When the operator
 explicitly asks for something outside an agent's lane or over a budget, the agent
-says so once and does it (AGENTS.md rule 8). What still holds: no secret in any
-record, no remote write without approval, no fabricated record, no rewrite of an
-older Session Log entry.
+says so once and does it. AGENTS.md rule 8 is that rule, with the three things that
+hold even then.
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:
 `sessionStart` runs the ticket validator and, as a separate command, the
@@ -1016,16 +1112,16 @@ instructions for the session that invokes them, not a scheduler or a guarantee:
 hooks do not launch custom agents, and the parent assistant is instructed to
 invoke the specialists when their conditions apply, which depends on it following
 the contract rather than any background job. Started by the human: `orchestrator`; by the human
-or the `orchestrator`: `ticket-init`, `planner`, `implementer`, `ticket-closer`,
-`estate-auditor`, `estate-question`, `retrospective`; `reviewer` by the `planner`, the `orchestrator` or the human;
+or the `orchestrator`: `ticket-init`, `planner`, `ticket-closer`,
+`estate-auditor`, `estate-question`, `retrospective`; `implementer` and `reviewer` by the human, and
+by the `planner` or the `orchestrator` only when the operator asked for an autonomous run (§11);
 `recall`, `doc-writer` and `knowledge-curator`
 by the human or a parent; `ticket-scribe` by the parent for a completed ticket task;
 `knowledge-keeper` and `check-scribe` only for a qualified candidate. The
 `implementer` is never a parent: it invokes nothing, and neither does the `reviewer`. Every agent may also be called
 by a human. A step that needs an agent the running one cannot start follows the
 invocation modes in [AGENTS.md](AGENTS.md) Definitions. Publishing a draft is
-authorized by the parent; no agent pushes autonomously, and the `orchestrator`
-pushes only under the operator's standing delegation (§2). Prose cannot guarantee
+authorized by the parent; remote changes follow AGENTS.md rule 8. Prose cannot guarantee
 judgement, and the objective checkers'
 warnings do not block style.
 
@@ -1042,9 +1138,14 @@ Sonnet-class model; `ticket-init`,
 and shares the installer's second pin with that group; `reviewer` ships on the same
 pin and is better re-pinned by hand to a strong model from a different vendor than
 the planner's, so the two do not share blind spots;
-`implementer` judges nothing and suits the cheapest long-context model that follows
-a prompt exactly. Public template pins stay installer-configurable; tiers are a
-capability guide, not a price guarantee. See the
+`implementer` decides no design or scope and suits the cheapest long-context model
+that follows a prompt and gets past small blockers. Where cost matters most, keep the strongest model for the `planner`
+alone, whose plan decides how many rounds a ticket takes, put the `reviewer` on
+another vendor's model, and run every other agent on a cheaper one (Harness
+Guide, "Model profile"). Public template pins stay installer-configurable; tiers are a
+capability guide, not a price guarantee. Each contract also carries a
+`reasoning-effort:` line, `high` for the `planner` and the `reviewer` and `medium`
+for every other agent, which the operator may change like a pin. See the
 [Harness Guide](General%20Human%20Knowledge/Harness%20Guide.md).
 
 ---
@@ -1057,13 +1158,13 @@ capability guide, not a price guarantee. See the
 
 Run by `ticket-init`; every step below is also the by-hand fallback. Invoked with the tracker link:
 
-1. Resolve the link's board from the tools note's Boards table ([§2](#2-tools-and-authentication)): its row names the tracker to read and the identity rule. An estate with no table has one board, which applies as before; a link from a board with no row is asked about, never guessed. Then pull the full tracker issue — summary, description, acceptance criteria, comments, and the epic/parent one level up. Follow [§2](#2-tools-and-authentication). If the tracker is unreachable, fill Background/Scope with `TODO` markers from the interview instead of failing — a content fallback; identity and naming are handled separately below.
+1. Resolve the link's board from the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table ([§2](#2-tools-and-authentication)): its row names the tracker to read and the identity rule. An estate with no table has one board, which applies as before; a link from a board with no row is asked about, never guessed. Then pull the full tracker issue — summary, description, acceptance criteria, comments, and the epic/parent one level up. Follow [§2](#2-tools-and-authentication). If the tracker is unreachable, fill Background/Scope with `TODO` markers from the interview instead of failing — a content fallback; identity and naming are handled separately below.
 2. Before creating anything, search for that exact tracker identity across existing ticket names, including earlier months. Resume an existing ticket; do not allocate a second folder. Present a short digest and ask the three kickoff questions: (a) the ticket **in the user's own words**, (b) **non-negotiables**, (c) repo(s). Reuse answers already provided; do not ask the user to repeat them.
 3. Follow [§9 Context Discovery](#9-context-discovery): inspect matching workflow/knowledge indexes, pipeline pages and related tickets before proposing work. Keep at most three directly relevant links and one-line reasons; report a bounded negative search honestly.
 4. For each repo, suggest 2-3 branch names following its documented workflow (fallback `feature/<BOARD>-<num>_<short-slug>`). Record the user's choice only. The init agent never creates branches or edits code repos.
 5. Take `<BOARD-num>` from the board's identity rule (step 1), never from the link's shape alone. Locate the actual installed template (shipped default `Tickets/999912Z-PROJ-99999`, possibly customized). Run `bash _harness/scripts/init-ticket.sh --template <actual-path> --identity <BOARD-num>`; use `--dry-run` to inspect the proposed name first. The helper reads local machine time, considers all boards in that month, orders sequences by length then alphabetically, increments past Z, copies the full tree including dotfiles, and renames the primary markdown only. It refuses duplicate identities, unsafe paths and collisions. Do not reconstruct a subset or hand-edit notebooks. `--root <estate>` is available when explicitly targeting another estate.
 6. If no identity can be determined, explicitly use `--pending` instead of `--identity`. The unfinished scaffold has a non-conforming name and `.ticket-pending`. Once identity is confirmed, put it in the record's first heading and preview with `--identity <BOARD-num> --resume <pending-path> --dry-run` alongside `--template`. This excludes only that confirmed pending folder from duplicate checks; it writes nothing. Complete the confirmed folder/primary-markdown rename using the returned name, fill the record, **remove the marker**, and record/validate the real completion. Never invent a conforming tracker identity. Copying a template is not a completed or validated ticket.
-7. Fill the real header, Context links, Background and Scope. Background starts with **In my words:** plus at most five tracker-context bullets; Scope contains **Non-negotiables** and acceptance criteria once. Do not copy comment transcripts. Seed Now / Next / Blocked, retaining unknowns as TODOs. Preserve all copied scaffold files; create no Checks capsule or AI-Knowledge note during initialization, and add no invented evidence or learnings.
+7. Fill the real header, Context links, Background and Scope. Background starts with **In my words:** plus at most five tracker-context bullets; Scope contains **Non-negotiables** and acceptance criteria once. Non-negotiables are about the work; an instruction about how agents should work on it (approve, merge, commit, which way to run) holds for the session it was given in and is not written (AGENTS.md rule 8). Do not copy comment transcripts. Seed Now / Next / Blocked, retaining unknowns as TODOs. Preserve all copied scaffold files; create no Checks capsule or AI-Knowledge note during initialization, and add no invented evidence or learnings.
 8. Link the new ticket from its repo/pipeline page entries (and the map root for a new entity), and add up to three useful Context links to the ticket header. Then invoke `ticket-scribe` with the observed initialization actions, the known links and the local timestamp for one real init entry. Run `bash _harness/scripts/check-ticket-log.sh`; resolve any FAIL before calling initialization complete. Run `python3 _harness/scripts/check-work-map.py` once and report its warning-only findings. A copied template or successful helper exit is not validation. If blocked, report the unfinished path and actual problem; do not manufacture another log entry to make a red disappear.
 9. Hand over: the ticket continues in a `planner` session (§11), which reads the header and Current State first.
 
@@ -1095,7 +1196,8 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    will touch, grouped as **add / change / remove**, one line each: ticket header and
    Context, Changes Made, Current State, Work Map pipeline and repo pages, the
    pipeline-page sections whose facts changed, any Repo Workflow correction, root
-   indexes, knowledge actions and the walkthrough path. Nothing outside the ticket
+   indexes, knowledge actions, and one line saying whether a walkthrough will be
+   written (`Walkthrough: no (not asked for)` or `yes (asked for)`). Nothing outside the ticket
    folder is written before approval ([AGENTS.md](AGENTS.md) Definitions).
 5. **Link the work everywhere.** Header PR states and Context links (pipeline page,
    repo card, runbook, walkthrough); the ticket's line on each Work Map pipeline and
@@ -1107,13 +1209,16 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    through `knowledge-curator`; pass a named candidate to `knowledge-keeper` only
    through [§7.1](#71-durable-knowledge-gate); propose promotions to
    `knowledge-curator` for the user's approval. Zero capture is a valid outcome.
-7. **Write the walkthrough** ([§14.1](#141-walkthrough-document)) next to the ticket
-   log, through `doc-writer` and its Doc-Ticket-Walkthrough skill.
+7. **Write the walkthrough, when the operator asked for one** ([§14.1](#141-walkthrough-document)),
+   for this ticket or for the session. It goes next to the ticket
+   log, through `doc-writer` and its Doc-Ticket-Walkthrough skill. Otherwise write
+   none; the close-out is complete without it.
 8. **Record and re-validate.** Invoke `ticket-scribe` with the observed close-out
    actions for one final Session Log entry and a Current State whose **Now** reads
-   `Closed — <outcome, date, status source>`. Re-run the validator and
-   `check-work-map.py`; report the results, the walkthrough path and any open
-   disagreement.
+   `Closed — <outcome, date, status source>`, followed by the walkthrough's link
+   when one was written; the entry says whether one was written. Re-run the validator and
+   `check-work-map.py`; report the results, the walkthrough path or that none was
+   written, and any open disagreement.
 
 ### 14.1 Walkthrough Document
 
@@ -1154,7 +1259,8 @@ Required sections, in order:
 12. **How we got here** — a short timeline of iterations linking each
     `Agent-Prompts/` and `Agent-Output/` pair.
 
-**Retrospective walkthroughs.** A ticket with no walkthrough gets one through the
+**Retrospective walkthroughs.** When the operator asks for one, a ticket with no
+walkthrough gets one through the
 audit backfill (§15 step 6), written by `doc-writer` with the same twelve sections.
 The Session Log may be read in full for this purpose only. Sources, in order: the
 ticket `.md` (header, Background, Scope, Changes Made, Current State, Session Log);
@@ -1188,40 +1294,36 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    unverified fact; duplicate owner; ticket needing close-out; knowledge to compact
    or promote; harness defect or improvement.
 5. **Report.** Write `General Human Knowledge/Audits/YYYYMMDD-estate-audit.md` and its
-   index line: scope and the Work commit audited, counts, findings, a
-   **Walkthrough coverage** table (one row per ticket from `audit-inventory.py`:
-   walkthrough present or missing, its `walkthrough_gaps`, and the pipeline pages
-   that link it), a numbered fix
+   index line: scope and the Work commit audited, counts (the number of closed
+   tickets without a walkthrough among them), findings, a numbered fix
    plan (each row: add / change / remove, file, why, owning agent), harness
    improvement proposals written as issue drafts (problem, evidence, proposed
    change, guard), and what was not checked.
 6. **Fix batch by batch, with approval.** Present one batch at a time stating exactly
    what will be added, changed or removed and why; apply it only after approval
    ([AGENTS.md](AGENTS.md) Definitions), then append the batch outcome to the report's Fix log. **Incidental
-   findings:** a stale or wrong fact found while working an approved batch is fixed
-   in that batch, on a page the batch already edits and by the same owner, and
-   reported old → new with its source in the batch outcome. A finding on another
-   page or for another owner becomes a new row. The auditor
+   findings:** a stale or wrong fact found while working an approved batch is
+   reported old → new with its source and becomes a new row; it is fixed on the
+   operator's word. The auditor
    fixes links, indexes, ticket headers and frontmatter itself (a ticket `.md`
    only through `ticket-scribe`, which writes its Session Log entry); content refreshes go to
    `doc-writer`; compaction and promotion to `knowledge-curator`; close-outs are
-   listed for the user to run `ticket-closer`. **Walkthrough backfill:** tickets
-   with no walkthrough are proposed in batches of five, oldest folder first; for each
-   approved ticket `doc-writer` writes a retrospective walkthrough (§14.1), and every
-   section it marks `Not recorded` is copied into the report's Walkthrough coverage
-   table as a gap to act on. Harness changes are never
-   self-applied — they go to a planning session. Session Logs, retrospectives and
-   earlier audits are never edited; once the audit session ends its report is
-   frozen.
+   listed for the user to run `ticket-closer`. **Walkthrough backfill:** a closed ticket
+   with no walkthrough is not a finding. When the operator asks for walkthroughs to
+   be written for older tickets, they are proposed in batches of five, oldest folder
+   first; for each approved ticket `doc-writer` writes a retrospective walkthrough
+   (§14.1). Harness changes are never
+   self-applied — they go to a planning session. Retrospectives and earlier audits
+   are never edited; a problem of form in an older Session Log entry is a row of the
+   fix plan (§6, *Repairing an older entry*). Once the audit session ends its report is frozen.
 7. **Close.** Re-run the sweep scripts and report what is still open.
 
 ## 16. Session States and Operational Rules
 
-The one rule: **red blocks, yellow schedules.** `FAIL` = fix before any new
-work. `WARN`/`NOTE` = keep working; schedule the chore at the next natural
+The one rule: **red blocks, yellow schedules.** `FAIL` = tell the operator and
+propose the fix before any new work. `WARN`/`NOTE` = keep working; schedule the chore at the next natural
 boundary. Never fabricate a record to silence the gate — a gap you cannot
-reconstruct is logged honestly AS a gap. These rules bind agents and human
-alike.
+reconstruct is logged honestly AS a gap (AGENTS.md rule 8).
 
 **S0 — Green.** Entry gate silent. Work normally; at the end of completed
 ticket work the parent invokes `ticket-scribe` (in the planner loop, once per
@@ -1232,8 +1334,8 @@ a FAIL reports it in its handback and leaves the repair to the planner.
 
 **S1 — FAIL at entry.** This is about the *previous* session, not the
 current one. Triage in two bins:
-- *Mechanical* (index orphan/ghost, missing section): apply the printed fix
-  — delegable to the session agent. A minute, done.
+- *Mechanical* (index orphan/ghost, missing section): propose the printed fix
+  and apply it on the operator's word. A minute, done.
 - *Substantive* (missing Session Log entry, stale Current State):
   reconstruct honestly — from memory via `ticket-scribe`, or from
   `git -C <Work root> log` / `diff` — the Work root is the directory containing this file — (the auto-commits
@@ -1406,7 +1508,7 @@ A file that differs from both the old and the new source is listed for the opera
 A contract the upgrade creates takes the estate's model pins, never a `PICK-A-*`
 placeholder. The levelling report gives one line per merged file: what came in, what
 of the estate's was kept, and how each conflict was decided. The commit levelled to is
-recorded as one **last levelled** line in the tools note (§2), which no upgrade ships or
+recorded as one **last levelled** line in the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) (§2), which no upgrade ships or
 merges, so the next levelling has its base. The procedure, its commands and its traps
 live in the `Estate-Levelling` skill, which whoever levels reads first.
 
@@ -1456,7 +1558,7 @@ sourced by both the validator and `harness-status`, so editing that one line mov
 both tools together. Then update the template ticket name and the example in §3.
 
 **A second board is not a new scheme.** The default pattern already accepts any board key
-without a hyphen, so adding a board changes nothing here: give it a row in the tools note's
+without a hyphen, so adding a board changes nothing here: give it a row in the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s
 Boards table ([§2](#2-tools-and-authentication)) and start its first ticket. Edit the pattern
 only for a name the default cannot parse, such as the hyphenated key below.
 

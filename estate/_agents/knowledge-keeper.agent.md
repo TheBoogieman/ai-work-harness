@@ -2,6 +2,7 @@
 name: knowledge-keeper
 description: "Use when a supplied learning from the current ticket may merit durable memory; apply the Durable Knowledge Gate and return NO CAPTURE or a concise note and index update."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---

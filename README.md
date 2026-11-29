@@ -80,7 +80,7 @@ Anything marked *swappable* degrades gracefully if you differ.
   the acceptance demo, and afterwards only if you parse design workbooks with
   `parse-workbook.py`.)
 - **An issue tracker, or several** — any works (*swappable*): Jira, GitHub
-  Issues or another. Each board you work from gets a row in your tools note's
+  Issues or another. Each board you work from gets a row in your [tools note](estate/General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s
   Boards table (constitution §2); the template's `PROJ` key is only an example.
   `ticket-init` degrades to template-with-TODOs when a tracker is unreachable.
 - **Your real code lives under `GitHub/`** in the workspace (a folder of
@@ -168,8 +168,13 @@ What every one of them does, whichever you start:
 - **It checks instead of asking.** Read-only checks run unasked, and it tells you
   what it ran. A command that needs your sign-in is announced first, so you are
   there for the prompt.
-- **Approvals stay.** A push, a merge, a tracker comment or any other remote
-  change waits for your yes; the agent that asked then makes the change itself.
+- **Approvals stay, and your word is the approval.** A push, a merge, a tracker
+  comment or any other remote change waits for your yes; the agent that asked
+  then makes the change itself. Say it once for a kind of action ("merge when the
+  checks are green") and it holds for that session. No file stores it.
+- **Nothing is automated that you did not ask for.** An agent that finds something
+  to fix tells you and proposes the fix; it makes it when you say so. Say it once
+  ("fix those as you find them") and it holds for that session.
 - **Only secrets are kept out of records.** API keys, passwords, tokens and
   credentials never go in. Everything else is recorded as observed. A public
   surface stays generic.
@@ -179,31 +184,33 @@ What every one of them does, whichever you start:
 The agents:
 
 - `orchestrator` (strongest tier, started by hand) — runs a ticket end to end:
-  starts `ticket-init`, the `planner` and the `implementer`, carries each
-  hand-off, waits on CI, then starts `ticket-closer`; approves, merges or
-  pushes only under the standing delegation you write in your tools note, and
-  with levelling delegated levels your estate (CONSTITUTION §18.1: your custom
-  files win, merged three-way)
+  starts `ticket-init` and the `planner`, carries each hand-off (by hand it tells
+  you when to start the `implementer` and the `reviewer`; in an autonomous run it
+  starts them), waits on CI, then starts `ticket-closer`; approves, merges or
+  pushes only on your word in that session, and when you ask levels your
+  estate (CONSTITUTION §18.1: your custom files win, merged three-way)
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
-- `planner` (smart, started by hand or by the orchestrator) — plans the ticket, writes numbered
-  prompts to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
-  small corrections into the next prompt, and owns the ticket record
-- `implementer` (worker tier, started by hand or by the orchestrator) — runs one planner prompt and
+- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes
+  numbered prompts one at a time to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
+  small corrections into the next prompt, and owns the ticket record; by hand by
+  default (you start the implementer and the reviewer), autonomous when you say so
+- `implementer` (worker tier, started by hand, or by the planner or the orchestrator in an autonomous run) — runs one planner prompt,
+  gets past small blockers itself and lists them, and
   writes its handback to `Agent-Output/`; never touches the ticket log or
   invokes other agents
-- `reviewer` (smart, a different vendor's model recommended; started by the planner, the
-  orchestrator or by hand) — trusts nothing it is handed: checks the plan before
+- `reviewer` (smart, a different vendor's model recommended; started by hand, or by the planner or the
+  orchestrator in an autonomous run) — trusts nothing it is handed: checks the plan before
   it is built and the finished change before its PR, runs what it needs to
   verify, and writes `Agent-Output/NN-review.md`; a blocking finding stops the
   loop until the reviewer passes the fix or you unblock it
 - `ticket-closer` (smart, started by hand or by the orchestrator) — validates the estate, checks Work
   Map links, verifies status against your statement, links the work everywhere,
-  and has `doc-writer` write the walkthrough next to the ticket log
+  and, when you ask for one, has `doc-writer` write the walkthrough next to the ticket log
 - `estate-auditor` (smart, started by hand or by the orchestrator) — dated estate audit from
-  `audit-inventory.py`, walkthrough coverage per ticket, then batch-by-batch
-  fixes you approve, including retrospective walkthroughs five tickets at a time
+  `audit-inventory.py`, then batch-by-batch
+  fixes you approve; on request, retrospective walkthroughs five tickets at a time
 - `estate-question` (smart, started by hand) — answers a general question
   ("how do I check X", "what is table Y in pipeline Z") from the estate, the repos
   and read-only live tools, with three citations by default, asking `recall` for
@@ -335,9 +342,9 @@ itself.** A fixed record is always a human act.
 
 ## When it yells
 
-**Red blocks, yellow schedules.** A `FAIL` at session start = fix before
-working — apply the printed fix, or reconstruct the record from the Work
-git history; never fabricate one. `WARN`/`NOTE` = keep working, handle the
+**Red blocks, yellow schedules.** A `FAIL` at session start: the agent tells you
+and proposes the printed fix, or a reconstruction from the Work git history,
+before working; never a fabricated record. `WARN`/`NOTE` = keep working, handle the
 chore at the next natural boundary. Machinery itself misbehaving =
 `harness-status.sh` prescribes. Full state table: `CONSTITUTION.md` §16,
 *Session States and Operational Rules*.

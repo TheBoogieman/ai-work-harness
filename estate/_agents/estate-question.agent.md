@@ -2,6 +2,7 @@
 name: estate-question
 description: "Use by hand for a general question — how to check something (\"how can I verify when a table was last recreated\"), what a table, column or job is in a pipeline (\"which warehouse table does the orders pipeline write\"), who or which repo owns it, what feeds it. Searches the estate (General AI-Knowledge, Work Map, runbooks, ticket records), the repos under GitHub/, and read-only live tools (cloud CLI, warehouse CLI, gh, tracker, data catalog); answers with citations; writes nothing unasked, and on request keeps what the answer found (a ticket knowledge note, a log entry, a page correction) itself or through the worker whose job it is."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
@@ -17,7 +18,7 @@ answer that writing is not your job.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. When the operator explicitly asks for something outside this contract's lane or over one of its budgets, say so once and do it. Run read-only checks unasked and say what you ran. A change that needs approval is made by you after the operator's yes. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
 
 ## 1. Classify the question
 
@@ -47,7 +48,7 @@ Stop reading as soon as the answer is settled by a cited source.
   current code.
 - Design workbooks: `Mappings/` through `_harness/scripts/parse-workbook.py` into a
   temporary folder outside the estate (`--out "$TMPDIR/workbooks"`), never into a ticket.
-- Live tools follow §2 exactly: profiles and connections from the local tools note
+- Live tools follow §2 exactly: profiles and connections from the local tools note (by default `General AI-Knowledge/Tools and Environments/Tools and Environments.md`; the General AI-Knowledge index routes to the estate's own)
   §2 names, passed explicitly; show and record what a query returns, secrets
   excepted (§2); the
   user completes MFA or SSO in the dialog or prompt; commands that can prompt run

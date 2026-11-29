@@ -98,28 +98,65 @@ depends on the assistant following the contract, not a guaranteed background job
 |---|---|
 | You, directly | `orchestrator`, `ticket-init`, `planner`, `implementer`, `reviewer`, `ticket-closer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` |
 | Any operator-facing agent, as a worker (`AGENTS.md` Definitions: Worker roster), on requested curation or a skill | `knowledge-curator` |
-| The `orchestrator`, when you run one | Every other agent; it starts `ticket-init`, `planner`, `implementer`, `ticket-closer` and `estate-auditor` in your place |
+| The `orchestrator`, when you run one | It starts `ticket-init`, `planner`, `ticket-closer` and `estate-auditor` in your place, and the `implementer` and the `reviewer` only in an autonomous run you asked for |
 | You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both) |
-| The `planner` (or the `orchestrator`, or you), on a plan before build and a change before its PR | `reviewer` |
+| You, on a plan before build and a change before its PR; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `reviewer` |
+| You, on a planner prompt; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `implementer` |
 | The parent, when ticket work completes | `ticket-scribe` |
 | The parent, for a named valuable learning only | `knowledge-keeper` |
 | The parent, for qualified evidence only | `check-scribe` |
 | You, or any operator-facing agent as a worker (Worker roster), on a requested document | `doc-writer` (targets: the `Doc-*` skills) |
 
-The build loop (CONSTITUTION §11): start a `planner` session on the ticket; it
-writes `Agent-Prompts/NN-<slug>.md`. Start an `implementer` session on that one
-prompt; it writes `Agent-Output/NN-<slug>.md` and stops. Return to the planner to
-review and write the next prompt. The implementer never writes the ticket log or
-invokes agents; the planner owns the record. The planner puts its plan, and later
-the finished change, through the `reviewer` (CONSTITUTION §11.4): it writes
-`Agent-Output/NN-review.md`, and a blocking finding stops the loop until the
-reviewer passes the fix or you unblock it in your own words. You can also start
-the reviewer yourself on any PR or branch. Finish with `ticket-closer`
+The build loop (CONSTITUTION §11): start a `planner` session on the ticket. It
+asks once whether you want to work by hand or have it run the ticket
+autonomously, plans the whole ticket, keeps that plan in the ticket, and writes
+`Agent-Prompts/NN-<slug>.md`, one prompt at a time: a few for a ticket, each written
+after the last one's output is checked and running to the
+next point that needs you, a review or an external wait.
+
+- **By hand (the default).** You start an `implementer` session on the prompt; it
+  writes `Agent-Output/NN-<slug>.md` and stops. You return to the planner, which
+  verifies the output and writes the next prompt. The planner tells you when the
+  `reviewer` is due and with what; you start it, or decline. The implementer
+  leaves its changes uncommitted, so they stay in your editor's source-control
+  view: stage what you have looked at, if you want that mark (nothing waits on
+  it). A file you staged and it then edits shows in both lists: staged is what
+  you have seen, unstaged is what is new since. It saves a snapshot at the end of each prompt and writes how to restore
+  it. It commits when you say "commit", or "commit as you go".
+- **Autonomous (only when you say so).** The planner starts the implementer and
+  the reviewer itself and runs to the end, committing as it goes: every step of
+  the plan it showed you, the pull request and tracker updates included. It
+  ends with the pull request green and ready; say "and merge" if you want it
+  merged too. Name a stop if you want one ("show me the
+  reviewer's findings before going on"). Without one it still stops at a prompt only you can answer (an MFA code, a passphrase),
+  at a check that stays red after it has put right what its change broke, at a
+  finding from a review of the pull request, and at a step the plan did not hold. Say "by hand from here" at any point to
+  switch back.
+
+The implementer never writes the ticket log or invokes agents; the planner owns
+the record. It gets past small blockers by itself (a wrong branch name in the
+prompt, a missing dependency, a small edit the change cannot work without) and
+lists each one under `Self-fixes` in its output; design and scope questions come
+back. The `reviewer` (CONSTITUTION §11.4) writes `Agent-Output/NN-review.md`, and
+a blocking finding stops the loop until the reviewer passes the fix or you unblock
+it. If an agent cannot do its job (it cannot write, its model is not available),
+whoever started it stops and tells you; it never reruns the work on another agent
+or a more expensive model. Finish with `ticket-closer`
 (CONSTITUTION §14), which asks before writing outside the ticket folder. An
-`orchestrator` session can run this whole loop for you: it starts each agent,
-carries every hand-off, waits on CI through your host's PR notifications, and
-brings you only what needs you. It approves, merges or pushes only under the
-standing delegation you write yourself (below); without one, it asks you.
+`orchestrator` session can run this whole loop for you: it carries every
+hand-off (by hand it tells you which agent to start; in an autonomous run it
+starts them), waits on CI through your host's PR notifications, and
+brings you only what needs you. It approves, merges or pushes only on your
+word in that session (below); without it, it asks you.
+
+**Tests and review comments.** Each repository's own rules decide its testing:
+write them in its contributor file or its runbook (Repo Workflows), and the
+agents follow them there and nowhere else. Where a repository states none, the
+agents run the checks that already exist and write no new test unless you ask;
+they may suggest one in a line. After a pull request opens they watch its checks
+and its review comments. A check their change broke they fix. A review finding,
+from an automated reviewer or a person, they explain to you with the smallest fix
+proposed, or the reason it can be left alone, and they fix nothing until you say.
 
 Which constitution sections each agent reads: the reading list in
 [AGENTS.md](../AGENTS.md#your-reading-list).
@@ -142,7 +179,17 @@ an Opus profile too.
 | `ticket-init`, `planner`, `ticket-closer`, `doc-writer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` | an Opus-class model |
 | `orchestrator` | the strongest model available: an Opus- or Fable-class model |
 | `reviewer` | a strong model from a different vendor than the planner's, so the two do not share blind spots. The installer gives it the same pin as the row above; change the `model:` line in `_agents/reviewer.agent.md` by hand and re-run `deploy-agents.sh` |
-| `implementer` | the cheapest long-context model that follows a prompt exactly (it judges nothing) |
+| `implementer` | the cheapest long-context model that follows a prompt and gets past small blockers (it decides no design or scope) |
+
+**A cost-first profile.** On the maintainer's own tickets (an observation, not a
+measurement) the planner and the reviewer are where most of the spend goes,
+through how often they run more than how hard they think.
+What cuts it, in order: fewer rounds (the planner plans the ticket once and writes
+a few large prompts; the implementer does not come back for small things); running
+the reviewer when you choose to, which by hand is your call; and the strongest
+model on the `planner` only, with the `reviewer` on another vendor's model and
+every other agent on a cheaper one. Try a cheaper model on real tickets and
+compare two numbers per ticket, credits used and prompts needed, before deciding.
 
 **Which form to write.** It depends on the harness, and a pin in the wrong form can
 fall back to the session model without saying so. In the Copilot harness, write the
@@ -153,18 +200,32 @@ the Local harness (deprecated), write the picker's display name, `<model name> (
 The tiers were applied on the maintainer's live setup. That does not guarantee
 the same models exist on other accounts.
 
-## Orchestrator and standing delegation
+**Effort.** Each contract also carries a `reasoning-effort:` line: how hard its
+model thinks before it answers. The `planner` and the `reviewer` ship at `high`,
+because a mistake there multiplies downstream; every other agent ships at
+`medium`; none ships at `low`. Change the line in a contract like a model pin and
+re-run `deploy-agents.sh`; an upgrade keeps your value. The values a host accepts
+depend on the model. Effort is not the main cost lever: fewer rounds between the
+planner and the implementer, and a cheaper model on the agents that do not decide,
+save more ("Host compatibility" below says what is verified).
 
-The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. What it may
-approve, merge, push or act on for you comes from one place: a **Standing
-delegation** section you write in your local tools note (CONSTITUTION §2), with
-your words quoted, the date, and what they cover. No agent writes or widens it.
-Without it the orchestrator is a courier, and you approve everything as before.
+## Your word, and the orchestrator
 
-With levelling delegated, it also levels your installed estate after a merge to the
-harness source, following CONSTITUTION §18.1 and the `Estate-Levelling` skill: your
-estate's custom files trump the source, so each file the upgrade keeps gets a three-way
-merge in which your lines survive, shown to you as a diff and written only after your yes.
+An approval is your yes in the chat (`AGENTS.md` rule 8). Say it for one action,
+or once for a kind of action ("merge when the checks are green", "commit as you
+go", "run this ticket autonomously") and it holds for the rest of that session.
+Nothing you say about how agents should work is written to a file. Agents
+propose a fix and make it when you say so; your word overrides any rule or
+default. A walkthrough for a closed ticket is written when you ask for one
+("close it, with a walkthrough"); the closer's plan says when none is planned.
+
+The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
+at the start, whether to run by hand or autonomously, and where to stop. By hand
+is the default there too: it tells you which agent to start, and you approve
+everything. When you ask it to, it also levels your installed estate after a
+merge to the harness source (CONSTITUTION §18.1, the `Estate-Levelling` skill):
+your estate's custom files trump the source, and each merge is shown to you as a
+diff and written only after your yes.
 
 ## Host compatibility
 
@@ -184,8 +245,9 @@ a host does, the Copilot harness is meant unless the Local one is named.
 | Contract line or setting | Copilot harness | Check on your host |
 |---|---|---|
 | `model:` | Read: takes the runtime model ID that completion inserts, not the Local harness's display name; a list is allowed and the first available model is used. What an unrecognised value does is not stated; in the Local harness a wrong form fell back silently (witnessed). | Start the agent and ask: "Which model are you running on?" Compare with the pin. Do it once per tier after an install or upgrade. |
+| `reasoning-effort:` | Read (2026-11-29, [custom agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference)): "Initial reasoning effort for the selected model, when supported"; the supported values depend on the model, and you can still change the effort in the model picker. The cloud agent's reference does not list the field. What a host does with a value its model does not support is not stated. Not verified on a live host. | Start the planner and look at the effort the model picker shows for it; compare with the contract's line. |
 | No `tools:` line | Not verified. The documentation states "omitted means the enabled tools" for the Local harness only; for the Copilot harness it says `*` selects all tools and `<server name>/*` one server's. | Ask any agent: "List your tools, MCP servers included." If a configured server is missing, add `tools: ['*']` to that contract in your estate and re-run `deploy-agents.sh`. |
-| `agents:` | Read: not accepted; the Copilot harness delegates through its own task tool. The lines are kept because they are harmless there, and they bind in the Local harness until it is removed. The Claude Code translation in `INSTALL-INSTRUCTIONS.md` reads a list only for a contract that carries a `tools:` line naming `agent`, and no shipped contract carries a `tools:` line, so it does not read them today. Whom to start is said in each contract's body and `description`, which is what the task tool reads. | Ask the planner: "Start `recall` on this ticket." It should start it, not answer for it. |
+| `agents:` | Read: not accepted; the Copilot harness delegates through its own task tool. The lines are kept because they are harmless there, and they bind in the Local harness until it is removed. The Claude Code translation in `INSTALL-INSTRUCTIONS.md` reads a list only for a contract that carries a `tools:` line naming `agent`, and no shipped contract carries a `tools:` line, so it does not read them today. Whom to start is said in `AGENTS.md` (Definitions: Worker roster) and in each agent's `description`, which is what the task tool reads. | Ask the planner: "Start `recall` on this ticket." It should start it, not answer for it. |
 | `disable-model-invocation: true` (orchestrator only) | Read: stops other agents starting that agent; default `false`. Nothing overrides it in the Copilot harness. | None needed: no agent should start the orchestrator. |
 | `user-invocable: true` | Read: the agent appears in the agents dropdown, in both harnesses; default `true`. | The fifteen agents are in the picker. |
 | Deploy directory | Read: user-level agents are read from `~/.copilot/agents`, which is where `deploy-agents.sh` writes. The Local harness keeps its own in VS Code profile storage. | `harness-status.sh` fails with the fix when a contract is missing there or differs. |
@@ -222,7 +284,7 @@ modes).
   that agent, and in the Copilot harness no `agents:` list overrides it. Only the `orchestrator`
   carries it; the others omit the line, because `false` is the default, so each can be started
   as a subagent. Whom to start is said by name in
-  each contract's body and in each agent's `description`, which is what a host's delegation tool
+  `AGENTS.md` (Definitions: Worker roster) and in each agent's `description`, which is what a host's delegation tool
   reads; the `agents:` lines repeat it for hosts that read them. A worker that starts nothing (`implementer`,
   `reviewer`, `ticket-scribe`, `check-scribe`, `knowledge-keeper`, `recall`) carries `agents: []`,
   because a host that reads the line treats an omitted one as every agent.
@@ -243,7 +305,7 @@ secrets never reach the model. Check whether your agent host gives commands an
 interactive terminal: if it does not, a terminal prompt cannot reach you. Use a
 helper that shows a system dialog or reads the OS keychain (or the host's secure
 sign-in prompt, if it has one), wrap prompting commands in a time limit, and
-record both in the tools note
+record both in the [tools note](../General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)
 ([§2](../CONSTITUTION.md#2-tools-and-authentication)).
 
 **Only secrets are banned from records.** API keys, passwords and tokens never go
@@ -256,7 +318,8 @@ stay generic either way.
 ## Sample prompts
 
 - Init: "Start ticket `<tracker link>`; reuse related work."
-- Plan (`planner`): "Plan `<ticket>`; write the first implementer prompt."
+- Plan (`planner`): "Plan `<ticket>` end to end, by hand; then write the first implementer prompt."
+- Plan and run (`planner`): "Run `<ticket>` autonomously." (add "and merge" to have it merged too)
 - Implement (`implementer`): "Run `Tickets/<ticket>/Agent-Prompts/01-<slug>.md`."
 - Review (`reviewer`): "Review the branch `<branch>` against `<ticket>`." or "Review PR `<number>` in `<repo>`."
 - Review (`planner`): "Review `Agent-Output/01-<slug>.md` and write the next prompt."
@@ -264,7 +327,7 @@ stay generic either way.
 - Record: "Record this ticket's completed change, update the map links, run the checker."
 - Close (`ticket-closer`): "Close `<ticket>`: it is merged and deployed to PROD."
 - Audit (`estate-auditor`): "Audit the estate; propose the first batch of fixes."
-- Backfill (`estate-auditor`): "Propose the next five tickets for retrospective walkthroughs."
+- Backfill (`estate-auditor`): "Write walkthroughs for older tickets; propose the next five."
 - Ask (`estate-question`): "How can I check when a table was last recreated?" or "Which warehouse table does the `<pipeline>` pipeline write?"
 - Document (`doc-writer`): "Refresh the `<pipeline>` pipeline page; verify live."
 - Workbook: "Parse `Mappings/<workbook>.xlsx` version `<V>` into `<ticket>`."
@@ -340,6 +403,10 @@ buckets titles its report "… bucket only" and does not reset that clock.
 
 The same rules bind a hand audit: label each claim as observed from a source
 (code, CI, a tracker) or only recorded in a note, and fix the owner rather than
-copying the fact. Preserve history: leave dated logs and retrospectives as
-written, add a new dated entry for corrections, and edit only living references
-in place.
+copying the fact. Preserve history: what a dated log entry or a retrospective
+says stays as written, a correction is a new dated entry, and only living
+references are edited in place. A problem of form in an older log entry (a broken
+link, a malformed header, a typo) is different: an agent that finds one shows it
+to you with the repair it proposes, never refuses it because the entry is old, and
+on your word repairs it where it stands and adds a one-line entry saying which
+line and how (CONSTITUTION §6). Say "fix those as you find them" to cover a session.

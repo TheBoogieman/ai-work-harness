@@ -1010,6 +1010,14 @@ agent.
   to what the ticket delivers, a choice between designs, anything that deletes
   data or history, a file that belongs to other work, a remote write the prompt
   did not name, a fix that did not work the second time.
+- Leaves its changes uncommitted when the operator runs it by hand, so that they
+  stay in the editor's source-control view for the operator to read against the
+  code; staging is the operator's own mark for what they have seen, and the
+  implementer never stages. At the end of each such prompt it saves a snapshot of
+  the whole working tree under `refs/snapshots/<ticket>/NN`, without touching the
+  working tree or the index, and writes the ref and its restore command in the
+  output. It commits when the operator says so in the session, or as the prompt
+  lays out in an autonomous run, and records the commit ids as facts.
 - Invokes no agents.
 - Follows §2 exactly: waits for MFA/SSO, never retries in a loop, never switches
   profile or environment, never prints secrets.

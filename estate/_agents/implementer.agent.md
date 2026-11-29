@@ -56,6 +56,32 @@ running anything.
    working tree that may sit on another ticket's branch. Never push, force, reset,
    rebase, stash or delete a branch unless the prompt says so. If you damage a
    file, do not restore it with git: record what happened and STOP.
+   - **Leave your changes uncommitted unless you are told otherwise.** When the
+     operator runs you by hand they read your changes in the editor's
+     source-control view as you make them, and a commit empties that view. So do
+     not commit, and never stage or unstage: staging is the operator's own mark
+     for what they have looked at, and nothing waits on it.
+   - **You commit when you are told to:** by the operator in this session
+     ("commit", "commit as you go"), or by a start message from the `planner` or
+     the `orchestrator` that says the run is autonomous, in which case you commit
+     as the prompt lays out. Split commits as the repository's rules ask, and
+     record each commit's id in the output as a fact: what was committed, never
+     who told you to.
+   - **Take a snapshot at the end of every prompt you leave uncommitted**, so
+     there is something to go back to. These commands save the whole working
+     tree, new files included, under a ref of its own, and change neither the
+     working tree nor the index:
+
+     ```bash
+     idx=$(mktemp); cp "$(git rev-parse --git-path index)" "$idx"
+     GIT_INDEX_FILE="$idx" git add -A
+     snap=$(git commit-tree "$(GIT_INDEX_FILE="$idx" git write-tree)" -p HEAD -m "snapshot <ticket> NN")
+     git update-ref "refs/snapshots/<ticket>/NN" "$snap"; rm -f "$idx"
+     ```
+
+     Write the ref in the output, with the command that brings the tree back to
+     it: `git restore --source=refs/snapshots/<ticket>/NN --worktree -- .`.
+     Restoring is the operator's or the planner's decision, never yours.
 5. **Write the output incrementally.** Create it at the first step with
    `# <ID> — NN <slug> output` and `Run at: <date '+%Y-%m-%d %H:%M:%S %Z'>`, then
    append each section as soon as its step finishes, mirroring the prompt's step
@@ -88,7 +114,9 @@ running anything.
 
 End every output with `## Handback to planner`:
 
-- **Done:** what was run and changed, file by file (added / changed / removed).
+- **Done:** what was run and changed, file by file (added / changed / removed),
+  and whether it is committed (the commit ids) or left uncommitted (the snapshot
+  ref and its restore command, rule 4).
 - **Ticket files:** the relative path of every ticket file you created or used
   (your output, `Logs/NN-*.txt`, extracts, scripts), each with its role when known,
   for example `[build output](Logs/<NN-topic>.txt)`, so the step's entry can link it

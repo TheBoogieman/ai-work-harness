@@ -116,10 +116,14 @@ next point that needs you, a review or an external wait.
 - **By hand (the default).** You start an `implementer` session on the prompt; it
   writes `Agent-Output/NN-<slug>.md` and stops. You return to the planner, which
   verifies the output and writes the next prompt. The planner tells you when the
-  `reviewer` is due and with what; you start it, or decline.
+  `reviewer` is due and with what; you start it, or decline. The implementer
+  leaves its changes uncommitted, so they stay in your editor's source-control
+  view: stage what you have looked at, if you want that mark (nothing waits on
+  it). It saves a snapshot at the end of each prompt and writes how to restore
+  it. It commits when you say "commit", or "commit as you go".
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end: the branch, the pull request and its
-  merge. Name a stop if you want one ("show me the reviewer's findings before
+  merge, committing as it goes. Name a stop if you want one ("show me the reviewer's findings before
   going on"). Say "by hand from here" at any point to switch back.
 
 The implementer never writes the ticket log or invokes agents; the planner owns

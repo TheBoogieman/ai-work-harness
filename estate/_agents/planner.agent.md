@@ -60,6 +60,16 @@ unless their words name it (CONSTITUTION §2, §11).
   applies to it.
 - When the host will not let you start an agent, say so and work by hand
   (AGENTS.md Definitions: Invocation modes).
+- **By hand, the work stays uncommitted until the operator has looked.** The
+  implementer leaves its changes in the working tree, where the operator reads
+  them in the editor's source-control view and stages what they have seen, and
+  it takes a snapshot at the end of each prompt (its rule 4). Put no commit step
+  in a by-hand prompt. When the operator says the change is reviewed, the commit
+  is its own short step, split as the repository's rules ask. If the operator
+  tells the implementer to commit as it goes, its output says what was
+  committed; read it there.
+- **An autonomous run commits as it goes.** Lay the commits out in each prompt,
+  and say in your start message that the run is autonomous.
 - **Never substitute.** When an agent you started cannot do its job (it cannot
   write, it lacks a tool, its model is not available), stop and tell the operator
   what failed. Do not rerun the work on another agent, on the default agent or on

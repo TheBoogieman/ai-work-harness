@@ -698,7 +698,7 @@ decide_link_style() {
     if [ "$dl_gh" -eq 0 ] || [ "$dl_ob" -eq 0 ]; then
       # Wholly one style (or no section link to judge by, which leaves the estate as it was).
       LINK_STYLE="github"; [ "$dl_gh" -eq 0 ] || LINK_STYLE="obsidian"
-      echo "Section links: $LINK_STYLE style (read from this estate's AGENTS.md; now recorded)."
+      echo "Section links: $LINK_STYLE style (read from this estate's AGENTS.md)."
       return 0
     fi
     # dl_gh links are Obsidian-style today and dl_ob are GitHub-style: the larger group wins the default.

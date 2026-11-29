@@ -67,6 +67,21 @@ as_round_trip() {
     "renumbered link now carries its true number)"
 }
 
+# [anchor-style-check-style] (#406) --check is the test for a style: on a file wholly in the other
+#   style it exits 1 and names the file; on a file in the asked style it exits 0. Before #406 it
+#   exited 0 either way, so a mixed estate could not be found. Runs after the round trip, when the
+#   file is back in GitHub slugs.
+as_check_style() {
+  local out rc
+  set +e; out=$("$AS_PY" "$AS_HELPER" --to obsidian --check "$AS_ROOT/pointer.md" 2>&1); rc=$?; set -e
+  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 3 link' \
+    || { echo "BUG [anchor-style-check-style]: a GitHub-style file passed --to obsidian --check (rc=$rc):"; \
+         echo "$out"; exit 1; }
+  "$AS_PY" "$AS_HELPER" --to github --check "$AS_ROOT/pointer.md" >/dev/null \
+    || { echo "BUG [anchor-style-check-style]: a GitHub-style file failed --to github --check"; exit 1; }
+  echo "  ok [anchor-style-check-style] — --check fails on the other style and names the file"
+}
+
 # 3. --check on a fragment no heading matches lists it as UNRESOLVED, exits 1 and writes nothing.
 as_check_unresolved() {
   local out rc before
@@ -96,14 +111,20 @@ as_reserved_and_history() {
     && [ "$(sed -n '/^## 20260101000000/,/^## 20260102000000/p' "$dir/t.md")" = "$before" ] \
     || { echo "BUG [anchor-style-reserved-history]: reserved characters were encoded, or an older" \
            "Session Log entry was rewritten:"; cat "$dir/t.md"; exit 1; }
+  # (#406) --history converts the older entry too: a repair of its form, asked for by name.
+  "$AS_PY" "$AS_HELPER" --to obsidian --history "$dir/t.md" >/dev/null
+  [ "$(grep -c '](note.md#Join%20grain,%20recency:%20and%20ties%20/%20why)' "$dir/t.md")" -eq 3 ] \
+    || { echo "BUG [anchor-style-reserved-history]: --history did not convert the older entry:"; \
+         cat "$dir/t.md"; exit 1; }
   echo "  ok [anchor-style-reserved-history] — commas, colons and slashes stay raw in an Obsidian" \
-    "fragment; older Session Log entries are left as written, the newest is converted"
+    "fragment; older Session Log entries are left as written unless --history asks, the newest is converted"
 }
 
 case_anchor_style() {
   as_fixture
   as_to_obsidian
   as_round_trip
+  as_check_style
   as_check_unresolved
   as_reserved_and_history
   rm -rf "$AS_ROOT"

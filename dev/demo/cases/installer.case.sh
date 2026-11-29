@@ -1205,6 +1205,39 @@ in_still_interviews_check() {
     "all 3 questions and still pins the new file to the estate's own model (UPCHEAP)"
 }
 
+# [link-style] (#406) An estate has ONE section-link style, recorded in its git config, and both
+#   install and upgrade lay files down in it. Three facts, each of which the code before #406 fails:
+#   a new estate is Obsidian style by default and an upgrade of it has nothing to do (the installer
+#   laid source bytes, so every converted file read as changed); HARNESS_LINK_STYLE=github gives
+#   the source's own bytes; and an estate from before the record is read from its own AGENTS.md,
+#   never converted.
+in_link_style() {
+  local ob="$I39_ROOT/ls-obsidian" gh="$I39_ROOT/ls-github"
+  in_install link-style --rehearsal --yes "$ob"
+  [ "$(git -C "$ob" config --local harness.linkstyle || true)" = "obsidian" ] \
+    || { echo "BUG [link-style]: a new estate did not record harness.linkstyle=obsidian"; exit 1; }
+  if grep -qE '\]\(CONSTITUTION\.md#[0-9]+-' "$ob/AGENTS.md" \
+     || ! grep -qF '](CONSTITUTION.md#9.%20Context%20Discovery)' "$ob/AGENTS.md"; then
+    echo "BUG [link-style]: AGENTS.md of an Obsidian-style estate still holds GitHub slugs:"
+    grep -oE '\]\(CONSTITUTION\.md#[^)]*' "$ob/AGENTS.md" | head -3; exit 1
+  fi
+  in_install link-style --rehearsal --upgrade --dry-run "$ob"
+  grep -q 'NOTHING TO DO' "$I39_OUT" \
+    || { echo "BUG [link-style]: an upgrade of a fresh Obsidian-style estate wants to change files:"; \
+         grep -E '^ +(create|replace|retire)' "$I39_OUT" | head -5; exit 1; }
+  HARNESS_LINK_STYLE=github in_install link-style --rehearsal --yes "$gh"
+  [ "$(git -C "$gh" config --local harness.linkstyle || true)" = "github" ] && cmp -s AGENTS.md "$gh/AGENTS.md" \
+    || { echo "BUG [link-style]: HARNESS_LINK_STYLE=github did not lay the source's own AGENTS.md"; exit 1; }
+  # An estate installed before the style was recorded: drop the record and upgrade.
+  git -C "$gh" config --local --unset harness.linkstyle
+  in_install link-style --rehearsal --upgrade --dry-run "$gh"
+  grep -q 'Section links: github style (read from' "$I39_OUT" && grep -q 'NOTHING TO DO' "$I39_OUT" \
+    || { echo "BUG [link-style]: an unrecorded GitHub-style estate was not read as GitHub style:"; \
+         grep -E 'Section links|^ +(create|replace)' "$I39_OUT" | head -5; exit 1; }
+  echo "  ok [link-style] — Obsidian by default and stable under upgrade; github on request; an" \
+    "unrecorded estate keeps the style it has"
+}
+
 case_installer() {
   in_fixture
   in_schema_one_home
@@ -1246,6 +1279,8 @@ case_installer() {
   # shipped file from the fixture estate to force a create, and every guard above must read the
   # estate the upgrade family built rather than one this has reached into.
   in_upgrade_still_interviews
+  # #406 — builds its own two estates, so it reads nothing the families above left behind.
+  in_link_style
   # Hand the shared-sink declaration back before the next case runs — see in_fixture.
   unset HARNESS_AGENT_ADOPT
   rm -rf "$I39_ROOT" "$I39_DEPLOY"

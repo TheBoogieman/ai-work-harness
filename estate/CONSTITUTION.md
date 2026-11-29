@@ -534,7 +534,8 @@ Logs are bullet points only — concise, factual, in past tense. Each new sessio
 one on the ground that older entries are history. An agent that finds a
 problem of form in an older entry shows the operator the line and the repair it
 proposes, and makes it in place on their word (AGENTS.md rule 8). A problem of form is: a link
-that is broken or shown as a bare address, a malformed entry header (its form
+that is broken or shown as a bare address, a pull request named by number
+without its link, a malformed entry header (its form
 only; the time it carries is kept, except a future-dated one the helper refuses,
 which is corrected as that refusal says), broken formatting, a typo in prose. A
 typo inside an identifier, a number, a command or quoted output is a fact, not a
@@ -617,8 +618,8 @@ knowledge (§7.1): linking a file captures nothing, and ties it to an older step
 where an existing record already does. A writer
 hands addresses on with the names: a parent gives `ticket-scribe` a PR's address
 when it has one. An older Session Log entry needs no link added where it named
-nothing; a link in one that is broken, or a bare address, is repaired
-([§6](#6-session-logging-convention)).
+nothing; a link in one that is broken, a bare address, or a pull request named
+by number without its link, is repaired ([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
 writer. Those in older Session Log entries are one note with counts, listed per
@@ -1285,7 +1286,7 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    in the last audit report (`git log --name-only <commit>..HEAD`), plus anything
    past its review age. The user may narrow it to tickets, knowledge or the map.
 2. **Mechanical sweep.** Run `python3 _harness/scripts/audit-inventory.py --json`
-   (read-only), the validator, `harness-status.sh`, `check-work-map.py --json` and,
+   (read-only), the validator, `harness-status.sh`, `check-work-map.py --history --json` and,
    when the tracker is reachable, `tracker-sweep.sh`. They produce the candidate
    findings; do not re-derive what a script already reports.
 3. **Live status, read-only.** Batch PR states and tracker statuses for tickets whose

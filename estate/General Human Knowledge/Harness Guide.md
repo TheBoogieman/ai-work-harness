@@ -53,6 +53,7 @@ work: fall back to a scoped search of ticket headers and knowledge indexes.
 python3 _harness/scripts/check-work-map.py            # human-readable notes
 python3 _harness/scripts/check-work-map.py --json     # counts and findings
 python3 _harness/scripts/check-work-map.py --strict   # exit 1 on findings; manual use only
+python3 _harness/scripts/check-work-map.py --history  # older-entry link notes per ticket, for an audit
 ```
 
 Its notes also cover the `repos` / `pipelines` frontmatter (CONSTITUTION §9.2): a document of a kind that

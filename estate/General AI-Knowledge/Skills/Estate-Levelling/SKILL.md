@@ -27,7 +27,6 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
 - Read the estate's **last levelled** line in its tools note (§2). It names the source commit this
   estate was last levelled to: the merge base for every file below. No line: prove the base (step 5).
 - Every approval goes to the operator unless they said otherwise in this session (CONSTITUTION §2).
-  A `Standing delegation` section in an older tools note has no effect.
 
 ### 2. Update the source and rehearse
 - `git fetch <public remote> --tags`, `git checkout main`, `git pull <public remote> main`. Name the

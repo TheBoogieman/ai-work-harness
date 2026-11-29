@@ -7,14 +7,13 @@ Last reviewed: 2026-10-21
 currency notes below say where each lags the machinery.
 
 **Diagram currency (#354):** the sheets do not draw the `orchestrator` agent,
-which can start every other agent and carry the planner/implementer hand-offs,
-or the standing delegation it acted under. No SVG was edited; this note names the
-lag.
+which can start every other agent and carry the planner/implementer hand-offs.
+No SVG was edited; this note names the lag.
 
-**Diagram currency (#401):** the standing delegation is gone. An approval is the
-operator's yes in the chat, given for one action or for the rest of the session,
-and no file stores it (CONSTITUTION §2). The session-flow sheet's "[YOU] click
-Create PR" still shows the default: every remote change asks first.
+**Diagram currency (#401):** an approval is the operator's yes in the chat, given
+for one action or for the rest of the session, and no file stores it
+(CONSTITUTION §2). The session-flow sheet's "[YOU] click Create PR" still shows
+the default: every remote change asks first.
 
 **Additional diagram divergence (#311):** the sheets do not show the ticket
 scaffold helper, linked Work Map, or general knowledge/workflow indexes. The

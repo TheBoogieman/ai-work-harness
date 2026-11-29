@@ -151,7 +151,7 @@ run of a ticket ([§11](#11-planner-and-implementer-loop)). It ends with the ses
 again. An agent that runs other agents ([§12](#12-agent-routing)) answers their approval requests
 with what the operator told it, and says so. No file grants an agent authority: the operator's
 instructions about how agents work are never written to a record, a prompt file, a note or a
-configuration, and a section of that kind left in a tools note by an earlier version has no effect.
+configuration.
 The estate settings above are not such instructions: they are a closed list of facts about the
 estate. No other line in a tools note grants, removes or relays an approval; its other contents are
 facts about tools, profiles and boards, and the organisation's stricter rule on what may be recorded

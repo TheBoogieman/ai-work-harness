@@ -258,8 +258,7 @@ once for a kind of action: "merge when the checks are green", "commit as you go"
 ends with it; a new session asks again. Nothing you say about how agents should
 work is written to a file, so no instruction outlives the session or leaks into
 other work: a record says what was done. Your reason for a ticket is still quoted
-in its Background. An estate upgraded from a version that kept a **Standing
-delegation** section in its tools note may delete it; it has no effect.
+in its Background.
 
 The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
 at the start, whether to run by hand or autonomously, and where to stop. By hand

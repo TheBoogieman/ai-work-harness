@@ -129,18 +129,18 @@ whole list.
 | Line in the tools note | What it does | With no such line |
 |---|---|---|
 | `Walkthroughs: always` | Every closed ticket gets a walkthrough ([§14.1](#141-walkthrough-document)), and the estate audit treats a closed ticket without one as a gap ([§15](#15-estate-audit-procedure)). The operator may still say "skip it" for one ticket. | A walkthrough is written on request: `ticket-closer` closes a ticket without one unless the operator asks for one on that ticket. |
-| `Agents merge: never` | No agent working from this estate merges a pull request, in any repository: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. An autonomous run ends with the pull request green, marked ready and waiting, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
+| `Agents merge: only when told` | An autonomous run ([§11](#11-planner-and-implementer-loop)) does not include the merge: it ends with the pull request green, marked ready and waiting. An agent merges only when the operator tells it to merge, in so many words, in the session. | An autonomous run includes the merge unless the operator names a stop before it; outside one, a merge asks first. |
 
-- **A setting only limits, or chooses between behaviours this constitution already describes.** It
-  never grants an agent authority, and it never holds prose, a condition or a quotation.
+- **A setting is a default, and the operator's word overrides it.** It chooses between behaviours
+  this constitution already describes, for the times the operator says nothing. What they say in
+  the session decides, here as everywhere ([AGENTS.md](AGENTS.md) rule 8): no setting is a limit on
+  the operator. It never grants an agent authority, and it never holds prose, a condition or a
+  quotation.
 - **Nothing else is a setting.** A line in that block that is not in this table, or is worded any
   other way, has no effect: an agent that finds one tells the operator and does not act on it. No
   other file, section or repository rule sets or overrides a setting.
 - **The operator writes the block.** An agent adds or removes one of this table's lines only on the
   operator's yes in the session. Adding a setting is a change to this table, not to an estate.
-- **Whoever is about to merge reads the block first.** Any agent, the default session and the
-  `implementer` included, reads it before merging a pull request, whoever asked and however the
-  request reached it.
 - **The operator is told what applies.** The `planner`, the `orchestrator` and `ticket-closer` read
   the block at the start of a run and say in one line which settings are in effect.
 
@@ -567,24 +567,27 @@ header the helper printed, and the parent then runs the validator.
 
 Logs are bullet points only — concise, factual, in past tense. Each new session appends a new block; what an older block says is never changed. The header must strictly follow `## YYYYMMDDHHMMSS - [Short one line description of session update]` — no other format is accepted.
 
-**Repairing an older entry.** A repair is not a rewrite. An agent that finds a
-problem of form in an older entry fixes it in place, without being asked: a link
+**Repairing an older entry.** A repair is not a rewrite, and an agent never refuses
+one on the ground that older entries are history. An agent that finds a
+problem of form in an older entry shows the operator the line and the repair it
+proposes, and makes it in place on their word. The operator may give that word once
+for the session ("fix those as you find them"). A problem of form is: a link
 that is broken or shown as a bare address, a malformed entry header (its form
 only; the time it carries is kept, except a future-dated one the helper refuses,
 which is corrected as that refusal says), broken formatting, a typo in prose. A
 typo inside an identifier, a number, a command or quoted output is a fact, not a
-typo. It then appends
-one short entry through the helper that names the repair, `Line N repaired:
+typo. After a repair, the agent appends
+one short entry through the helper that names it, `Line N repaired:
 <link | header | formatting | typo>, by <what was done>`, one bullet per line
 repaired. That entry is also what keeps the ticket valid: a ticket file that
 changes without a new entry fails the validator ([§16](#16-session-states-and-operational-rules)).
 What an entry says happened is never changed: not a fact, a number, an outcome
 or a sentence reworded for clarity. A wrong fact is corrected by a new entry that
-names the entry it corrects. An agent that may write the ticket file makes the
-repair when it finds the problem, through `ticket-scribe` or under its contract. An
+names the entry it corrects. An agent that may write the ticket file makes an
+approved repair through `ticket-scribe` or under its contract. An
 agent that writes nothing there (`recall`, the `reviewer`, the `implementer`, or
-any agent working read-only) names the line to whoever runs it, and that agent
-makes the repair; nobody reports one and leaves it. This
+any agent working read-only) names the line to whoever runs it, which puts it to
+the operator. This
 applies to Session Log entries only: a frozen audit report or a closed
 retrospective stays as written.
 
@@ -954,8 +957,9 @@ starts those two agents itself and goes on to the end. The planner, or the
 orchestrator, asks once at the start which way to work, takes no answer as by
 hand, and switches whenever the operator says so. An autonomous run covers every
 step of the plan the operator was shown, the pull request, tracker updates and the
-merge included; where the estate's settings say agents never merge
-([§2](#2-tools-and-authentication)), it ends with the pull request green and ready. It
+merge included; where the estate's settings say `Agents merge: only when told`
+([§2](#2-tools-and-authentication)), it ends with the pull request green and ready unless
+the operator's words named the merge. It
 stops only where the operator named a stop, at a sign-in, at a check that stays red
 after the next prompt has put right what the change broke (nothing merges on red),
 at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
@@ -1109,7 +1113,7 @@ Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
 
 | Need | Agent | Boundary |
 |---|---|---|
-| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session, and never merges where the estate's settings forbid it (§2); may do an agent's step itself under that agent's contract, the reviewer's excepted, or work a ticket directly when the operator asks |
+| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session (§2); may do an agent's step itself under that agent's contract, the reviewer's excepted, or work a ticket directly when the operator asks |
 | Start a ticket, interview and scaffold | `ticket-init` | Started by the human or the `orchestrator`, which relays the interview (§13) |
 | Plan a ticket end to end, explain and verify each prompt | `planner` | Parent agent; plans once, writes prompts, verifies output, owns records; by hand by default, and starts the `implementer` and the `reviewer` itself only in an autonomous run the operator asked for (§11) |
 | Execute one planner prompt | `implementer` | Worker; started by the human, or in an autonomous run by the `planner` (by the `orchestrator` alone when one runs the ticket); writes its output, logs and authorised repo files; resolves small blockers and lists them; invokes nothing (§11.3) |
@@ -1134,9 +1138,12 @@ whose job it is, or does the step under that worker's contract. When the operato
 explicitly asks for something outside an agent's lane or over a budget, the agent
 says so once and does it (AGENTS.md rule 8). What still holds: no secret in any
 record, no fabricated record, the human completes every sign-in, no remote write
-without the operator's yes (for the action, or for the session, §2), nothing the
-estate's settings forbid (§2), and what an older Session Log entry says happened is
-never changed (its form is repaired, §6).
+without the operator's yes (for the action, or for the session, §2), and what an
+older Session Log entry says happened is never changed (its form is repaired on the
+operator's word, §6). Everything else in a contract, an estate setting included, is a
+default the operator's word overrides. And nothing is changed for the operator that
+they did not ask for: an agent that finds something to fix says so, proposes the fix,
+and makes it on their word.
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:
 `sessionStart` runs the ticket validator and, as a separate command, the
@@ -1156,8 +1163,7 @@ by the human or a parent; `ticket-scribe` by the parent for a completed ticket t
 by a human. A step that needs an agent the running one cannot start follows the
 invocation modes in [AGENTS.md](AGENTS.md) Definitions. Publishing a draft is
 authorized by the parent; no agent pushes, merges or writes to a tracker without
-the operator's yes, given for the action or for the session, and none merges where
-the estate's settings forbid it (§2). Prose cannot guarantee
+the operator's yes, given for the action or for the session (§2). Prose cannot guarantee
 judgement, and the objective checkers'
 warnings do not block style.
 
@@ -1363,8 +1369,8 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    table as a gap to act on. Harness changes are never
    self-applied — they go to a planning session. Retrospectives and earlier audits
    are never edited, and what a Session Log entry says is never changed; a problem
-   of form found in an older entry is repaired, with its repair entry (§6), and
-   listed in the report. Once the audit session ends its report is frozen.
+   of form found in an older entry is a row of the fix plan like any other, repaired
+   in an approved batch with its repair entry (§6). Once the audit session ends its report is frozen.
 7. **Close.** Re-run the sweep scripts and report what is still open.
 
 ## 16. Session States and Operational Rules

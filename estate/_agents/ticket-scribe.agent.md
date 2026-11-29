@@ -35,7 +35,7 @@ Their reason for the ticket, in the Background, is different and stays quoted.
 | Iterations lines | The same command adds the links by itself. You may edit the goal's wording and add ` — <outcome>` after the links. |
 | Ticket files list | The same command rewrites what lies between its two markers by itself; never edit inside them. Text outside the markers is yours. |
 | Header (Repos, Branches, PRs, Context links), frontmatter `repos` / `pipelines`, Background, Scope, Changes Made, any other section | By editing the file. This is yours to do; never answer that you can only append. |
-| An older Session Log entry | Its form only, by editing the file, unasked when you find the problem or are handed it: a broken or bare link, a malformed header (keep its time), broken formatting, a typo. Then append one entry through the helper, `Line N repaired: <what>, by <how>`, one bullet per line repaired (CONSTITUTION §6, *Repairing an older entry*). Never what it says happened: a wrong fact is corrected by a new entry that names the entry it corrects. |
+| An older Session Log entry | Its form only, by editing the file, when the operator has said to (a repair you find yourself you propose first; one handed to you by a parent is already approved): a broken or bare link, a malformed header (keep its time), broken formatting, a typo. Then append one entry through the helper, `Line N repaired: <what>, by <how>`, one bullet per line repaired (CONSTITUTION §6, *Repairing an older entry*). Never what it says happened: a wrong fact is corrected by a new entry that names the entry it corrects. |
 
 ## Writing the entry
 

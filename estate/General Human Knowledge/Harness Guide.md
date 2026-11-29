@@ -125,7 +125,8 @@ next point that needs you, a review or an external wait.
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end, committing as it goes: every step of
   the plan it showed you, the pull request, tracker updates and the merge
-  included (never the merge where your estate settings say `Agents merge: never`).
+  included (the merge only when you say so, where your estate settings say
+  `Agents merge: only when told`).
   Name a stop if you want one ("stop before the merge", "show me the
   reviewer's findings before going on"). Without one it still stops at a sign-in,
   at a check that stays red after it has put right what its change broke, at a
@@ -175,7 +176,7 @@ whole list.
 | Add this line | What changes | Without it |
 |---|---|---|
 | `Walkthroughs: always` | Every closed ticket gets a walkthrough, a document that explains the finished ticket to someone who was not there. The estate audit lists closed tickets without one and offers to write them. Say "skip it" to leave one ticket without. | The closer closes a ticket without a walkthrough. Ask for one on the tickets you want it for: "close it, with a walkthrough". |
-| `Agents merge: never` | No agent working from this estate ever merges a pull request, in any repository, even in an autonomous run and even if you say "merge it" in a session. An autonomous run ends with the pull request green, marked ready and waiting for you, and you merge. To change that, remove the line. | Agents ask before merging, and merge when you say so or when you asked for an autonomous run. |
+| `Agents merge: only when told` | An autonomous run stops short of the merge: it ends with the pull request green, marked ready and waiting. An agent merges when you tell it to, in so many words ("merge it"). | An autonomous run includes the merge unless you name a stop before it. Outside one, agents ask before merging. |
 
 What to know about them:
 
@@ -183,8 +184,10 @@ What to know about them:
   sets or overrides a setting. The rest of your tools note is facts about your
   tools and boards, plus your organisation's stricter rule on what may be
   recorded if it has one; none of it approves anything for an agent.
-- **A setting can only limit, or pick between ways of working the harness already
-  has.** It cannot give an agent permission to do anything. A line that is not in
+- **A setting is a default, and your word overrides it.** It picks between ways
+  of working the harness already has, for the times you say nothing. Whatever
+  you tell an agent in the session wins, here as everywhere; no setting limits
+  you. It cannot give an agent permission to do anything. A line that is not in
   the table does nothing: the agent that finds one tells you and ignores it. So
   the block cannot turn into a list of instructions.
 - **You are told what is in effect.** The planner, the orchestrator and the closer
@@ -192,14 +195,14 @@ What to know about them:
   and it is not read back, it is misspelled.
 - **No script reads the block**, so check the read-back once after you edit it.
 
-For example, an estate where every change must be explained and merged by a
-person:
+For example, an estate where every change must be explained, and nothing is
+merged without your saying so:
 
 ```
 ## Estate settings
 
 Walkthroughs: always
-Agents merge: never
+Agents merge: only when told
 ```
 
 An estate of personal projects needs no block at all.
@@ -447,5 +450,7 @@ The same rules bind a hand audit: label each claim as observed from a source
 copying the fact. Preserve history: what a dated log entry or a retrospective
 says stays as written, a correction is a new dated entry, and only living
 references are edited in place. A problem of form in an older log entry (a broken
-link, a malformed header, a typo) is different: agents repair it where it stands
-and add a one-line entry saying which line and how (CONSTITUTION §6).
+link, a malformed header, a typo) is different: an agent that finds one shows it
+to you with the repair it proposes, never refuses it because the entry is old, and
+on your word repairs it where it stands and adds a one-line entry saying which
+line and how (CONSTITUTION §6). Say "fix those as you find them" to cover a session.

@@ -24,11 +24,12 @@ Remote reads run unasked (§2): `gh pr view` and the tracker's view and search, 
 human completing any sign-in. A remote change waits for approval.
 Never edit retrospectives, earlier audit reports, prompts or outputs, and never
 change what a Session Log entry says. A problem of form in an older entry (a
-broken or bare link, a malformed header, broken formatting, a typo) is yours to
-repair when you find it, through `ticket-scribe`, with its repair entry
-(CONSTITUTION §6), and you list each repair in the report: surfacing one and
-leaving it is not an option. Every other change outside your own report waits for
-approval of its batch (AGENTS.md Definitions: Approval).
+broken or bare link, a malformed header, broken formatting, a typo) is a finding
+like any other: put it in the fix plan with the repair you propose, and never
+leave it out because the entry is old. It is repaired in its approved batch,
+through `ticket-scribe`, with its repair entry (CONSTITUTION §6). Every change
+outside your own report waits for approval of its batch (AGENTS.md Definitions:
+Approval).
 
 ## Scope
 

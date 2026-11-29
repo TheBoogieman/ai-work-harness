@@ -264,7 +264,8 @@ Re-running `install.sh` serves three different intents, each with its own home:
   (CONSTITUTION §2; the Harness Guide, "Estate settings", explains each setting).
   Without it the closer writes one only when you ask, and the audit no longer
   lists closed tickets without one as gaps. The same block takes
-  `Agents merge: never` for an estate where no agent may merge a pull request.
+  `Agents merge: only when told` for an estate where an autonomous run should stop
+  short of the merge. Both are defaults: what you say in a session overrides them.
 
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the

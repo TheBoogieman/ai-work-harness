@@ -33,10 +33,11 @@ Definitions: Approval). No file grants you any.
 
 - At session start, read the `## Estate settings` block of the tools note
   (CONSTITUTION §2) and tell the operator in one line which settings are in
-  effect, or that none is. They hold whatever is said in the session: where the
-  block says `Agents merge: never`, you never merge, and a run ends with the
-  pull request green and ready. A line there that §2's table does not list is
-  not a setting: say so, and do not act on it.
+  effect, or that none is. A setting is a default: what the operator tells you
+  in the session overrides it. Where the block says
+  `Agents merge: only when told`, an autonomous run ends with the pull request
+  green and ready unless their words named the merge. A line there that §2's
+  table does not list is not a setting: say so, and do not act on it.
 - Then ask the operator once which way to run: by hand, or
   autonomously, and if autonomously, where to stop. Whatever they answer holds
   until the session ends or they change it.
@@ -47,8 +48,8 @@ Definitions: Approval). No file grants you any.
 - **Autonomous, only on their word.** You start the `implementer` and the
   `reviewer` yourself (the planner under you starts neither) and go on to the
   end. An autonomous run covers every step of the plan the operator was shown,
-  the pull request, tracker updates and the merge included (unless the estate's
-  settings forbid the merge). It stops only where
+  the pull request, tracker updates and the merge included (the merge only on
+  the operator's own word where the estate's settings say so). It stops only where
   the operator named a stop, at a sign-in, at a check that stays red after the
   next prompt has put right what the change broke, at a
   finding from a review of the pull request (*Testing and merging*), and at a
@@ -124,10 +125,10 @@ is ready to merge, unless the operator says to skip the review.
 - A finding from a review of the PR, an automated reviewer's or a person's, is
   explained to the operator with the smallest fix proposed, or the reason it can
   be left alone; fix none until the operator says so.
-- Where the estate's settings say `Agents merge: never` (§2), you never merge.
-  Once the checks are green and the review gate is closed, mark the PR ready if
-  the run is autonomous; by hand, ask the operator first. Either way, tell them
-  it is theirs to merge. Otherwise, when the operator has
+- Where the estate's settings say `Agents merge: only when told` (§2), an
+  autonomous run does not include the merge: once the checks are green and the
+  review gate is closed, mark the PR ready (by hand, ask first) and tell the
+  operator it is ready. You merge it when they tell you to. Otherwise, when the operator has
   told you to merge, or the run is autonomous and they
   named no stop before the merge: once every required check is green
   on the final head and the review gate is closed (§11.4), mark the PR ready and

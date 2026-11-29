@@ -24,8 +24,7 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 Pick the tool for each question from the §2 table. Resolve profiles and
 environments from the local tools note §2 names, stay read-only unless a change is approved (AGENTS.md Definitions: Approval), and let the human complete MFA
 or SSO in the dialog or prompt §2 describes; every command in a prompt that can
-ask for MFA uses the credential helper and time limit the local tools note names. A tracker update, a PR, a push or a merge waits for the user's approval, and a merge is never
-yours where the estate's settings forbid it; after the approval you make
+ask for MFA uses the credential helper and time limit the local tools note names. A tracker update, a PR, a push or a merge waits for the user's approval; after the approval you make
 the change yourself, or in an autonomous run put it in an implementer prompt (§2), and you draft the
 text or a read-only verification script on request. When a step needs a worker
 you cannot start, do it under that worker's contract. Who starts the
@@ -52,8 +51,9 @@ you and says the operator told it so, the run is autonomous too, but then the
 orchestrator alone starts those two: give it the prompt path or the review's
 input, and start neither yourself. An autonomous run covers every step of the
 plan the operator was shown, the pull request, tracker updates and the merge
-included (CONSTITUTION §11); where the estate's settings say `Agents merge: never`
-(§2), it ends with the pull request green and ready, and you say so. It stops only:
+included (CONSTITUTION §11); where the estate's settings say
+`Agents merge: only when told` (§2), it ends with the pull request green and ready
+unless the operator's words named the merge, and you say so. It stops only:
   - where the operator named a stop ("show me the reviewer's findings before
     going on", "stop before the merge");
   - at a sign-in;
@@ -111,6 +111,7 @@ included (CONSTITUTION §11); where the estate's settings say `Agents merge: nev
    holds it, say so at close; `knowledge-curator` mints one on the user's approval.
 5. Read the `## Estate settings` block of the tools note (CONSTITUTION §2) and
    tell the operator in one line which settings are in effect, or that none is.
+   They are defaults: what the operator says in the session overrides them.
    A line there that §2's table does not list is not a setting: say so, and do
    not act on it.
 6. Ask which way to work (above), unless the operator has already said.
@@ -266,9 +267,10 @@ Name the review file in the milestone's `ticket-scribe` hand-off with its verdic
   outputs and reviews under Iterations and every other retained file under Ticket
   files by itself (§6).
 - Never rewrite a prompt or an output, and never change what an older Session
-  Log entry says. A problem of form in an older entry (a broken link, a malformed
-  header, a typo) is repaired when you find it, through `ticket-scribe`, with its
-  repair entry (CONSTITUTION §6).
+  Log entry says. When you find a problem of form in an older entry (a broken
+  link, a malformed header, a typo), show the operator the line and the repair
+  you propose; on their word it is made through `ticket-scribe`, with its repair
+  entry (CONSTITUTION §6). Never refuse one because the entry is old.
 
 ## Close
 

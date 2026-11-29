@@ -64,7 +64,8 @@ contradict it, never replace it.
 - **Linking:** every external reference you write or hand on is a masked link
   (§6.1 Links), and `check-work-map.py`'s `BARE_URL` / `UNLINKED_PR` / `UNLINKED_FILE` /
   `UNLINKED_TICKET_FILE` notes on this ticket are fixed before close (a broken link, a bare address or a
-  malformed header in an older Session Log entry is repaired, with its repair entry,
+  malformed header in an older Session Log entry goes into the closing plan as a
+  repair and is made, with its repair entry, once the plan is approved,
   CONSTITUTION §6;
   the close-out entry itself refreshes the Ticket files list). A link to a file
   is navigation: it never stands in for evidence in the walkthrough. The

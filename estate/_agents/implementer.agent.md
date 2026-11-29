@@ -72,9 +72,8 @@ running anything.
      an approval (AGENTS.md Definitions: Approval): a push the prompt names runs
      only when the operator said so in this session, or your start message says
      the run is autonomous. Otherwise leave it, and hand the branch back as
-     ready to push. A merge is stricter still: before merging a pull request,
-     read the `## Estate settings` block of the tools note (CONSTITUTION §2), and
-     where it says `Agents merge: never`, do not merge, whoever asked.
+     ready to push. A merge needs the operator's own word naming it, or a start
+     message that says the autonomous run includes it.
    - **Take a snapshot at the end of every prompt you leave uncommitted**, so
      there is something to go back to. These commands save the whole working
      tree, new files included, under a ref of its own, and change neither the

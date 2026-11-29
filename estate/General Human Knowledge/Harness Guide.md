@@ -234,8 +234,8 @@ prompt in the terminal, a system dialog or the browser and the agent waits;
 secrets never reach the model. Check whether your agent host gives commands an
 interactive terminal: if it does not, a terminal prompt cannot reach you. Use a
 helper that shows a system dialog or reads the OS keychain (or the host's secure
-sign-in prompt, if it has one), wrap prompting
-commands in a time limit, and record both in the tools note
+sign-in prompt, if it has one), wrap prompting commands in a time limit, and
+record both in the tools note
 ([§2](../CONSTITUTION.md#2-tools-and-authentication)).
 
 **Only secrets are banned from records.** API keys, passwords and tokens never go

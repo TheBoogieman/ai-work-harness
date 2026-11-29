@@ -279,9 +279,11 @@ def without_links(text: str) -> str:
 
 
 def history_blanked(text: str) -> str:
-    """Blank every Session Log entry except the newest. Older entries are history that is never
-    rewritten (CONSTITUTION §6), so a note about them could never be fixed; the newest entry is
-    still checked because it was just written."""
+    """Blank every Session Log entry except the newest. What an older entry says is never changed
+    (CONSTITUTION §6), and this checker does not ask for links to be added to history; the newest
+    entry is still checked because it was just written. A broken or bare link in an older entry
+    may be repaired (§6, Repairing an older entry), but this function hides those from the notes
+    it feeds, so nothing here reports them (#402)."""
     log = re.search(r"^##[ \t]*Session[ \t]*Log[ \t]*#*[ \t]*$", text, re.M)
     if not log:
         return text

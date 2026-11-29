@@ -10,10 +10,8 @@ currency notes below say where each lags the machinery.
 which can start every other agent and carry the planner/implementer hand-offs.
 No SVG was edited; this note names the lag.
 
-**Diagram currency (#401):** an approval is the operator's yes in the chat, given
-for one action or for the rest of the session, and no file stores it
-(CONSTITUTION §2). The session-flow sheet's "[YOU] click Create PR" still shows
-the default: every remote change asks first.
+**Diagram currency (#401):** the session-flow sheet's "[YOU] click Create PR" still
+shows the default: every remote change asks first (AGENTS.md rule 8).
 
 **Additional diagram divergence (#311):** the sheets do not show the ticket
 scaffold helper, linked Work Map, or general knowledge/workflow indexes. The

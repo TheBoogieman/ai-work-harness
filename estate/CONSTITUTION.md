@@ -246,7 +246,7 @@ not by a naming nudge.) The two markers:
 
 ## 4. Ticket Workflow
 
-A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and, where one is due, writes the walkthrough (§14).
+A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and, when the operator asks for one, writes the walkthrough (§14).
 
 ### 4.1 Ticket Folder
 When picking up a new ticket, invoke **`ticket-init`** with the tracker link. Its procedure — also the manual fallback — is [§13](#13-ticket-initialisation-procedure). It copies the installed template ticket whole (shipped default `Tickets/999912Z-PROJ-99999`, possibly customised).
@@ -533,8 +533,7 @@ Logs are bullet points only — concise, factual, in past tense. Each new sessio
 **Repairing an older entry.** A repair is not a rewrite, and an agent never refuses
 one on the ground that older entries are history. An agent that finds a
 problem of form in an older entry shows the operator the line and the repair it
-proposes, and makes it in place on their word. The operator may give that word once
-for the session ("fix those as you find them"). A problem of form is: a link
+proposes, and makes it in place on their word (AGENTS.md rule 8). A problem of form is: a link
 that is broken or shown as a bare address, a malformed entry header (its form
 only; the time it carries is kept, except a future-dated one the helper refuses,
 which is corrected as that refusal says), broken formatting, a typo in prose. A
@@ -921,7 +920,8 @@ orchestrator, asks once at the start which way to work, takes no answer as by
 hand, and switches whenever the operator says so. An autonomous run covers every
 step of the plan the operator was shown, the pull request and tracker updates
 included. It ends with the pull request green and ready, and merges only when the
-operator's words named the merge ("run it autonomously and merge"). It
+operator's words named the merge ("run it autonomously and merge"); a merge step in
+the plan they were shown is not that word. It
 stops only where the operator named a stop, at a sign-in, at a check that stays red
 after the next prompt has put right what the change broke (nothing merges on red),
 at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
@@ -1025,7 +1025,7 @@ agent.
   working tree or the index, and writes the ref and its restore command in the
   output. It commits, and pushes or makes any other remote write a prompt names,
   only when the operator says so in the session or it was started with word that
-  the run is autonomous: a prompt file is not an approval (AGENTS.md rule 8).
+  the run is autonomous: a prompt file is not an approval (AGENTS.md Definitions: Approval).
   It records the commit ids as facts.
 - Invokes no agents.
 - Follows §2 exactly: waits for MFA/SSO, never retries in a loop, never switches
@@ -1055,8 +1055,9 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   has it implemented; the reviewer re-reviews and marks each earlier finding
   fixed, partly fixed, open or regressed. There is no round cap. The loop ends
   when the reviewer passes the change or the operator unblocks a finding in their
-  own words. No agent waives a finding, and no instruction given for the
-  session reaches one: only the operator's word on that finding does. The review
+  own words. No agent waives a finding. A yes given for something else (a merge,
+  an autonomous run) is not an unblock; the operator's word about the findings is,
+  for one finding or for the session. The review
   records it as unblocked by the operator, with the date, and does not quote them.
 - **By hand.** When the ticket is worked by hand, the planner says the reviewer is
   due and with what input, and the operator starts it; whether and when it runs is
@@ -1118,8 +1119,7 @@ by the human or a parent; `ticket-scribe` by the parent for a completed ticket t
 `implementer` is never a parent: it invokes nothing, and neither does the `reviewer`. Every agent may also be called
 by a human. A step that needs an agent the running one cannot start follows the
 invocation modes in [AGENTS.md](AGENTS.md) Definitions. Publishing a draft is
-authorized by the parent; no agent pushes, merges or writes to a tracker without
-the operator's yes (AGENTS.md rule 8). Prose cannot guarantee
+authorized by the parent; remote changes follow AGENTS.md rule 8. Prose cannot guarantee
 judgement, and the objective checkers'
 warnings do not block style.
 
@@ -1300,10 +1300,9 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
 6. **Fix batch by batch, with approval.** Present one batch at a time stating exactly
    what will be added, changed or removed and why; apply it only after approval
    ([AGENTS.md](AGENTS.md) Definitions), then append the batch outcome to the report's Fix log. **Incidental
-   findings:** a stale or wrong fact found while working an approved batch is fixed
-   in that batch, on a page the batch already edits and by the same owner, and
-   reported old → new with its source in the batch outcome. A finding on another
-   page or for another owner becomes a new row. The auditor
+   findings:** a stale or wrong fact found while working an approved batch is
+   reported old → new with its source and becomes a new row; it is fixed on the
+   operator's word. The auditor
    fixes links, indexes, ticket headers and frontmatter itself (a ticket `.md`
    only through `ticket-scribe`, which writes its Session Log entry); content refreshes go to
    `doc-writer`; compaction and promotion to `knowledge-curator`; close-outs are
@@ -1313,18 +1312,16 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    first; for each approved ticket `doc-writer` writes a retrospective walkthrough
    (§14.1). Harness changes are never
    self-applied — they go to a planning session. Retrospectives and earlier audits
-   are never edited, and what a Session Log entry says is never changed; a problem
-   of form found in an older entry is a row of the fix plan like any other, repaired
-   in an approved batch with its repair entry (§6). Once the audit session ends its report is frozen.
+   are never edited; a problem of form in an older Session Log entry is a row of the
+   fix plan (§6, *Repairing an older entry*). Once the audit session ends its report is frozen.
 7. **Close.** Re-run the sweep scripts and report what is still open.
 
 ## 16. Session States and Operational Rules
 
-The one rule: **red blocks, yellow schedules.** `FAIL` = fix before any new
-work. `WARN`/`NOTE` = keep working; schedule the chore at the next natural
+The one rule: **red blocks, yellow schedules.** `FAIL` = tell the operator and
+propose the fix before any new work. `WARN`/`NOTE` = keep working; schedule the chore at the next natural
 boundary. Never fabricate a record to silence the gate — a gap you cannot
-reconstruct is logged honestly AS a gap. These rules bind agents and human
-alike.
+reconstruct is logged honestly AS a gap (AGENTS.md rule 8).
 
 **S0 — Green.** Entry gate silent. Work normally; at the end of completed
 ticket work the parent invokes `ticket-scribe` (in the planner loop, once per
@@ -1335,8 +1332,8 @@ a FAIL reports it in its handback and leaves the repair to the planner.
 
 **S1 — FAIL at entry.** This is about the *previous* session, not the
 current one. Triage in two bins:
-- *Mechanical* (index orphan/ghost, missing section): apply the printed fix
-  — delegable to the session agent. A minute, done.
+- *Mechanical* (index orphan/ghost, missing section): propose the printed fix
+  and apply it on the operator's word. A minute, done.
 - *Substantive* (missing Session Log entry, stale Current State):
   reconstruct honestly — from memory via `ticket-scribe`, or from
   `git -C <Work root> log` / `diff` — the Work root is the directory containing this file — (the auto-commits

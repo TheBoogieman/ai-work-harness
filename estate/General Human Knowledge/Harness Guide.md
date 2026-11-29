@@ -326,7 +326,7 @@ stay generic either way.
 - Record: "Record this ticket's completed change, update the map links, run the checker."
 - Close (`ticket-closer`): "Close `<ticket>`: it is merged and deployed to PROD."
 - Audit (`estate-auditor`): "Audit the estate; propose the first batch of fixes."
-- Backfill (`estate-auditor`), in an estate that keeps walkthroughs for every ticket: "Propose the next five tickets for retrospective walkthroughs."
+- Backfill (`estate-auditor`): "Write walkthroughs for older tickets; propose the next five."
 - Ask (`estate-question`): "How can I check when a table was last recreated?" or "Which warehouse table does the `<pipeline>` pipeline write?"
 - Document (`doc-writer`): "Refresh the `<pipeline>` pipeline page; verify live."
 - Workbook: "Parse `Mappings/<workbook>.xlsx` version `<V>` into `<ticket>`."

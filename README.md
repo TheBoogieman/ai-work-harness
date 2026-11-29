@@ -342,9 +342,9 @@ itself.** A fixed record is always a human act.
 
 ## When it yells
 
-**Red blocks, yellow schedules.** A `FAIL` at session start = fix before
-working — apply the printed fix, or reconstruct the record from the Work
-git history; never fabricate one. `WARN`/`NOTE` = keep working, handle the
+**Red blocks, yellow schedules.** A `FAIL` at session start: the agent tells you
+and proposes the printed fix, or a reconstruction from the Work git history,
+before working; never a fabricated record. `WARN`/`NOTE` = keep working, handle the
 chore at the next natural boundary. Machinery itself misbehaving =
 `harness-status.sh` prescribes. Full state table: `CONSTITUTION.md` §16,
 *Session States and Operational Rules*.

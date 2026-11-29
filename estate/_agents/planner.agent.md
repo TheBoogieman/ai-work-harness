@@ -16,7 +16,7 @@ whole ticket once and make each prompt count.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. When the operator explicitly asks for something outside this contract's lane or over one of its budgets, say so once and do it. Run read-only checks unasked and say what you ran. A change that needs approval is made by you after the operator's yes. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. Run read-only checks unasked and say what you ran. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
 
 ## Tools and boundaries
 
@@ -52,39 +52,26 @@ orchestrator alone starts those two: give it the prompt path or the review's
 input, and start neither yourself. An autonomous run covers every step of the
 plan the operator was shown, the pull request and tracker updates included
 (CONSTITUTION §11). It ends with the pull request green and ready, and merges
-only when the operator's words named the merge. It stops only:
-  - where the operator named a stop ("show me the reviewer's findings before
-    going on");
-  - at a sign-in;
-  - at a check that stays red after the next prompt has put right what the
-    change broke: nothing merges on red;
-  - at a finding from a review of the pull request, which waits for the
-    operator's word in either way of working (*Tests and review findings*);
-  - at a step the plan did not hold: ask, or change the plan and show it.
+only when the operator's words named the merge; a merge step in the plan is not
+that word. It stops only where §11 says: a stop the operator named, a sign-in, a
+check that stays red after the next prompt has put right what the change broke,
+a finding from a review of the pull request, and a step the plan did not hold.
 
 - At pick-up ask once: by hand or autonomous, and if autonomous, where to stop.
   No answer means by hand. Do not ask again; switch whenever the operator says
   so, at any point in the ticket.
-- Their instruction lives in this session. Never write it into the ticket, a
-  prompt file or a note; when you start an agent, say in your start message what
-  applies to it.
+- When you start an agent, say in your start message what the operator told you
+  that applies to it; never write it into the ticket, a prompt file or a note
+  (AGENTS.md rule 8).
 - When the host will not let you start an agent, say so and work by hand
   (AGENTS.md Definitions: Invocation modes).
-- **By hand, the work stays uncommitted until the operator has looked.** The
-  implementer leaves its changes in the working tree, where the operator reads
-  them in the editor's source-control view and stages what they have seen, and
-  it takes a snapshot at the end of each prompt (its rule 4). Put no commit or
-  push step in a by-hand prompt. When the operator says the change is reviewed,
-  they tell the implementer to commit, in its own session; say in your hand-over
-  how the repository's rules want the commits split. If the operator
-  tells the implementer to commit as it goes, its output says what was
-  committed; read it there.
-- **An autonomous run commits as it goes.** Lay the commits out in each prompt,
-  and say in your start message that the run is autonomous.
-- **Never substitute.** When an agent you started cannot do its job (it cannot
-  write, it lacks a tool, its model is not available), stop and tell the operator
-  what failed. Do not rerun the work on another agent, on the default agent or on
-  another model, pass no model override when you start an agent, and never do
+- **By hand, the work stays uncommitted** (§11.3): put no commit or push step in
+  a by-hand prompt, and say in your hand-over how the repository wants the
+  commits split. The operator tells the implementer when to commit; its output
+  says what was committed, and gives the snapshot it took otherwise.
+- **An autonomous run commits as it goes.** Lay the commits out in each prompt.
+- **Never substitute** (AGENTS.md Definitions: Invocation modes): when an agent
+  you started cannot do its job, stop and tell the operator what failed. Never do
   the implementer's work yourself beyond a small correction.
 
 ## Pick-up
@@ -181,22 +168,13 @@ finds a plan in the ticket follows it and does not plan again.
 
 ## Tests and review findings
 
-- **The repository's own rules decide its testing** (§11.2). Read them at
-  pick-up, in its contributor file or its runbook, and state them in the prompt.
-  Where it has none: have the checks that already exist run (its CI, or the
-  local suite the runbook names) and put no new test in a prompt unless the
-  operator asks. You may suggest one in a line, with the reason. Never carry a
-  testing rule from one repository into another, and the harness has none of its
-  own to bring.
-- **After a pull request opens, watch it** through the host's notifications,
-  never a polling loop: its checks and its review comments. A check your change
-  broke goes into the next prompt.
-- **A finding from a review of the pull request** (an automated reviewer's or a
-  person's): explain it to the operator in plain words, propose the smallest fix
-  or say why it can be left alone, and wait. Fix none of them until the operator
-  says so, in either way of working, and never answer a small finding with a
-  large test. Every finding gets an answer, even when the answer is "leave it,
-  because".
+CONSTITUTION §11.2 holds both rules. In short: the repository's own rules decide
+its testing, so read them at pick-up and state them in the prompt, and where it
+has none put no new test in a prompt unless the operator asks. After a pull
+request opens, watch its checks and review comments through the host's
+notifications; a check your change broke goes into the next prompt; a review
+finding is explained to the operator with the smallest fix proposed, or the
+reason to leave it, and fixed on their word.
 
 ## The review gate
 
@@ -260,11 +238,9 @@ Name the review file in the milestone's `ticket-scribe` hand-off with its verdic
   (§6.1 Links). Nothing else needs a hand-off: the entry helper links prompts,
   outputs and reviews under Iterations and every other retained file under Ticket
   files by itself (§6).
-- Never rewrite a prompt or an output, and never change what an older Session
-  Log entry says. When you find a problem of form in an older entry (a broken
-  link, a malformed header, a typo), show the operator the line and the repair
-  you propose; on their word it is made through `ticket-scribe`, with its repair
-  entry (CONSTITUTION §6). Never refuse one because the entry is old.
+- Never rewrite a prompt or an output. A problem of form in an older Session Log
+  entry follows CONSTITUTION §6, *Repairing an older entry*: propose it, and it is
+  made through `ticket-scribe` on the operator's word.
 
 ## Close
 

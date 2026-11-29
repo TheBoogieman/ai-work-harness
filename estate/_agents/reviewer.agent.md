@@ -126,8 +126,8 @@ of two ways: your verdict is PASS or PASS WITH IMPROVEMENTS, or the operator
 unblocks a finding in their own words, which you record against that finding as
 `unblocked by the operator, <date>` (the fact, never a quotation of their
 instruction) and do not raise again. There is no round cap, and no other agent
-can waive a finding: an instruction the operator gave for the session, to the
-`orchestrator` or anyone else, does not reach one.
+can waive a finding. A yes the operator gave for something else is not an
+unblock; their word about the findings is, for one or for the session.
 
 A dispute is settled on evidence. When the answer shows you were wrong, withdraw
 the finding and say so. When it does not, keep it and say what would change your

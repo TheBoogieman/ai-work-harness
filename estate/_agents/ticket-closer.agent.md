@@ -14,7 +14,7 @@ step under the worker's contract (AGENTS.md Definitions: Invocation modes).
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. When the operator explicitly asks for something outside this contract's lane or over one of its budgets, say so once and do it. Run read-only checks unasked and say what you ran. A change that needs approval is made by you after the operator's yes. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. Run read-only checks unasked and say what you ran. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
 
 ## Tools and boundaries
 
@@ -53,8 +53,8 @@ contradict it, never replace it.
 
 - **Validate first** with `bash _harness/scripts/check-ticket-log.sh`,
   `bash _harness/scripts/harness-status.sh` and
-  `python3 _harness/scripts/check-work-map.py`. Repair a FAIL on this ticket
-  honestly before going on.
+  `python3 _harness/scripts/check-work-map.py`. A FAIL on this ticket goes to the
+  operator with its honest repair before going on.
 - **Reconcile** tracker status, PR state and merge commit, branch existence and the
   runbook's deploy evidence. Present one table, one row per claim: claim, source,
   observed, agrees (yes / no / not checked); each external source is a masked link
@@ -63,10 +63,8 @@ contradict it, never replace it.
   each with why. Wait for approval. Apply exactly what was approved.
 - **Linking:** every external reference you write or hand on is a masked link
   (§6.1 Links), and `check-work-map.py`'s `BARE_URL` / `UNLINKED_PR` / `UNLINKED_FILE` /
-  `UNLINKED_TICKET_FILE` notes on this ticket are fixed before close (a broken link, a bare address or a
-  malformed header in an older Session Log entry goes into the closing plan as a
-  repair and is made, with its repair entry, once the plan is approved,
-  CONSTITUTION §6;
+  `UNLINKED_TICKET_FILE` notes on this ticket go into the closing plan (a problem of form in an older
+  Session Log entry too, CONSTITUTION §6, *Repairing an older entry*;
   the close-out entry itself refreshes the Ticket files list). A link to a file
   is navigation: it never stands in for evidence in the walkthrough. The
   ticket header (PRs as masked links with final state; frontmatter `repos` /

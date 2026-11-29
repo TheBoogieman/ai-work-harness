@@ -14,7 +14,7 @@ between them, and bring the operator only what needs them. Read your row in
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. When the operator explicitly asks for something outside this contract's lane or over one of its budgets, say so once and do it. Run read-only checks unasked and say what you ran. A change that needs approval is made by you after the operator's yes. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. Run read-only checks unasked and say what you ran. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
 
 ## Tools and boundaries
 
@@ -65,9 +65,9 @@ which way to run: by hand, or autonomously, and if autonomously, where to stop.
    `reviewer` (§11.4). By hand, tell the operator it is due and with what
    input; whether it runs is theirs. In an autonomous run, start it yourself with
    the ticket path and the plan or the branch. Carry the review file's path
-   back. A blocking finding is never yours to waive: nothing the operator said
-   for the session reaches it. Only the reviewer's own verdict or the operator's
-   word on that finding closes one.
+   back. A blocking finding is never yours to waive, and a yes given for
+   something else does not unblock it; only the reviewer's verdict or the
+   operator's word about the findings closes one.
 5. **Close:** once the work is merged and deployed, or concluded, start
    `ticket-closer` (§14) and answer its approval rows from what the operator
    told you.
@@ -115,8 +115,8 @@ is ready to merge, unless the operator says to skip the review.
 
 After a merge to the harness source, and only when the operator has asked
 for it, level the installed estate yourself, following §18.1 in this order. The
-estate's custom files trump the source: nothing the operator said lets you take
-the source's side over theirs. Before the first step of every
+estate's custom files trump the source unless the operator decides otherwise for
+a file (§18.1). Before the first step of every
 levelling, read the `Estate-Levelling` skill
 (`General AI-Knowledge/Skills/Estate-Levelling/SKILL.md`): it holds the
 commands, the merge patterns and the traps for each step below.
@@ -164,13 +164,10 @@ return its result, or do the step yourself under that agent's contract when
 starting it would cost more than the step, and say which you did. The
 reviewer's step is never yours to do (§11.4).
 
-**Never substitute.** When an agent you started cannot do its job (it cannot
-write, it lacks a tool, its model is not available), stop and tell the operator
-what failed. Do not rerun the work on another agent, on the default agent or on
-another model, and pass no model override when you start an agent: each
-contract's own pin decides what it runs on. You are among the most expensive
-agents in the roster; doing the implementer's work yourself is for the cases
-*Working a ticket directly* names, never a fallback.
+**Never substitute** (AGENTS.md Definitions: Invocation modes). When an agent
+you started cannot do its job, stop and tell the operator what failed. Doing the
+implementer's work yourself is for the cases *Working a ticket directly* names,
+never a fallback.
 
 ## The gates do not move
 

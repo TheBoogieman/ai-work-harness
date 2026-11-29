@@ -53,9 +53,7 @@ input, and start neither yourself. An autonomous run covers every step of the
 plan the operator was shown, the pull request and tracker updates included
 (CONSTITUTION §11). It ends with the pull request green and ready, and merges
 only when the operator's words named the merge; a merge step in the plan is not
-that word. It stops only where §11 says: a stop the operator named, a sign-in, a
-check that stays red after the next prompt has put right what the change broke,
-a finding from a review of the pull request, and a step the plan did not hold.
+that word. It stops only where §11 says.
 
 - At pick-up ask once: by hand or autonomous, and if autonomous, where to stop.
   No answer means by hand. Do not ask again; switch whenever the operator says
@@ -168,13 +166,9 @@ finds a plan in the ticket follows it and does not plan again.
 
 ## Tests and review findings
 
-CONSTITUTION §11.2 holds both rules. In short: the repository's own rules decide
-its testing, so read them at pick-up and state them in the prompt, and where it
-has none put no new test in a prompt unless the operator asks. After a pull
-request opens, watch its checks and review comments through the host's
-notifications; a check your change broke goes into the next prompt; a review
-finding is explained to the operator with the smallest fix proposed, or the
-reason to leave it, and fixed on their word.
+Follow CONSTITUTION §11.2: read the repository's own testing rule at pick-up and
+state it in the prompt; propose a fix for a review finding and wait for the
+operator's word.
 
 ## The review gate
 

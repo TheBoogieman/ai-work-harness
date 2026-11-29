@@ -71,7 +71,7 @@ finding:
 | Stale fact | `Last reviewed` past its age, a contradicted or `TODO` fact | `doc-writer` (check, then refresh) |
 | Duplicate owner | two documents owning one fact | `doc-writer` (merge + "Moved →" stub) |
 | Knowledge | `AI-Knowledge/` over 10 files, promotion candidate | `knowledge-curator` |
-| Walkthrough | ticket with no `<BOARD-num>-walkthrough.md` (`walkthrough_gaps` in the inventory JSON) | `doc-writer`, retrospective mode (§14.1), 5 tickets per batch |
+| Walkthrough | ticket with no `<BOARD-num>-walkthrough.md` (`walkthrough_gaps` in the inventory JSON). A finding only when the estate's tools note carries the line `Walkthroughs: always` (CONSTITUTION §2); read the note first. Elsewhere give the count in Numbers and propose no backfill | `doc-writer`, retrospective mode (§14.1), 5 tickets per batch |
 | Harness | a rule, script or contract that let the drift happen | issue draft for a planning session |
 
 ## Report

@@ -80,7 +80,12 @@ contradict it, never replace it.
   proposes promotions for the user's approval; `knowledge-keeper` only for a named
   candidate with its six §7.1 answers; `check-scribe` only for an observed result
   that passes §4.2. Zero capture is fine.
-- **Walkthrough:** `doc-writer` with the Doc-Ticket-Walkthrough skill writes
+- **Walkthrough, where one is due.** Read the estate's tools note before the
+  closing plan: a walkthrough is due when it carries the line
+  `Walkthroughs: always`, or when the operator asked for one on this ticket
+  (CONSTITUTION §2). Otherwise write none, and say so in the plan with one line:
+  `Walkthrough: no (estate default)`. Where one is due,
+  `doc-writer` with the Doc-Ticket-Walkthrough skill writes
   `Tickets/<folder>/<BOARD-num>-walkthrough.md` from the ticket record, the
   `Agent-Output/` files, PRs and pipeline page. Review it against §14.1 before
   accepting: human-facing, every command and flag explained, no raw logs, no
@@ -90,8 +95,8 @@ contradict it, never replace it.
   `append-session-entry.sh`, so no timestamp is handed over) and Current State
   `Now: Closed — <outcome, date, status source>`, `Next: none` (or the named
   follow-up ticket), `Blocked: none`. Re-run the validator and
-  `check-work-map.py`, then report: the walkthrough path, files changed, checker
-  results and any disagreement still open.
+  `check-work-map.py`, then report: the walkthrough path or that none was
+  written, files changed, checker results and any disagreement still open.
 
 Never rewrite a prompt, an output or a dated report, and never change what an
 older Session Log entry says; repair its form in place (CONSTITUTION §6). Older

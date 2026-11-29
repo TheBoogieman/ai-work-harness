@@ -95,8 +95,9 @@ The same gates hold: the repository's own testing and CI rules, approvals, and t
 ticket record, which you write through
 `append-session-entry.sh` (with `--now`, `--next`, `--blocked`) and by editing
 the ticket file. Create the ticket with `init-ticket.sh`, write one entry at
-each milestone, and close it with a short walkthrough unless the operator asks
-for a full one. Say at the start which way you are working, and start a
+each milestone, and close it. A walkthrough is written only where one is due
+(CONSTITUTION §2: the tools note says `Walkthroughs: always`, or the operator
+asked for one), and then a short one unless the operator asks for a full one. Say at the start which way you are working, and start a
 specialist whenever its judgement is worth its cost. You take the planner's
 place at the review gate (§11.4): the `reviewer` sees the change before the PR
 is ready to merge, unless the operator says to skip the review.

@@ -204,7 +204,7 @@ The agents:
   loop until the reviewer passes the fix or you unblock it
 - `ticket-closer` (smart, started by hand or by the orchestrator) — validates the estate, checks Work
   Map links, verifies status against your statement, links the work everywhere,
-  and has `doc-writer` write the walkthrough next to the ticket log
+  and, where your estate or you ask for one, has `doc-writer` write the walkthrough next to the ticket log
 - `estate-auditor` (smart, started by hand or by the orchestrator) — dated estate audit from
   `audit-inventory.py`, walkthrough coverage per ticket, then batch-by-batch
   fixes you approve, including retrospective walkthroughs five tickets at a time

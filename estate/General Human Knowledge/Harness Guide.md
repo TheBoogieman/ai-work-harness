@@ -164,6 +164,22 @@ invokes neither scribe nor keeper, and zero capture is the expected result.
 Prose cannot guarantee judgement; the checker's warnings are observations and
 never block.
 
+## Walkthroughs
+
+A walkthrough explains a finished ticket to someone who was not there. It is
+written on request by default: the closer closes a ticket without one, and you
+ask for one on the tickets you want it for ("close it, with a walkthrough"). If
+your work has to be explained to others every time, add one line to your tools
+note, exactly:
+
+```
+Walkthroughs: always
+```
+
+Every closed ticket then gets one, and the estate audit treats a closed ticket
+without one as a gap. That line is the only switch: no other file sets it. The
+closer says which applies in its closing plan, before anything is written.
+
 ## Model profile
 
 Optional and operator-chosen. The public template keeps its placeholder pins,
@@ -328,7 +344,7 @@ stay generic either way.
 - Record: "Record this ticket's completed change, update the map links, run the checker."
 - Close (`ticket-closer`): "Close `<ticket>`: it is merged and deployed to PROD."
 - Audit (`estate-auditor`): "Audit the estate; propose the first batch of fixes."
-- Backfill (`estate-auditor`): "Propose the next five tickets for retrospective walkthroughs."
+- Backfill (`estate-auditor`), in an estate that keeps walkthroughs for every ticket: "Propose the next five tickets for retrospective walkthroughs."
 - Ask (`estate-question`): "How can I check when a table was last recreated?" or "Which warehouse table does the `<pipeline>` pipeline write?"
 - Document (`doc-writer`): "Refresh the `<pipeline>` pipeline page; verify live."
 - Workbook: "Parse `Mappings/<workbook>.xlsx` version `<V>` into `<ticket>`."

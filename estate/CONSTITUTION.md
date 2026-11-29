@@ -122,6 +122,14 @@ board key, so a new board needs a row and no machinery change. `ticket-init` tak
 its identity rule from this table ([§13](#13-ticket-initialisation-procedure)). A one-board
 estate may keep one row, or none.
 
+**Walkthroughs.** A ticket's walkthrough ([§14.1](#141-walkthrough-document)) is written on
+request by default: `ticket-closer` closes a ticket without one unless the operator asks for one on
+that ticket. An estate whose work has to be explained to others says so with one line in its tools
+note, exactly `Walkthroughs: always`, and every closed ticket then gets one. The line has that one
+value; no line means on request; no other file sets or overrides it. It is a fact about the estate,
+like its boards, not an instruction about how agents work. The operator's word still decides a
+single ticket either way.
+
 **The operator's word.** An approval is the operator's yes in the chat ([AGENTS.md](AGENTS.md)
 Definitions: Approval). They may give it once for a kind of action, and it then holds for the rest
 of that session: a merge when the checks are green, a push, commits as the work goes, an autonomous
@@ -1201,7 +1209,9 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    will touch, grouped as **add / change / remove**, one line each: ticket header and
    Context, Changes Made, Current State, Work Map pipeline and repo pages, the
    pipeline-page sections whose facts changed, any Repo Workflow correction, root
-   indexes, knowledge actions and the walkthrough path. Nothing outside the ticket
+   indexes, knowledge actions, and one line saying whether a walkthrough will be
+   written and why (`Walkthrough: no (estate default)`, `yes (tools note says
+   always)` or `yes (asked for)`, [§2](#2-tools-and-authentication)). Nothing outside the ticket
    folder is written before approval ([AGENTS.md](AGENTS.md) Definitions).
 5. **Link the work everywhere.** Header PR states and Context links (pipeline page,
    repo card, runbook, walkthrough); the ticket's line on each Work Map pipeline and
@@ -1213,13 +1223,16 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    through `knowledge-curator`; pass a named candidate to `knowledge-keeper` only
    through [§7.1](#71-durable-knowledge-gate); propose promotions to
    `knowledge-curator` for the user's approval. Zero capture is a valid outcome.
-7. **Write the walkthrough** ([§14.1](#141-walkthrough-document)) next to the ticket
-   log, through `doc-writer` and its Doc-Ticket-Walkthrough skill.
+7. **Write the walkthrough, where one is due** ([§14.1](#141-walkthrough-document)):
+   when the estate's tools note says `Walkthroughs: always`, or the operator asked
+   for one on this ticket ([§2](#2-tools-and-authentication)). It goes next to the ticket
+   log, through `doc-writer` and its Doc-Ticket-Walkthrough skill. Otherwise write
+   none; the close-out is complete without it.
 8. **Record and re-validate.** Invoke `ticket-scribe` with the observed close-out
    actions for one final Session Log entry and a Current State whose **Now** reads
    `Closed — <outcome, date, status source>`. Re-run the validator and
-   `check-work-map.py`; report the results, the walkthrough path and any open
-   disagreement.
+   `check-work-map.py`; report the results, the walkthrough path or that none was
+   written, and any open disagreement.
 
 ### 14.1 Walkthrough Document
 
@@ -1311,7 +1324,10 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    fixes links, indexes, ticket headers and frontmatter itself (a ticket `.md`
    only through `ticket-scribe`, which writes its Session Log entry); content refreshes go to
    `doc-writer`; compaction and promotion to `knowledge-curator`; close-outs are
-   listed for the user to run `ticket-closer`. **Walkthrough backfill:** tickets
+   listed for the user to run `ticket-closer`. **Walkthrough backfill:** only in an
+   estate whose tools note says `Walkthroughs: always` ([§2](#2-tools-and-authentication));
+   elsewhere a closed ticket with no walkthrough is not a finding, and the report
+   gives the count and nothing more. There, tickets
    with no walkthrough are proposed in batches of five, oldest folder first; for each
    approved ticket `doc-writer` writes a retrospective walkthrough (§14.1), and every
    section it marks `Not recorded` is copied into the report's Walkthrough coverage

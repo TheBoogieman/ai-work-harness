@@ -258,6 +258,12 @@ Re-running `install.sh` serves three different intents, each with its own home:
   upgrade, and, in an estate read in Obsidian, `anchor-style.py --to obsidian` over your living
   documents. It needs `python3`.
 
+  **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
+  walkthrough for every closed ticket. To keep that, add the line
+  `Walkthroughs: always` to your tools note (CONSTITUTION §2). Without it the
+  closer writes one only when you ask, and the audit no longer lists closed tickets
+  without one as gaps.
+
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the
   three-way merge of every file your estate customised (CONSTITUTION §18.1), and

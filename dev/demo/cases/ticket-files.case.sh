@@ -5,7 +5,7 @@
 # #384 linked prompts, outputs and reviews. Everything else a ticket folder holds — notebooks,
 # scripts, SQL, logs, extracts, screenshots, dropped inputs — had no link, so a reader of the record
 # could not reach it. ticket-files.py now owns a generated "## Ticket files" block, refreshed by the
-# entry helper. Five guards:
+# entry helper. Seven guards:
 #   [ticket-files-entry]     an entry adds the block in the same write: every retained file, any
 #                            depth or extension, Logs/ and Dump/ included; housekeeping, the ledger
 #                            files Iterations links and the notes the index links left out; text
@@ -18,6 +18,13 @@
 #   [ticket-files-backfill]  the backfill links the section and the knowledge index of an older,
 #                            closed ticket with one entry, keeps it closed, is idempotent, and puts
 #                            the index back when a ticket's entry is refused.
+#   [ticket-files-codepage]  under a single-byte output code page (what Python uses for a pipe on
+#                            Windows) the backfill still counts and links the index entries, the
+#                            entry helper still takes a name outside that code page, and a second
+#                            run does nothing.
+#   [ticket-files-unlinkable] a ticket whose index holds a line the backfill cannot link is
+#                            skipped whole and named, with a non-zero exit; nothing of it is
+#                            written, so the validator does not start failing it.
 #   [ticket-files-template]  a ticket made by init-ticket.sh from a customised template has working
 #                            one-way links (ticket -> index; notebooks by their real names).
 # The validator's linked-index rule is in index-grammar.case.sh, the checker's coverage note in
@@ -33,6 +40,9 @@ tf_block() { awk '/^<!-- ticket-files:begin/ { on = 1 } on { print } /^<!-- tick
 tf_resolves() {
   python3 - "$1" "$PWD/estate/_harness/scripts/check-work-map.py" <<'PY'
 import importlib.util, pathlib, sys, urllib.parse
+# The names printed below go to a pipe; on Windows Python would encode them in the ANSI code page,
+# which cannot hold every name in the fixtures. UTF-8 with LF line ends on every platform.
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 md, helper = pathlib.Path(sys.argv[1]), sys.argv[2]
 spec = importlib.util.spec_from_file_location("cwm", helper); cwm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cwm)
@@ -138,7 +148,9 @@ tf_encoding() {
   printf '# PROJ-52 — Names\n\n## Current State\n- Now: active.\n\n## Session Log\n\n## 20260101000000 - Start\n- x\n' > "$md"
   for name in "a b.txt" "p(1).csv" "pct%20.txt" "amp & co, ltd.txt" "ünï ✓.txt" "[br].txt" "_under_.txt" \
               "tick\`.txt" "hash#1.log" "q?.txt" "colon:x.txt"; do
-    # A platform that refuses a name (Windows: ? and :) simply does not get that case.
+    # A platform that refuses a name simply does not get that case. Git Bash on Windows does not
+    # refuse ? and : — it stores them as private-use characters — so those names are still made,
+    # counted and resolved there, under the names Windows gives back.
     printf 'x\n' > "$root/Tickets/202608B-PROJ-52/Dump/$name" 2>/dev/null && want=$((want + 1))
   done
   out=$(python3 "$root/_harness/scripts/ticket-files.py" --write "$md" 2>&1) \
@@ -205,8 +217,9 @@ tf_atomic() {
     echo "  SKIP [ticket-files-atomic-symlink]: this platform cannot create symlinks; the Linux/macOS CI lanes run it"
   fi
   rm -rf "$outside"
-  echo "  ok [ticket-files-atomic] — broken markers and an unreadable folder refuse with the ticket" \
-    "byte-identical; symlinks and another checkout are reported, never followed"
+  echo "  ok [ticket-files-atomic] — broken markers refuse with the ticket byte-identical; where no SKIP" \
+    "line above says otherwise, an unreadable folder refuses too and symlinks and another checkout" \
+    "are reported, never followed"
   rm -rf "$TF3"
 }
 
@@ -298,6 +311,92 @@ tf_backfill() {
   rm -rf "$root"
 }
 
+# tf_older ROOT NAME — tf_make, then the ticket as it was before #397: no Ticket files section.
+tf_older() {
+  tf_make "$1" "$2"
+  awk '/^## Ticket files/ { skip = 1; next } skip && /^## / { skip = 0 } !skip' "$1/Tickets/$2/$2.md" > "$1/x.tmp" \
+    && mv "$1/x.tmp" "$1/Tickets/$2/$2.md"
+}
+
+# [ticket-files-codepage] On Windows, Python encodes what it prints to a pipe in the ANSI code page
+#   (cp1252 on a western seat). The helpers' report lines hold an em dash and file names, and the
+#   backfill reads those lines: in cp1252 it counted 0 index entries on every ticket, linked no
+#   index, still appended its entry (so the validator then failed the ticket) and appended again on
+#   every later run; a file name outside the code page made the entry helper refuse every entry.
+#   PYTHONIOENCODING=cp1252 gives the Linux and macOS lanes that same pipe, so they guard it too.
+#   REVERT-PROVABLE: drop utf8_output() from ticket-files.py and the dry run reads "index: 0".
+tf_codepage() {
+  echo "--- ticket-files: the helpers' output does not depend on the platform's code page ---"
+  local root tool out rc h t=202608G-PROJ-57 dir md
+  root=$(mktemp -d); mkdir -p "$root/Tickets" "$root/_harness"
+  cp -R estate/_harness/scripts "$root/_harness/"; tool="$root/_harness/scripts/backfill-ticket-files.sh"
+  dir="$root/Tickets/$t"; md="$dir/$t.md"
+  tf_older "$root" "$t"
+  printf 'x\n' > "$dir/AI-Knowledge/n.md"; printf -- '- n.md — covers — when\n' >> "$dir/AI-Knowledge/_index.md"
+  # A name that gets the Obsidian NOTE (it holds #) and that cp1252 cannot encode (the tick).
+  printf 'x\n' > "$dir/Dump/tag#✓.txt"
+  sleep 1
+
+  set +e; out=$(PYTHONIOENCODING=cp1252 bash "$tool" --dry-run 2>&1); rc=$?; set -e
+  printf '%s\n' "$out" | grep -q "WOULD LINK: $t — section: +.*; index: 1 entr(ies)" \
+    || { echo "BUG [ticket-files-codepage]: under cp1252 the dry run did not list the section and the index entry (rc $rc):"; \
+         printf '%s\n' "$out"; rm -rf "$root"; exit 1; }
+  set +e; out=$(PYTHONIOENCODING=cp1252 bash "$tool" 2>&1); rc=$?; set -e
+  [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q "LINKED: $t — .*index: 1 entr(ies)" \
+    && grep -qFx -- '- n.md — [Read note](n.md) — covers — when' "$dir/AI-Knowledge/_index.md" \
+    && tf_resolves "$md" | grep -Fxq 'Dump/tag#✓.txt' \
+    || { echo "BUG [ticket-files-codepage]: under cp1252 the backfill did not link the index entry and the" \
+           "file whose name is outside the code page (rc $rc):"; printf '%s\n' "$out"; \
+         cat "$dir/AI-Knowledge/_index.md"; tf_block "$md"; rm -rf "$root"; exit 1; }
+  set +e; out=$(bash "$root/_harness/scripts/check-ticket-log.sh" 2>&1); set -e
+  if printf '%s\n' "$out" | grep -q "FAIL: $t"; then
+    echo "BUG [ticket-files-codepage]: the validator refuses the backfilled ticket:"; printf '%s\n' "$out" | grep "$t"; rm -rf "$root"; exit 1
+  fi
+  h=$(tf_hash "$md")
+  set +e; out=$(PYTHONIOENCODING=cp1252 bash "$tool" 2>&1); rc=$?; set -e
+  [ "$rc" -eq 0 ] && [ "$(tf_hash "$md")" = "$h" ] && printf '%s\n' "$out" | grep -q 'DONE: 0 ticket(s) changed, 1 already current' \
+    || { echo "BUG [ticket-files-codepage]: under cp1252 a second run was not a no-op (rc $rc):"; printf '%s\n' "$out"; rm -rf "$root"; exit 1; }
+  echo "  ok [ticket-files-codepage] — with a cp1252 output pipe the backfill counts and links the index" \
+    "entry, links a file whose name the code page cannot hold, leaves the ticket valid, and a second run does nothing"
+  rm -rf "$root"
+}
+
+# [ticket-files-unlinkable] A tombstone whose promoted note cannot be found (or an entry whose file
+#   is gone) is a line only a person can put right. The backfill used to report it, append its
+#   entry anyway and end "0 skipped", exit 0; the entry marked the ticket changed, so the validator
+#   then failed a ticket that was green before the backfill ran.
+#   REVERT-PROVABLE: let the backfill carry on past an UNLINKED line and the first check reds.
+tf_unlinkable() {
+  echo "--- ticket-files: the backfill skips a ticket whose index it cannot link ---"
+  local root tool out rc h i mode t=202608H-PROJ-58 dir md
+  root=$(mktemp -d); mkdir -p "$root/Tickets" "$root/_harness"
+  cp -R estate/_harness/scripts "$root/_harness/"; tool="$root/_harness/scripts/backfill-ticket-files.sh"
+  dir="$root/Tickets/$t"; md="$dir/$t.md"
+  tf_older "$root" "$t"; sleep 1
+  # Validated first, as an estate's older tickets are: green, and unchanged since.
+  set +e; out=$(bash "$root/_harness/scripts/check-ticket-log.sh" 2>&1); set -e
+  if printf '%s\n' "$out" | grep -q "FAIL: $t"; then
+    echo "BUG [ticket-files-unlinkable]: the fixture ticket is not valid to begin with:"; printf '%s\n' "$out"; rm -rf "$root"; exit 1
+  fi
+  printf -- '- old.md (promoted -> General AI-Knowledge/No Such Topic)\n' >> "$dir/AI-Knowledge/_index.md"
+  h=$(tf_hash "$md"); i=$(tf_hash "$dir/AI-Knowledge/_index.md")
+  for mode in --dry-run ""; do
+    set +e; out=$(bash "$tool" $mode 2>&1); rc=$?; set -e
+    [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -q "SKIPPED: $t — .*No Such Topic was not found" \
+      && printf '%s\n' "$out" | grep -q '0 already current, 1 skipped' \
+      && [ "$(tf_hash "$md")" = "$h" ] && [ "$(tf_hash "$dir/AI-Knowledge/_index.md")" = "$i" ] \
+      || { echo "BUG [ticket-files-unlinkable]: the backfill ${mode:-run} did not skip the ticket untouched" \
+             "with a non-zero exit (rc $rc):"; printf '%s\n' "$out"; rm -rf "$root"; exit 1; }
+  done
+  set +e; out=$(bash "$root/_harness/scripts/check-ticket-log.sh" 2>&1); set -e
+  if printf '%s\n' "$out" | grep -q "FAIL: $t"; then
+    echo "BUG [ticket-files-unlinkable]: the backfill left a ticket the validator now fails:"; printf '%s\n' "$out" | grep "$t"; rm -rf "$root"; exit 1
+  fi
+  echo "  ok [ticket-files-unlinkable] — a ticket whose index line cannot be linked is skipped whole, named" \
+    "with the reason, and exits non-zero; ticket and index are byte-identical and the validator stays green"
+  rm -rf "$root"
+}
+
 # [ticket-files-template] An estate customises its template (a renamed notebook, an extra SQL
 #   folder) and refreshes it; init-ticket.sh copies it. Every link of the new ticket's block lands in
 #   the new ticket, the knowledge index is linked one way only, and the copy is already in sync.
@@ -375,5 +474,7 @@ case_ticket_files() {
   tf_encoding
   tf_atomic
   tf_backfill
+  tf_codepage
+  tf_unlinkable
   tf_template
 }

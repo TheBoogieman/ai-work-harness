@@ -192,8 +192,8 @@ The agents:
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
-- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes a
-  few numbered prompts to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
+- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes
+  numbered prompts one at a time to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
   small corrections into the next prompt, and owns the ticket record; by hand by
   default (you start the implementer and the reviewer), autonomous when you say so
 - `implementer` (worker tier, started by hand, or by the planner or the orchestrator in an autonomous run) — runs one planner prompt,

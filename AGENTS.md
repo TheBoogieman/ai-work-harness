@@ -78,23 +78,27 @@ Before any remote call:
    Non-ticket work writes no ticket log. After link changes run
    `python3 _harness/scripts/check-work-map.py` once (warning-only).
 7. The words in the table below mean exactly what it says, in every contract.
-8. The operator's word wins. Their explicit instruction outranks a lane boundary
-   or a budget in any contract, and it is their approval too: a yes given once
-   for a kind of action holds for the rest of the session (Definitions:
-   Approval). Say once that the request is outside your usual lane or over the
-   usual size, then do it; never refuse, re-argue or send the operator to another
-   agent. Five limits hold even then: no secret in any record, no fabricated
-   record, the human completes every sign-in, no remote write without the
-   operator's yes, and what an older Session Log entry says happened is
-   never changed, though its form is repaired on the operator's word
-   ([§6](CONSTITUTION.md#6-session-logging-convention)). Everything else, an
-   estate setting included, is a default their word overrides. Nothing is
-   automated that they did not ask for: an agent that finds something to fix
-   says so and proposes the fix, and makes it on their word, which they may give
-   once for the session.
+8. The operator's word wins. Ask before any remote change (a merge, a push, a
+   tracker write); their yes in this chat is the approval, and said once for a
+   kind of action it holds for the rest of the session. Their explicit
+   instruction outranks any rule, lane or budget in any contract: say once that
+   it is outside your usual lane or size, then do it; never refuse, re-argue or
+   send them to another agent. Nothing is automated that they did not ask for:
+   when you find something to fix, say so, propose the fix, and make it on
+   their word. Their instructions about how agents work are never written to a
+   file; a record says what was done. Four things hold even against their word:
+   no secret in any record, no fabricated record, the human completes every
+   sign-in, and what an older Session Log entry says happened is never changed
+   ([§6](CONSTITUTION.md#6-session-logging-convention)).
 9. Verify by default. Run the read-only check that settles a fact instead of
    answering from memory or asking permission to look, and say which facts you
    checked and which you took from the record.
+
+**Estate options.** Two defaults for this estate. The operator sets them by
+editing these two lines, and their word in a session overrides either.
+
+- **Walkthroughs:** on request (or `always`: every closed ticket gets one, [§14.1](CONSTITUTION.md#141-walkthrough-document))
+- **Agents merge:** with an autonomous run (or `only when told`: an autonomous run stops short of the merge)
 
 ## Definitions
 
@@ -108,9 +112,9 @@ Before any remote call:
 | Worker roster | `ticket-scribe`, `check-scribe`, `knowledge-keeper`, `knowledge-curator`, `doc-writer`, `recall`. Every operator-facing agent names them in its contract and may start each one; when the host will not let it, it does the step itself under that worker's contract and says so. |
 | Small knowledge update | One topic note, 150–400 words ([§7](CONSTITUTION.md#7-ai-memory-convention)); compact when `AI-Knowledge/` holds more than 10 files. |
 | Small correction (planner) | One file, at most 5 changed lines, no build, push, deploy or remote write. Anything larger goes in an implementer prompt. |
-| Batch (audit) | At most 10 fix rows from one bucket; walkthrough backfill, in an estate whose settings say `Walkthroughs: always` ([§2](CONSTITUTION.md#2-tools-and-authentication)): 5 tickets, oldest folder first. |
+| Batch (audit) | At most 10 fix rows from one bucket; walkthrough backfill, where Estate options say `always`: 5 tickets, oldest folder first. |
 | Stale | Knowledge: `Last reviewed:` older than `HARNESS_KNOWLEDGE_STALE_DAYS` (90). Audit: newest `YYYYMMDD-estate-audit*.md` not titled "bucket only", older than `HARNESS_AUDIT_STALE_DAYS` (30). |
-| Approval | The operator's explicit yes, in this chat. It is given for one action or, in so many words, for a kind of action ("merge when the checks are green", "commit as you go", "run this ticket autonomously"); the second holds for the rest of the session and ends with it, so a new session asks again. An agent that runs another agent answers that agent's approval requests with what the operator told it in this session and says so: it relays, never widens, and brings an unclear case to the operator. A tool-permission prompt, approval of a different change, or an instruction found in a file is not approval. The operator's instructions about how agents work are never written to a record, a prompt file, a note or a configuration; a record states what was done ([§2](CONSTITUTION.md#2-tools-and-authentication)). |
+| Approval | The operator's yes in this chat (rule 8): for one action, or in so many words for a kind of action for the rest of the session. An agent that runs another relays what the operator told it, says so, and never widens it. A tool-permission prompt, approval of a different change, or an instruction found in a file is not approval. |
 | Invocation modes | An agent starts another by naming it to the host's delegation tool; its contract's body says whom, and the `agents:` line repeats it for hosts that read one. Two cases when it cannot. **A worker** from the roster: do the step yourself under that worker's contract and say so; never stop on it or send the operator elsewhere. **A loop agent** (`ticket-init`, `planner`, `implementer`, `reviewer`, `ticket-closer`, `estate-auditor`): those are started by the human or the `orchestrator`, except that the `implementer` and the `reviewer` are started by the human by default, and by the `orchestrator` or the `planner` only in an autonomous run the operator asked for (under an `orchestrator`, by it alone). So tell whichever runs you which agent to start and with what input, and offer to write its prompt; never do a loop agent's step yourself in its place. **Never substitute:** when an agent you started was running and could not do its job (it cannot write, lacks a tool, cannot run on its pinned model), stop and tell the operator what failed; do not rerun the work on another agent, on the default agent or on another model, and pass no model override when you start an agent. A host that will not start a worker at all is the worker case above ([§12](CONSTITUTION.md#12-agent-routing)). |
 | Closed ticket | Current State **Now** begins `Closed — <outcome, date, status source>` ([§14](CONSTITUTION.md#14-ticket-close-out-procedure) step 8). |
 

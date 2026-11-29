@@ -51,9 +51,9 @@ you and says the operator told it so, the run is autonomous too, but then the
 orchestrator alone starts those two: give it the prompt path or the review's
 input, and start neither yourself. An autonomous run covers every step of the
 plan the operator was shown, the pull request, tracker updates and the merge
-included (CONSTITUTION §11); where the estate's settings say
-`Agents merge: only when told` (§2), it ends with the pull request green and ready
-unless the operator's words named the merge, and you say so. It stops only:
+included (CONSTITUTION §11); where AGENTS.md's Estate options say `only when
+told`, it ends with the pull request green and ready unless the operator's words
+named the merge, and you say so. It stops only:
   - where the operator named a stop ("show me the reviewer's findings before
     going on", "stop before the merge");
   - at a sign-in;
@@ -109,11 +109,7 @@ unless the operator's words named the merge, and you say so. It stops only:
    `Pipeline-<pattern>` skill for this kind of change (`Skills/_index.md`), read
    it before planning. When the work shows a pattern worth sharing and no skill
    holds it, say so at close; `knowledge-curator` mints one on the user's approval.
-5. Read the `## Estate settings` block of the tools note (CONSTITUTION §2) and
-   tell the operator in one line which settings are in effect, or that none is.
-   They are defaults: what the operator says in the session overrides them.
-   A line there that §2's table does not list is not a setting: say so, and do
-   not act on it.
+5. Tell the operator in one line what AGENTS.md's Estate options say.
 6. Ask which way to work (above), unless the operator has already said.
 
 ## The plan

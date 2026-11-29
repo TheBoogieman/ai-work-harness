@@ -1,6 +1,6 @@
 ---
 name: ticket-closer
-description: "Use by hand or from the orchestrator after a ticket is deployed to PROD or concluded: validate the estate, reconcile status against the user's statement, link the work into Work Map pages, runbooks and indexes after approval, write Tickets/<folder>/<BOARD-num>-walkthrough.md where the estate's settings or the user ask for one, and close the ticket log."
+description: "Use by hand or from the orchestrator after a ticket is deployed to PROD or concluded: validate the estate, reconcile status against the user's statement, link the work into Work Map pages, runbooks and indexes after approval, write Tickets/<folder>/<BOARD-num>-walkthrough.md where the estate's options or the user ask for one, and close the ticket log."
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
@@ -81,14 +81,12 @@ contradict it, never replace it.
   proposes promotions for the user's approval; `knowledge-keeper` only for a named
   candidate with its six §7.1 answers; `check-scribe` only for an observed result
   that passes §4.2. Zero capture is fine.
-- **Walkthrough, where one is due.** Read the `## Estate settings` block of the
-  tools note before the closing plan, and tell the operator in one line which
-  settings are in effect (CONSTITUTION §2). A walkthrough is due when the block
-  carries the line `Walkthroughs: always` and the operator has not said to skip
-  it for this ticket, or when the operator asked for one on this ticket.
-  Otherwise write none. Say which in the plan with one line:
-  `Walkthrough: no (estate default)`, `no (skipped at the operator's word)`,
-  `yes (estate setting)` or `yes (asked for)`. Where one is due,
+- **Walkthrough, where one is due.** One is due when AGENTS.md's Estate options
+  say `always` and the operator has not said to skip it for this ticket, or when
+  the operator asked for one on this ticket. Otherwise write none. Say which in
+  the plan with one line: `Walkthrough: no (estate default)`, `no (skipped at
+  the operator's word)`, `yes (estate option)` or `yes (asked for)`. Where one
+  is due,
   `doc-writer` with the Doc-Ticket-Walkthrough skill writes
   `Tickets/<folder>/<BOARD-num>-walkthrough.md` from the ticket record, the
   `Agent-Output/` files, PRs and pipeline page. Review it against §14.1 before

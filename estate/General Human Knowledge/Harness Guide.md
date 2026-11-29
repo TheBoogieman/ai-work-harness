@@ -125,8 +125,8 @@ next point that needs you, a review or an external wait.
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end, committing as it goes: every step of
   the plan it showed you, the pull request, tracker updates and the merge
-  included (the merge only when you say so, where your estate settings say
-  `Agents merge: only when told`).
+  included (the merge only when you say so, where your Estate options say
+  `only when told`).
   Name a stop if you want one ("stop before the merge", "show me the
   reviewer's findings before going on"). Without one it still stops at a sign-in,
   at a check that stays red after it has put right what its change broke, at a
@@ -166,46 +166,17 @@ invokes neither scribe nor keeper, and zero capture is the expected result.
 Prose cannot guarantee judgement; the checker's warnings are observations and
 never block.
 
-## Estate settings
+## Estate options
 
-A few choices are yours to make once for a whole estate. They live in one place:
-a block in your local tools note headed `## Estate settings`, one line each,
-written exactly as below. CONSTITUTION §2 holds the same list, and it is the
-whole list.
+Two defaults are yours to set once for a whole estate. They are two lines near
+the top of `AGENTS.md`, under "Estate options": edit the value on the line.
 
-| Add this line | What changes | Without it |
+| Line | Shipped value | The other value |
 |---|---|---|
-| `Walkthroughs: always` | Every closed ticket gets a walkthrough, a document that explains the finished ticket to someone who was not there. The estate audit lists closed tickets without one and offers to write them. Say "skip it" to leave one ticket without. | The closer closes a ticket without a walkthrough. Ask for one on the tickets you want it for: "close it, with a walkthrough". |
-| `Agents merge: only when told` | An autonomous run stops short of the merge: it ends with the pull request green, marked ready and waiting. An agent merges when you tell it to, in so many words ("merge it"). | An autonomous run includes the merge unless you name a stop before it. Outside one, agents ask before merging. |
+| Walkthroughs | `on request`: the closer closes a ticket without a walkthrough unless you ask for one ("close it, with a walkthrough"). | `always`: every closed ticket gets one, and the estate audit lists closed tickets without one. Say "skip it" to leave one ticket without. |
+| Agents merge | `with an autonomous run`: an autonomous run includes the merge unless you name a stop before it. | `only when told`: an autonomous run ends with the pull request green and ready; an agent merges when you say "merge it". |
 
-What to know about them:
-
-- **This block is the only switch.** No other file, and no rule in a repository,
-  sets or overrides a setting. The rest of your tools note is facts about your
-  tools and boards, plus your organisation's stricter rule on what may be
-  recorded if it has one; none of it approves anything for an agent.
-- **A setting is a default, and your word overrides it.** It picks between ways
-  of working the harness already has, for the times you say nothing. Whatever
-  you tell an agent in the session wins, here as everywhere; no setting limits
-  you. It cannot give an agent permission to do anything. A line that is not in
-  the table does nothing: the agent that finds one tells you and ignores it. So
-  the block cannot turn into a list of instructions.
-- **You are told what is in effect.** The planner, the orchestrator and the closer
-  read the block when they start and say it back in one line. If you added a line
-  and it is not read back, it is misspelled.
-- **No script reads the block**, so check the read-back once after you edit it.
-
-For example, an estate where every change must be explained, and nothing is
-merged without your saying so:
-
-```
-## Estate settings
-
-Walkthroughs: always
-Agents merge: only when told
-```
-
-An estate of personal projects needs no block at all.
+Both are defaults. Whatever you tell an agent in the session overrides them.
 
 ## Model profile
 
@@ -252,23 +223,20 @@ save more ("Host compatibility" below says what is verified).
 
 ## Your word, and the orchestrator
 
-An approval is your yes in the chat (CONSTITUTION §2). Say it for one action, or
-once for a kind of action: "merge when the checks are green", "commit as you go",
-"run this ticket autonomously". The second holds for the rest of that session and
-ends with it; a new session asks again. Nothing you say about how agents should
-work is written to a file, so no instruction outlives the session or leaks into
-other work: a record says what was done. Your reason for a ticket is still quoted
-in its Background.
+An approval is your yes in the chat (`AGENTS.md` rule 8). Say it for one action,
+or once for a kind of action ("merge when the checks are green", "commit as you
+go", "run this ticket autonomously") and it holds for the rest of that session.
+Nothing you say about how agents should work is written to a file. Agents
+propose a fix and make it when you say so; your word overrides any rule or
+default.
 
 The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
 at the start, whether to run by hand or autonomously, and where to stop. By hand
 is the default there too: it tells you which agent to start, and you approve
-everything.
-
-When you ask it to, it also levels your installed estate after a merge to the
-harness source, following CONSTITUTION §18.1 and the `Estate-Levelling` skill: your
-estate's custom files trump the source, so each file the upgrade keeps gets a three-way
-merge in which your lines survive, shown to you as a diff and written only after your yes.
+everything. When you ask it to, it also levels your installed estate after a
+merge to the harness source (CONSTITUTION §18.1, the `Estate-Levelling` skill):
+your estate's custom files trump the source, and each merge is shown to you as a
+diff and written only after your yes.
 
 ## Host compatibility
 

@@ -259,13 +259,10 @@ Re-running `install.sh` serves three different intents, each with its own home:
   documents. It needs `python3`.
 
   **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
-  walkthrough for every closed ticket. To keep that, add a block headed
-  `## Estate settings` to your tools note with the line `Walkthroughs: always`
-  (CONSTITUTION §2; the Harness Guide, "Estate settings", explains each setting).
-  Without it the closer writes one only when you ask, and the audit no longer
-  lists closed tickets without one as gaps. The same block takes
-  `Agents merge: only when told` for an estate where an autonomous run should stop
-  short of the merge. Both are defaults: what you say in a session overrides them.
+  walkthrough for every closed ticket. To keep that, set the Walkthroughs line
+  under "Estate options" in your `AGENTS.md` to `always`. The same place holds
+  the Agents merge line. Your `AGENTS.md` is kept by an upgrade, so merge those
+  two lines in from the new source when you level (CONSTITUTION §18.1).
 
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the

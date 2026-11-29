@@ -171,10 +171,10 @@ What every one of them does, whichever you start:
 - **Approvals stay, and your word is the approval.** A push, a merge, a tracker
   comment or any other remote change waits for your yes; the agent that asked
   then makes the change itself. Say it once for a kind of action ("merge when the
-  checks are green") and it holds for that session. No file stores it. The few
+  checks are green") and it holds for that session. No file stores it. The two
   defaults you set once for a whole estate (a walkthrough for every ticket, no
-  merge unless you say so) are two lines in your tools note, explained in the
-  Harness Guide under "Estate settings"; your word in a session overrides them.
+  merge unless you say so) are two lines in `AGENTS.md`; your word in a session
+  overrides them.
 - **Nothing is automated that you did not ask for.** An agent that finds something
   to fix tells you and proposes the fix; it makes it when you say so. Say it once
   ("fix those as you find them") and it holds for that session.

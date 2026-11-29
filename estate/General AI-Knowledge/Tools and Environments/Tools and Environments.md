@@ -35,7 +35,7 @@ One row per board (§2). A one-board estate may keep one row.
 
 ## Last levelled
 
-Last levelled: harness `<tag>` (`<commit>`), `<YYYY-MM-DD>`.
+`<the first levelling writes the Last levelled line here>`
 
 ## What may be recorded
 

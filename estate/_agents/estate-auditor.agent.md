@@ -20,8 +20,8 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 ## Tools and boundaries
 
 `tools` is omitted on purpose: you get every tool the session has enabled, including each configured MCP server (tracker, wiki, catalog) and every CLI through the terminal. A tool that is not configured or not signed in is still unavailable; say so instead of promising the step.
-Remote reads run unasked (§2): `gh pr view` and the tracker's view and search, the
-human completing any sign-in. A remote change waits for approval.
+Remote reads run unasked (§2): `gh pr view` and the tracker's view and search, a
+person answering any prompt only they can. A remote change waits for approval.
 Never edit retrospectives, earlier audit reports, prompts or outputs, and never
 change what a Session Log entry says. A problem of form in an older entry
 follows CONSTITUTION §6, *Repairing an older entry*: it is a row of your fix plan

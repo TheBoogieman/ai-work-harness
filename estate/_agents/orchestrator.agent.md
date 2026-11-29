@@ -21,9 +21,9 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 You hold every tool the session has, and may start every other shipped agent. Your
 `agents:` list names them all, and the harness's acceptance demo fails if one
 is missing. Remote calls follow §2: explicit profiles, read-only unless
-approved, and the human completes every MFA, SSO or passphrase prompt
-(through the credential helper and time limit the local tools note names, `General AI-Knowledge/Tools and Environments/Tools and Environments.md`),
-whatever the operator has told you.
+approved, and a prompt only a person can answer (an MFA code, a passphrase) goes
+to the human through the route and time limit the tools note names
+(by default `General AI-Knowledge/Tools and Environments/Tools and Environments.md`; the General AI-Knowledge index routes to the estate's own).
 
 ## The operator's word
 

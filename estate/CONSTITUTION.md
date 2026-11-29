@@ -6,7 +6,7 @@
 >
 > **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
-> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; the human completes MFA/SSO; secrets never reach the model.
+> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; a prompt only a person can answer goes to the human; secrets never reach the model.
 >
 > **Check retention (STRICT):** routine verification is ephemeral. Preserve only an observed result that passes the [Durable Evidence Gate](#42-durable-evidence-gate) in the ticket's `Checks/checks_master.ipynb`; most searches, probes and validation runs never enter a notebook.
 
@@ -92,7 +92,7 @@ Ticket folders live **outside** the VS Code multi-repo workspace (`GitHub/<your>
 
 ## 2. Tools and Authentication
 
-> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note, [Tools and Environments](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md), routed from the General AI-Knowledge index, with per-tool setup notes beside it. A fresh install lays down a blank copy; it is the estate's own from then on. This section owns the rules; that note owns the facts.
+> **Read this before any remote call.** Keep the live inventory — installed CLIs, exact cloud profiles, warehouse connections, scheduler workspaces and agent model pins — in one local tools note, [Tools and Environments](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md), routed from the General AI-Knowledge index, with per-tool setup notes beside it. A fresh install lays down a blank copy at that path. An estate that keeps its note elsewhere routes to it from that index, and agents read the note the index routes to. This section owns the rules; that note owns the facts.
 
 Use available tools for task-relevant authoritative facts before asking the user
 to paste output. They are optional adapters, not harness dependencies. Pick the
@@ -931,7 +931,7 @@ a step the plan did not hold.
 write, it lacks a tool, its model is not available), whoever started it stops and
 tells the operator what failed. It does not rerun the work on another agent, on the
 default agent or on another model, and passes no model override when it starts an
-agent.
+agent unless the operator names one.
 
 ### 11.1 Prompt and Output Files
 
@@ -1030,8 +1030,8 @@ agent.
   the run is autonomous: a prompt file is not an approval (AGENTS.md Definitions: Approval).
   It records the commit ids as facts.
 - Invokes no agents.
-- Follows §2 exactly: waits for MFA/SSO, never retries in a loop, never switches
-  profile or environment, never prints secrets.
+- Follows §2: waits at a prompt only a person can answer, never retries in a loop,
+  never switches profile or environment to get past a refusal, never prints secrets.
 
 ### 11.4 The Review Gate
 

@@ -267,7 +267,8 @@ Re-running `install.sh` serves three different intents, each with its own home:
   [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md),
   the file CONSTITUTION §2 has agents read before any remote call. An upgrade never
   creates a record, so an estate installed before the template shipped does not get
-  one: if you already keep such a note, nothing changes; if you keep none, copy the
+  one: if you already keep such a note, nothing changes, as long as the General
+  AI-Knowledge index routes to it; if you keep none, copy the
   template from the source and fill it in.
 
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**

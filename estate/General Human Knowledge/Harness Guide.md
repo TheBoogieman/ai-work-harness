@@ -110,7 +110,8 @@ depends on the assistant following the contract, not a guaranteed background job
 The build loop (CONSTITUTION §11): start a `planner` session on the ticket. It
 asks once whether you want to work by hand or have it run the ticket
 autonomously, plans the whole ticket, keeps that plan in the ticket, and writes
-`Agent-Prompts/NN-<slug>.md`: a few prompts for a ticket, each running to the
+`Agent-Prompts/NN-<slug>.md`, one prompt at a time: a few for a ticket, each written
+after the last one's output is checked and running to the
 next point that needs you, a review or an external wait.
 
 - **By hand (the default).** You start an `implementer` session on the prompt; it

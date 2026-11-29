@@ -48,7 +48,7 @@ Stop reading as soon as the answer is settled by a cited source.
   current code.
 - Design workbooks: `Mappings/` through `_harness/scripts/parse-workbook.py` into a
   temporary folder outside the estate (`--out "$TMPDIR/workbooks"`), never into a ticket.
-- Live tools follow §2 exactly: profiles and connections from the local tools note (`General AI-Knowledge/Tools and Environments/Tools and Environments.md`)
+- Live tools follow §2 exactly: profiles and connections from the local tools note (by default `General AI-Knowledge/Tools and Environments/Tools and Environments.md`; the General AI-Knowledge index routes to the estate's own)
   §2 names, passed explicitly; show and record what a query returns, secrets
   excepted (§2); the
   user completes MFA or SSO in the dialog or prompt; commands that can prompt run

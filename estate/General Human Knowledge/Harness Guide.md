@@ -175,12 +175,14 @@ whole list.
 | Add this line | What changes | Without it |
 |---|---|---|
 | `Walkthroughs: always` | Every closed ticket gets a walkthrough, a document that explains the finished ticket to someone who was not there. The estate audit lists closed tickets without one and offers to write them. Say "skip it" to leave one ticket without. | The closer closes a ticket without a walkthrough. Ask for one on the tickets you want it for: "close it, with a walkthrough". |
-| `Agents merge: never` | No agent ever merges a pull request here, even in an autonomous run and even if you say "merge it" in a session. A run ends with the pull request green and ready, and you merge. To change that, remove the line. | Agents ask before merging, and merge when you say so or when you asked for an autonomous run. |
+| `Agents merge: never` | No agent working from this estate ever merges a pull request, in any repository, even in an autonomous run and even if you say "merge it" in a session. A run ends with the pull request green, marked ready and waiting for you, and you merge. To change that, remove the line. | Agents ask before merging, and merge when you say so or when you asked for an autonomous run. |
 
 What to know about them:
 
 - **This block is the only switch.** No other file, and no rule in a repository,
-  sets or overrides a setting.
+  sets or overrides a setting. The rest of your tools note is facts about your
+  tools and boards, plus your organisation's stricter rule on what may be
+  recorded if it has one; none of it approves anything for an agent.
 - **A setting can only limit, or pick between ways of working the harness already
   has.** It cannot give an agent permission to do anything. A line that is not in
   the table does nothing: the agent that finds one tells you and ignores it. So

@@ -96,7 +96,8 @@ contradict it, never replace it.
   ticket's `repos` / `pipelines` frontmatter.
 - **Record:** `ticket-scribe` writes one final entry (through
   `append-session-entry.sh`, so no timestamp is handed over), which says whether a
-  walkthrough was written and links it when it was, and Current State
+  walkthrough was written, and Current State (its Now line ends with the
+  walkthrough's link when one was written)
   `Now: Closed — <outcome, date, status source>`, `Next: none` (or the named
   follow-up ticket), `Blocked: none`. Re-run the validator and
   `check-work-map.py`, then report: the walkthrough path or that none was

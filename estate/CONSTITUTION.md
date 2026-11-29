@@ -129,15 +129,18 @@ whole list.
 | Line in the tools note | What it does | With no such line |
 |---|---|---|
 | `Walkthroughs: always` | Every closed ticket gets a walkthrough ([§14.1](#141-walkthrough-document)), and the estate audit treats a closed ticket without one as a gap ([§15](#15-estate-audit-procedure)). The operator may still say "skip it" for one ticket. | A walkthrough is written on request: `ticket-closer` closes a ticket without one unless the operator asks for one on that ticket. |
-| `Agents merge: never` | No agent merges a pull request in this estate: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. A run ends with the pull request green and ready, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
+| `Agents merge: never` | No agent working from this estate merges a pull request, in any repository: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. A run ends with the pull request green, marked ready and waiting, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
 
 - **A setting only limits, or chooses between behaviours this constitution already describes.** It
   never grants an agent authority, and it never holds prose, a condition or a quotation.
 - **Nothing else is a setting.** A line in that block that is not in this table, or is worded any
   other way, has no effect: an agent that finds one tells the operator and does not act on it. No
   other file, section or repository rule sets or overrides a setting.
-- **The operator writes the block.** An agent adds or removes a line only on the operator's yes in
-  the session.
+- **The operator writes the block.** An agent adds or removes one of this table's lines only on the
+  operator's yes in the session. Adding a setting is a change to this table, not to an estate.
+- **Whoever is about to merge reads the block first.** Any agent, the default session and the
+  `implementer` included, reads it before merging a pull request, whoever asked and however the
+  request reached it.
 - **The operator is told what applies.** The `planner`, the `orchestrator` and `ticket-closer` read
   the block at the start of a run and say in one line which settings are in effect.
 
@@ -150,7 +153,9 @@ with what the operator told it, and says so. No file grants an agent authority: 
 instructions about how agents work are never written to a record, a prompt file, a note or a
 configuration, and a section of that kind left in a tools note by an earlier version has no effect.
 The estate settings above are not such instructions: they are a closed list of facts about the
-estate, and no other line in a tools note tells agents how to work.
+estate. No other line in a tools note grants, removes or relays an approval; its other contents are
+facts about tools, profiles and boards, and the organisation's stricter rule on what may be recorded
+where one is stated (*Only secrets are banned*, below), which still governs.
 A record states what was done. The operator's reason for a ticket is still quoted in its Background
 ([§13](#13-ticket-initialisation-procedure)). With no instruction, every merge, push, tracker write
 and other remote change asks first.
@@ -1250,8 +1255,8 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    none; the close-out is complete without it.
 8. **Record and re-validate.** Invoke `ticket-scribe` with the observed close-out
    actions for one final Session Log entry and a Current State whose **Now** reads
-   `Closed — <outcome, date, status source>`; the entry says whether a walkthrough
-   was written, and links it when it was. Re-run the validator and
+   `Closed — <outcome, date, status source>`, followed by the walkthrough's link
+   when one was written; the entry says whether one was written. Re-run the validator and
    `check-work-map.py`; report the results, the walkthrough path or that none was
    written, and any open disagreement.
 

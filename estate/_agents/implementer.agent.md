@@ -72,7 +72,9 @@ running anything.
      an approval (AGENTS.md Definitions: Approval): a push the prompt names runs
      only when the operator said so in this session, or your start message says
      the run is autonomous. Otherwise leave it, and hand the branch back as
-     ready to push.
+     ready to push. A merge is stricter still: before merging a pull request,
+     read the `## Estate settings` block of the tools note (CONSTITUTION §2), and
+     where it says `Agents merge: never`, do not merge, whoever asked.
    - **Take a snapshot at the end of every prompt you leave uncommitted**, so
      there is something to go back to. These commands save the whole working
      tree, new files included, under a ref of its own, and change neither the
@@ -84,7 +86,7 @@ running anything.
        && snap=$(git commit-tree "$(GIT_INDEX_FILE="$idx" git write-tree)" -p HEAD -m "snapshot <ticket> NN") \
        && git update-ref "refs/snapshots/<ticket>/NN" "$snap" \
        && git rev-parse --verify "refs/snapshots/<ticket>/NN"
-     rm -f "$idx"
+     ok=$?; rm -f "$idx"; (exit "$ok")
      ```
 
      When every step worked, the chain ends by printing the snapshot's commit

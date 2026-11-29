@@ -6,7 +6,7 @@
 >
 > **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
-> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local tools note it names. Read-only by default; the human completes MFA/SSO; secrets never pass through chat.
+> **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local tools note it names. Read-only by default; the human completes MFA/SSO; secrets never reach the model.
 >
 > **Check retention (STRICT):** routine verification is ephemeral. Preserve only an observed result that passes the [Durable Evidence Gate](#42-durable-evidence-gate) in the ticket's `Checks/checks_master.ipynb`; most searches, probes and validation runs never enter a notebook.
 
@@ -153,13 +153,16 @@ a tool is unavailable, state the limit and the next useful action.
   hosts run commands without an interactive terminal (stdin is not a TTY), so a
   terminal prompt either fails or waits where the human cannot answer it. On such
   a host, use a credential helper that shows a system dialog or reads the OS
-  keychain, and run every command that can prompt inside a time limit (for
-  example `timeout 180s ...`); record both in the local tools note. Wait and
-  resume the same operation after completion. If the time limit expires, report
-  it and do not retry while a prompt is still open; never retry in a loop,
-  abandon the check, switch profile, or substitute an assumption. Never collect
-  secrets through chat/question tools, echo them, save them, or wrap interactive
-  commands in output filters.
+  keychain, or the host's own secure sign-in prompt if it has one (the answer
+  goes to the program, never to the model), and run every command that can
+  prompt inside a time limit (for example `timeout 180s ...`); record both in
+  the local tools note. Where a contract says "the credential helper", it means
+  whichever of these routes the tools note records. Wait and resume the same
+  operation after completion. If the time limit expires, report it and do not
+  retry while a prompt is still open; never retry in a loop, abandon the check,
+  switch profile, or substitute an assumption. Never ask for or accept secrets
+  through your own chat or question tools, echo them, save them, or wrap
+  interactive commands in output filters.
 - **Tell the human before a prompt.** Before running a command you expect to ask
   for MFA or a sign-in, say so and wait until the human is present; a prompt
   nobody answers only times out.

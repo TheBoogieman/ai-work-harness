@@ -245,7 +245,10 @@ Re-running `install.sh` serves three different intents, each with its own home:
   `bash _harness/scripts/backfill-ticket-files.sh --dry-run` lists each ticket with the
   files and index lines it would link, `--only <ticket>` limits a run, and the command
   without `--dry-run` writes one new Session Log entry per ticket (no older entry and no
-  Current State line changes). Run it before you next work an older ticket whose
+  Current State line changes). A ticket whose index holds a line it cannot link (an
+  entry whose file is gone, a tombstone whose promoted note is not found) is skipped
+  whole and named `SKIPPED`, and the run ends non-zero: put that line right and run it
+  again. Run it before you next work an older ticket whose
   knowledge index has unlinked lines: the validator now fails a changed ticket whose
   index entry does not link its note. The same entries give an older ticket's header the
   template's pointer line linking `AGENTS.md` and `CONSTITUTION.md`. Then run

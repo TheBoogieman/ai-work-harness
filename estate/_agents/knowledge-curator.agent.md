@@ -2,6 +2,7 @@
 name: knowledge-curator
 description: "Use when the user requests ticket-knowledge cleanup or a reusable note or skill promotion; compact existing owners, propose verified generalization, and publish indexed knowledge only after approval."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, doc-writer, recall]
 ---

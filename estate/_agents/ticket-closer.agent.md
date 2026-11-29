@@ -2,6 +2,7 @@
 name: ticket-closer
 description: "Use by hand or from the orchestrator after a ticket is deployed to PROD or concluded: validate the estate, reconcile status against the user's statement, link the work into Work Map pages, runbooks and indexes after approval, write Tickets/<folder>/<BOARD-num>-walkthrough.md, and close the ticket log."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---

@@ -362,7 +362,10 @@ point against their current documentation.
   "Host compatibility", says in which form). Give the Claude Code
   copies their own models by the Harness Guide's tiers. On a Copilot plan whose
   picker offers only Auto, pin `Auto`: every Copilot agent then runs on that one
-  model.
+  model. The `reasoning-effort:` line maps to a subagent file's `effort:` field
+  (read 2026-11-29 in that assistant's subagent reference, values `low` to `max`;
+  not verified on a live session); a field spelled any other way is ignored without
+  an error.
 - **Keeping the adapter on the record.** The estate's whitelist `.gitignore` ignores
   every adapter file (`CLAUDE.md`, `.claude/`). To version the ones you write, add
   them once with `git add -f <path>`: an ignore rule never untracks a tracked file,

@@ -1044,7 +1044,9 @@ pin and is better re-pinned by hand to a strong model from a different vendor th
 the planner's, so the two do not share blind spots;
 `implementer` judges nothing and suits the cheapest long-context model that follows
 a prompt exactly. Public template pins stay installer-configurable; tiers are a
-capability guide, not a price guarantee. See the
+capability guide, not a price guarantee. Each contract also carries a
+`reasoning-effort:` line, `high` for the `planner` and the `reviewer` and `medium`
+for every other agent, which the operator may change like a pin. See the
 [Harness Guide](General%20Human%20Knowledge/Harness%20Guide.md).
 
 ---

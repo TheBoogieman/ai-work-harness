@@ -2,6 +2,7 @@
 name: doc-writer
 description: "Use to create, refresh or check any estate document against a Doc-* skill target in General AI-Knowledge/Skills/ — pipeline pages (Work Map/Pipelines/), ticket walkthroughs, repo runbooks (General Human Knowledge/Repo Workflows/), topic notes, AI-Knowledge notes, PR/README/tracker drafts; mines sources with provenance and writes after approval."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, recall]
 ---

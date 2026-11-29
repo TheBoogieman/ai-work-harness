@@ -153,6 +153,15 @@ the Local harness (deprecated), write the picker's display name, `<model name> (
 The tiers were applied on the maintainer's live setup. That does not guarantee
 the same models exist on other accounts.
 
+**Effort.** Each contract also carries a `reasoning-effort:` line: how hard its
+model thinks before it answers. The `planner` and the `reviewer` ship at `high`,
+because a mistake there multiplies downstream; every other agent ships at
+`medium`; none ships at `low`. Change the line in a contract like a model pin and
+re-run `deploy-agents.sh`; an upgrade keeps your value. The values a host accepts
+depend on the model. Effort is not the main cost lever: fewer rounds between the
+planner and the implementer, and a cheaper model on the agents that do not decide,
+save more ("Host compatibility" below says what is verified).
+
 ## Orchestrator and standing delegation
 
 The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. What it may
@@ -184,6 +193,7 @@ a host does, the Copilot harness is meant unless the Local one is named.
 | Contract line or setting | Copilot harness | Check on your host |
 |---|---|---|
 | `model:` | Read: takes the runtime model ID that completion inserts, not the Local harness's display name; a list is allowed and the first available model is used. What an unrecognised value does is not stated; in the Local harness a wrong form fell back silently (witnessed). | Start the agent and ask: "Which model are you running on?" Compare with the pin. Do it once per tier after an install or upgrade. |
+| `reasoning-effort:` | Read (2026-11-29, [custom agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference)): "Initial reasoning effort for the selected model, when supported"; the supported values depend on the model, and you can still change the effort in the model picker. The cloud agent's reference does not list the field. What a host does with a value its model does not support is not stated. Not verified on a live host. | Start the planner and look at the effort the model picker shows for it; compare with the contract's line. |
 | No `tools:` line | Not verified. The documentation states "omitted means the enabled tools" for the Local harness only; for the Copilot harness it says `*` selects all tools and `<server name>/*` one server's. | Ask any agent: "List your tools, MCP servers included." If a configured server is missing, add `tools: ['*']` to that contract in your estate and re-run `deploy-agents.sh`. |
 | `agents:` | Read: not accepted; the Copilot harness delegates through its own task tool. The lines are kept because they are harmless there, and they bind in the Local harness until it is removed. The Claude Code translation in `INSTALL-INSTRUCTIONS.md` reads a list only for a contract that carries a `tools:` line naming `agent`, and no shipped contract carries a `tools:` line, so it does not read them today. Whom to start is said in each contract's body and `description`, which is what the task tool reads. | Ask the planner: "Start `recall` on this ticket." It should start it, not answer for it. |
 | `disable-model-invocation: true` (orchestrator only) | Read: stops other agents starting that agent; default `false`. Nothing overrides it in the Copilot harness. | None needed: no agent should start the orchestrator. |

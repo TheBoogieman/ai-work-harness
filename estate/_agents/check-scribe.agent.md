@@ -2,6 +2,7 @@
 name: check-scribe
 description: "Use when a caller supplies an observed check that passed the constitution's Durable Evidence Gate; append its replay definition and concise claim to the ticket notebook, reporting capture separately from notebook verification."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---

@@ -2,6 +2,7 @@
 name: orchestrator
 description: "Use by hand to run a ticket end to end for the operator: start ticket-init, run the planner as a subagent, hand each prompt to the implementer and relay between them, start the reviewer when the planner asks, wait on CI through the host's PR notifications, then start ticket-closer; may run estate-auditor. Approves, merges, pushes and levels the installed estate only under the operator's recorded standing delegation."
 model: PICK-A-SONNET-CLASS-MODEL
+reasoning-effort: medium
 user-invocable: true
 disable-model-invocation: true
 agents: [ticket-init, planner, implementer, reviewer, ticket-closer, estate-auditor, estate-question, doc-writer, knowledge-curator, knowledge-keeper, check-scribe, ticket-scribe, recall, retrospective]

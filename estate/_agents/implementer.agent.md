@@ -2,6 +2,7 @@
 name: implementer
 description: "Use only to execute one planner prompt from Tickets/<ticket>/Agent-Prompts/NN-<slug>.md exactly: run the commands, make only the authorised repo changes, write Tickets/<ticket>/Agent-Output/NN-<slug>.md and Logs/NN-*.txt, and hand every judgement back."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---

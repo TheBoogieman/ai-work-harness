@@ -2,6 +2,7 @@
 name: ticket-scribe
 description: "Use after completed ticket work, or when the operator says \"log this\": keep the ticket file true — record the component, fields and logic changed, append one concise outcome delta and refresh Now/Next/Blocked in the same command."
 model: PICK-A-CHEAP-MODEL
+reasoning-effort: medium
 user-invocable: true
 agents: []
 ---

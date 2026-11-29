@@ -266,8 +266,10 @@ Re-running `install.sh` serves three different intents, each with its own home:
   [the Estate-Levelling skill](General%20AI-Knowledge/Skills/Estate-Levelling/SKILL.md)
   first, which carries the whole runbook (proving the base commit, the merges, the
   traps, the last levelled line in your tools note), and it shows you every merge as
-  a diff before writing it. Without a standing delegation it acts as a courier and
-  brings each approval to you.
+  a diff before writing it. Unless you tell it otherwise in that session it acts as
+  a courier and brings each approval to you. A `Standing delegation` section in a
+  tools note written for an earlier version no longer has any effect; delete it
+  when you next edit the note.
 
 ## Hook activation caveat
 

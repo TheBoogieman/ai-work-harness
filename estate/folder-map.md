@@ -58,7 +58,7 @@ Work/                                        [git root · local-only · whitelis
 │
 ├── _agents/                                 SOURCE OF TRUTH (versioned) · 15 agents · who reads what: AGENTS.md reading list
 │   ├── ticket-init.agent.md                 ┐
-│   ├── orchestrator.agent.md                │ hand-started · runs a ticket end to end · approves only under the operator's standing delegation
+│   ├── orchestrator.agent.md                │ hand-started · runs a ticket end to end · approves only on the operator's word in the session
 │   ├── planner.agent.md                     │ hand-started · plans, writes Agent-Prompts/, reviews Agent-Output/
 │   ├── implementer.agent.md                 │ hand-started · runs ONE prompt · no ticket log, no agents
 │   ├── reviewer.agent.md                    │ planner- or hand-started · design check + review before the PR · blocking findings (CONSTITUTION §11.4)

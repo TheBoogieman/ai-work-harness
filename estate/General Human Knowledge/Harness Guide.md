@@ -118,8 +118,8 @@ the reviewer yourself on any PR or branch. Finish with `ticket-closer`
 (CONSTITUTION §14), which asks before writing outside the ticket folder. An
 `orchestrator` session can run this whole loop for you: it starts each agent,
 carries every hand-off, waits on CI through your host's PR notifications, and
-brings you only what needs you. It approves, merges or pushes only under the
-standing delegation you write yourself (below); without one, it asks you.
+brings you only what needs you. It approves, merges or pushes only on your
+word in that session (below); without it, it asks you.
 
 Which constitution sections each agent reads: the reading list in
 [AGENTS.md](../AGENTS.md#your-reading-list).
@@ -162,15 +162,22 @@ depend on the model. Effort is not the main cost lever: fewer rounds between the
 planner and the implementer, and a cheaper model on the agents that do not decide,
 save more ("Host compatibility" below says what is verified).
 
-## Orchestrator and standing delegation
+## Your word, and the orchestrator
 
-The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. What it may
-approve, merge, push or act on for you comes from one place: a **Standing
-delegation** section you write in your local tools note (CONSTITUTION §2), with
-your words quoted, the date, and what they cover. No agent writes or widens it.
-Without it the orchestrator is a courier, and you approve everything as before.
+An approval is your yes in the chat (CONSTITUTION §2). Say it for one action, or
+once for a kind of action: "merge when the checks are green", "commit as you go",
+"run this ticket autonomously". The second holds for the rest of that session and
+ends with it; a new session asks again. Nothing you say about how agents should
+work is written to a file, so no instruction outlives the session or leaks into
+other work: a record says what was done. Your reason for a ticket is still quoted
+in its Background. An estate upgraded from a version that kept a **Standing
+delegation** section in its tools note may delete it; it has no effect.
 
-With levelling delegated, it also levels your installed estate after a merge to the
+The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
+at the start, how far the run may go without asking and where to stop. Without an
+answer it is a courier, and you approve everything.
+
+When you ask it to, it also levels your installed estate after a merge to the
 harness source, following CONSTITUTION §18.1 and the `Estate-Levelling` skill: your
 estate's custom files trump the source, so each file the upgrade keeps gets a three-way
 merge in which your lines survive, shown to you as a diff and written only after your yes.

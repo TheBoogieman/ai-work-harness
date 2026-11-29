@@ -168,8 +168,10 @@ What every one of them does, whichever you start:
 - **It checks instead of asking.** Read-only checks run unasked, and it tells you
   what it ran. A command that needs your sign-in is announced first, so you are
   there for the prompt.
-- **Approvals stay.** A push, a merge, a tracker comment or any other remote
-  change waits for your yes; the agent that asked then makes the change itself.
+- **Approvals stay, and your word is the approval.** A push, a merge, a tracker
+  comment or any other remote change waits for your yes; the agent that asked
+  then makes the change itself. Say it once for a kind of action ("merge when the
+  checks are green") and it holds for that session. No file stores it.
 - **Only secrets are kept out of records.** API keys, passwords, tokens and
   credentials never go in. Everything else is recorded as observed. A public
   surface stays generic.
@@ -181,9 +183,8 @@ The agents:
 - `orchestrator` (strongest tier, started by hand) — runs a ticket end to end:
   starts `ticket-init`, the `planner` and the `implementer`, carries each
   hand-off, waits on CI, then starts `ticket-closer`; approves, merges or
-  pushes only under the standing delegation you write in your tools note, and
-  with levelling delegated levels your estate (CONSTITUTION §18.1: your custom
-  files win, merged three-way)
+  pushes only on your word in that session, and when you ask levels your
+  estate (CONSTITUTION §18.1: your custom files win, merged three-way)
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder

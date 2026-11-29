@@ -2,7 +2,7 @@
 
 ## WHEN TO USE
 Read this at the start of every levelling: bringing an installed estate up to a newer harness source
-(`install.sh --upgrade`), whether the `orchestrator` runs it under a standing delegation or a default
+(`install.sh --upgrade`), whether the `orchestrator` runs it on the operator's word or a default
 session runs it from an operator's prompt. Trigger keywords: level the estate, levelling, upgrade the
 estate, install.sh --upgrade, three-way merge, last levelled commit, new harness release, `LEFTOVER:`.
 It is the runbook behind CONSTITUTION §18.1, which owns the rules; this module owns the procedure,
@@ -26,7 +26,8 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
   only when its working tree is clean.
 - Read the estate's **last levelled** line in its tools note (§2). It names the source commit this
   estate was last levelled to: the merge base for every file below. No line: prove the base (step 5).
-- Open the tools note's `Standing delegation` section; with none, every approval goes to the operator.
+- Every approval goes to the operator unless they said otherwise in this session (CONSTITUTION §2).
+  A `Standing delegation` section in an older tools note has no effect.
 
 ### 2. Update the source and rehearse
 - `git fetch <public remote> --tags`, `git checkout main`, `git pull <public remote> main`. Name the

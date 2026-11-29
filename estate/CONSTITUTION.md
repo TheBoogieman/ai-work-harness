@@ -122,12 +122,17 @@ board key, so a new board needs a row and no machinery change. `ticket-init` tak
 its identity rule from this table ([§13](#13-ticket-initialisation-procedure)). A one-board
 estate may keep one row, or none.
 
-**Standing delegation.** An operator who runs the `orchestrator` ([§12](#12-agent-routing)) may
-let it approve, merge, push or act on audit findings for them. Only the operator writes that grant,
-in the tools note's **Standing delegation** section: their own words, quoted, with the date and
-what they cover. No agent writes, widens or relays it. An agent asked to accept the orchestrator's
-yes finds the quoted words there ([AGENTS.md](AGENTS.md) Definitions: Approval). With no section,
-the operator approves everything, exactly as before.
+**The operator's word.** An approval is the operator's yes in the chat ([AGENTS.md](AGENTS.md)
+Definitions: Approval). They may give it once for a kind of action, and it then holds for the rest
+of that session: a merge when the checks are green, a push, commits as the work goes, an autonomous
+run of a ticket ([§11](#11-planner-and-implementer-loop)). It ends with the session; a new one asks
+again. An agent that runs other agents ([§12](#12-agent-routing)) answers their approval requests
+with what the operator told it, and says so. No file grants an agent authority: the operator's
+instructions about how agents work are never written to a record, a prompt file, a note or a
+configuration, and a section of that kind left in a tools note by an earlier version has no effect.
+A record states what was done. The operator's reason for a ticket is still quoted in its Background
+([§13](#13-ticket-initialisation-procedure)). With no instruction, every merge, push, tracker write
+and other remote change asks first.
 
 Check availability and the local tools note first; never assume a tool or profile
 exists, and a configured tool is not an authenticated one. Catalog, tracker and
@@ -964,8 +969,9 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   has it implemented; the reviewer re-reviews and marks each earlier finding
   fixed, partly fixed, open or regressed. There is no round cap. The loop ends
   when the reviewer passes the change or the operator unblocks a finding in their
-  own words. No agent waives a finding, and a standing delegation does not
-  reach one.
+  own words. No agent waives a finding, and no instruction given for the
+  session reaches one: only the operator's word on that finding does. The review
+  records it as unblocked by the operator, with the date, and does not quote them.
 - **By hand.** The operator may start the reviewer on any PR or branch; then its
   findings go to the operator.
 - **Not a worker.** An agent that cannot start the reviewer asks whoever runs it
@@ -981,7 +987,7 @@ Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
 
 | Need | Agent | Boundary |
 |---|---|---|
-| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only under the operator's standing delegation (§2); may do an agent's step itself under that agent's contract, or work a ticket directly when the operator asks |
+| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session (§2); may do an agent's step itself under that agent's contract, or work a ticket directly when the operator asks |
 | Start a ticket, interview and scaffold | `ticket-init` | Started by the human or the `orchestrator`, which relays the interview (§13) |
 | Plan, explain and verify a ticket iteration | `planner` | Parent agent; writes prompts, verifies output, owns records (§11) |
 | Execute one planner prompt | `implementer` | Worker; writes its output, logs and authorised repo files only; invokes nothing (§11.3) |
@@ -1005,7 +1011,8 @@ forces the operator to switch agent: the agent in front of them starts the worke
 whose job it is, or does the step under that worker's contract. When the operator
 explicitly asks for something outside an agent's lane or over a budget, the agent
 says so once and does it (AGENTS.md rule 8). What still holds: no secret in any
-record, no remote write without approval, no fabricated record, no rewrite of an
+record, no fabricated record, the human completes every sign-in, no remote write
+without the operator's yes (for the action, or for the session, §2), no rewrite of an
 older Session Log entry.
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:
@@ -1024,8 +1031,8 @@ by the human or a parent; `ticket-scribe` by the parent for a completed ticket t
 `implementer` is never a parent: it invokes nothing, and neither does the `reviewer`. Every agent may also be called
 by a human. A step that needs an agent the running one cannot start follows the
 invocation modes in [AGENTS.md](AGENTS.md) Definitions. Publishing a draft is
-authorized by the parent; no agent pushes autonomously, and the `orchestrator`
-pushes only under the operator's standing delegation (§2). Prose cannot guarantee
+authorized by the parent; no agent pushes, merges or writes to a tracker without
+the operator's yes, given for the action or for the session (§2). Prose cannot guarantee
 judgement, and the objective checkers'
 warnings do not block style.
 

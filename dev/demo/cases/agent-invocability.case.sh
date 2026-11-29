@@ -179,8 +179,9 @@ ac_orchestrator_roster() {
 # field the editor's agent hosts read: reasoning-effort. The two agents whose mistakes multiply
 # downstream, the planner and the reviewer, carry high; every other agent carries medium; none
 # carries low. A misspelled field is ignored silently by at least one host, so the exact spelling
-# is what is checked. The guard then points the same check at a probe contract with the field
-# misspelled, so each run shows the check can fail.
+# is what is checked, as the whole line ("reasoning-effort: high", one space after the colon).
+# The check then runs once more against a probe contract with the field misspelled: that is part
+# of this guard, the suite's usual proof that a check can fail, not a second guard.
 
 # ac_effort_gaps — prints one line per gap, "<agent>: <what is wrong>"; nothing when there is none.
 ac_effort_gaps() {
@@ -188,9 +189,11 @@ ac_effort_gaps() {
   for a in estate/_agents/*.agent.md; do
     name=$(basename "$a" .agent.md)
     case "$name" in planner|reviewer) want=high ;; *) want=medium ;; esac
-    # ac_fm leaves the value's leading space; tr drops it so the comparison is exact.
-    got=$(ac_fm reasoning-effort "$a" | tr -d ' ')
-    [ "$got" = "$want" ] || echo "$name: reasoning-effort is '${got:-missing}', expected $want"
+    # The whole frontmatter line is compared, so a missing space after the colon or a trailing
+    # word is a gap too: YAML would not read either as this field with this value.
+    got=$(awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { exit } fm && /^reasoning-effort:/ { print }' "$a")
+    [ "$got" = "reasoning-effort: $want" ] \
+      || echo "$name: the line is '${got:-missing}', expected 'reasoning-effort: $want'"
   done
   return 0
 }
@@ -207,7 +210,7 @@ ac_effort() {
   printf -- '---\nname: zz-effort-probe\nreasoning_effort: medium\n---\n' > "$probe"
   gaps=$(ac_effort_gaps)
   rm -f "$probe"
-  [ "$gaps" = "zz-effort-probe: reasoning-effort is 'missing', expected medium" ] \
+  [ "$gaps" = "zz-effort-probe: the line is 'missing', expected 'reasoning-effort: medium'" ] \
     || { echo "BUG [agents-effort]: a contract with the field misspelled was not reported" \
            "(got: '$gaps')"; exit 1; }
   echo "  ok [agents-effort] — planner and reviewer carry reasoning-effort: high, every other" \

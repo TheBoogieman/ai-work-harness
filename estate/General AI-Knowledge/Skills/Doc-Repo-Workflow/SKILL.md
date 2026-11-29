@@ -14,7 +14,8 @@ note every correction there so it is visible, then make sure the repo card in `W
 block above its first line (`---`, `repos:`, `  - <repo>`, `---`). No YAML comments.
 
 **Shape (match the existing runbooks):** what the repo does · why it is separate · what "finished" looks like ·
-how a change travels (diagram) · Step 1 pick up the work · Step 2 build and test locally · Step 3 build the
+how a change travels (diagram) · Step 1 pick up the work · Step 2 build and test locally · what a change owes
+in tests · Step 3 build the
 artefact (when there is one) · per environment: deploy, activate, prove · recovery · reference (where to click,
 traps, checked against).
 
@@ -24,6 +25,12 @@ traps, checked against).
   list linking them instead of copying their facts.
 - Commands are exact and copy-pasteable, with placeholders in `<angle brackets>` and every flag explained.
 - Say what each step was checked against (repo ref, workflow file, date). Unverified steps are labelled.
+- **What a change owes in tests** is its own short section, because agents read it to decide whether to write
+  a test (CONSTITUTION §11.2): which checks run (CI lanes, a local suite and the command that starts it),
+  whether a fix or a feature is expected to bring a new test, and what passing looks like. Record the
+  repository's own rule, quoted from its contributor file or CI configuration with the source named; never
+  suggest one. When the repository states none, write that in one line: `This repository states no testing
+  rule.` Never leave the section out or blank.
 - A merged duplicate note leaves a one-line "Moved →" stub only where a dated record still links it.
 
 **Sources to mine, in order:** the existing runbook; the repo's README, Makefile, CI workflow files and deploy
@@ -38,4 +45,4 @@ tests, CI, security and release checks still apply. Tool absence is not a passin
 - `git -C <repo> show origin/<default>:.github/workflows/<file>` — the real CI and deploy entry points.
 - `gh workflow list --repo <owner/repo>` / `gh workflow view <name>` — workflow names and inputs (read-only).
 
-Last reviewed: 2026-10-30
+Last reviewed: 2026-11-29

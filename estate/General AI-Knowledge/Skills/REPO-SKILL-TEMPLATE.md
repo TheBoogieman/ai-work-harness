@@ -24,8 +24,12 @@ there>, <the file types or folders that mean this repo>.
 4. <How it is delivered: PR, checks, environments, who approves.> Link the delivery runbook
    (`General Human Knowledge/Repo Workflows/<runbook>.md`) with a relative link; do not repeat its steps.
 
+**What a change owes in tests:** <the repository's own rule, with where it is stated: which checks run, whether
+a fix or a feature is expected to bring a new test, what passing looks like; or the one line `This repository
+states no testing rule.`>
+
 **Conventions a reviewer expects:** <naming, where configuration lives instead of code, what is shared and
-must not be duplicated, the tests every change needs>.
+must not be duplicated>.
 
 **Prefer the existing mechanism:** <the framework features, shared helpers and declarative options this
 repository already has, and what each is for, so a change uses them instead of new code>.

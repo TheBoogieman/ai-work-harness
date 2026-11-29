@@ -82,12 +82,13 @@ running anything.
      idx=$(mktemp) && cp "$(git rev-parse --git-path index)" "$idx" \
        && GIT_INDEX_FILE="$idx" git add -A \
        && snap=$(git commit-tree "$(GIT_INDEX_FILE="$idx" git write-tree)" -p HEAD -m "snapshot <ticket> NN") \
-       && git update-ref "refs/snapshots/<ticket>/NN" "$snap"
+       && git update-ref "refs/snapshots/<ticket>/NN" "$snap" \
+       && git rev-parse --verify "refs/snapshots/<ticket>/NN"
      rm -f "$idx"
-     git rev-parse --verify "refs/snapshots/<ticket>/NN"
      ```
 
-     The last command prints the snapshot's commit id. Write the ref in the
+     When every step worked, the chain ends by printing the snapshot's commit
+     id. Write the ref in the
      output only when it did (a repository with no commit yet cannot take one;
      say so instead), with the command that brings every file back to it:
      `git restore --source=refs/snapshots/<ticket>/NN --worktree --overlay -- :/`.

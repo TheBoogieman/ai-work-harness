@@ -122,13 +122,24 @@ board key, so a new board needs a row and no machinery change. `ticket-init` tak
 its identity rule from this table ([§13](#13-ticket-initialisation-procedure)). A one-board
 estate may keep one row, or none.
 
-**Walkthroughs.** A ticket's walkthrough ([§14.1](#141-walkthrough-document)) is written on
-request by default: `ticket-closer` closes a ticket without one unless the operator asks for one on
-that ticket. An estate whose work has to be explained to others says so with one line in its tools
-note, exactly `Walkthroughs: always`, and every closed ticket then gets one. The line has that one
-value; no line means on request; no other file sets or overrides it. It is a fact about the estate,
-like its boards, not an instruction about how agents work. The operator's word still decides a
-single ticket either way.
+**Estate settings.** An estate's settings live in one place: a block headed `## Estate settings`
+in its tools note, one line per setting, written exactly as this table gives it. This table is the
+whole list.
+
+| Line in the tools note | What it does | With no such line |
+|---|---|---|
+| `Walkthroughs: always` | Every closed ticket gets a walkthrough ([§14.1](#141-walkthrough-document)), and the estate audit treats a closed ticket without one as a gap ([§15](#15-estate-audit-procedure)). The operator may still say "skip it" for one ticket. | A walkthrough is written on request: `ticket-closer` closes a ticket without one unless the operator asks for one on that ticket. |
+| `Agents merge: never` | No agent merges a pull request in this estate: not in an autonomous run ([§11](#11-planner-and-implementer-loop)), and not on the operator's word in a session. A run ends with the pull request green and ready, and the operator merges. To let an agent merge, the operator removes the line. | A merge follows the ordinary rule below: it asks first, or runs on the operator's word. |
+
+- **A setting only limits, or chooses between behaviours this constitution already describes.** It
+  never grants an agent authority, and it never holds prose, a condition or a quotation.
+- **Nothing else is a setting.** A line in that block that is not in this table, or is worded any
+  other way, has no effect: an agent that finds one tells the operator and does not act on it. No
+  other file, section or repository rule sets or overrides a setting.
+- **The operator writes the block.** An agent adds or removes a line only on the operator's yes in
+  the session.
+- **The operator is told what applies.** The `planner`, the `orchestrator` and `ticket-closer` read
+  the block at the start of a run and say in one line which settings are in effect.
 
 **The operator's word.** An approval is the operator's yes in the chat ([AGENTS.md](AGENTS.md)
 Definitions: Approval). They may give it once for a kind of action, and it then holds for the rest
@@ -138,6 +149,8 @@ again. An agent that runs other agents ([§12](#12-agent-routing)) answers their
 with what the operator told it, and says so. No file grants an agent authority: the operator's
 instructions about how agents work are never written to a record, a prompt file, a note or a
 configuration, and a section of that kind left in a tools note by an earlier version has no effect.
+The estate settings above are not such instructions: they are a closed list of facts about the
+estate, and no other line in a tools note tells agents how to work.
 A record states what was done. The operator's reason for a ticket is still quoted in its Background
 ([§13](#13-ticket-initialisation-procedure)). With no instruction, every merge, push, tracker write
 and other remote change asks first.
@@ -265,7 +278,7 @@ not by a naming nudge.) The two markers:
 
 ## 4. Ticket Workflow
 
-A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and writes the walkthrough (§14).
+A ticket's life: `ticket-init` scaffolds the folder (§13) → `planner` and `implementer` iterate (§11) → `ticket-scribe` records each completed milestone (§6) → `ticket-closer` closes it out and, where one is due, writes the walkthrough (§14).
 
 ### 4.1 Ticket Folder
 When picking up a new ticket, invoke **`ticket-init`** with the tracker link. Its procedure — also the manual fallback — is [§13](#13-ticket-initialisation-procedure). It copies the installed template ticket whole (shipped default `Tickets/999912Z-PROJ-99999`, possibly customised).
@@ -936,9 +949,12 @@ starts those two agents itself and goes on to the end. The planner, or the
 orchestrator, asks once at the start which way to work, takes no answer as by
 hand, and switches whenever the operator says so. An autonomous run covers every
 step of the plan the operator was shown, the pull request, tracker updates and the
-merge included. It stops only where the operator named a stop, at a sign-in, at a
-check that is not green (nothing merges on red), at a finding from a review of the
-pull request ([§11.2](#112-planner-duties)), and at a step the plan did not hold.
+merge included; where the estate's settings say agents never merge
+([§2](#2-tools-and-authentication)), it ends with the pull request green and ready. It
+stops only where the operator named a stop, at a sign-in, at a check that stays red
+after the next prompt has put right what the change broke (nothing merges on red),
+at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
+a step the plan did not hold.
 
 **Never substitute.** When an agent that was started cannot do its job (it cannot
 write, it lacks a tool, its model is not available), whoever started it stops and
@@ -1088,7 +1104,7 @@ Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
 
 | Need | Agent | Boundary |
 |---|---|---|
-| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session (§2); may do an agent's step itself under that agent's contract, or work a ticket directly when the operator asks |
+| Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session, and never merges where the estate's settings forbid it (§2); may do an agent's step itself under that agent's contract, the reviewer's excepted, or work a ticket directly when the operator asks |
 | Start a ticket, interview and scaffold | `ticket-init` | Started by the human or the `orchestrator`, which relays the interview (§13) |
 | Plan a ticket end to end, explain and verify each prompt | `planner` | Parent agent; plans once, writes prompts, verifies output, owns records; by hand by default, and starts the `implementer` and the `reviewer` itself only in an autonomous run the operator asked for (§11) |
 | Execute one planner prompt | `implementer` | Worker; started by the human, or in an autonomous run by the `planner` (by the `orchestrator` alone when one runs the ticket); writes its output, logs and authorised repo files; resolves small blockers and lists them; invokes nothing (§11.3) |
@@ -1113,8 +1129,9 @@ whose job it is, or does the step under that worker's contract. When the operato
 explicitly asks for something outside an agent's lane or over a budget, the agent
 says so once and does it (AGENTS.md rule 8). What still holds: no secret in any
 record, no fabricated record, the human completes every sign-in, no remote write
-without the operator's yes (for the action, or for the session, §2), and what an
-older Session Log entry says happened is never changed (its form is repaired, §6).
+without the operator's yes (for the action, or for the session, §2), nothing the
+estate's settings forbid (§2), and what an older Session Log entry says happened is
+never changed (its form is repaired, §6).
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:
 `sessionStart` runs the ticket validator and, as a separate command, the
@@ -1134,7 +1151,8 @@ by the human or a parent; `ticket-scribe` by the parent for a completed ticket t
 by a human. A step that needs an agent the running one cannot start follows the
 invocation modes in [AGENTS.md](AGENTS.md) Definitions. Publishing a draft is
 authorized by the parent; no agent pushes, merges or writes to a tracker without
-the operator's yes, given for the action or for the session (§2). Prose cannot guarantee
+the operator's yes, given for the action or for the session, and none merges where
+the estate's settings forbid it (§2). Prose cannot guarantee
 judgement, and the objective checkers'
 warnings do not block style.
 
@@ -1210,8 +1228,9 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    Context, Changes Made, Current State, Work Map pipeline and repo pages, the
    pipeline-page sections whose facts changed, any Repo Workflow correction, root
    indexes, knowledge actions, and one line saying whether a walkthrough will be
-   written and why (`Walkthrough: no (estate default)`, `yes (tools note says
-   always)` or `yes (asked for)`, [§2](#2-tools-and-authentication)). Nothing outside the ticket
+   written and why (`Walkthrough: no (estate default)`, `no (skipped at the
+   operator's word)`, `yes (estate setting)` or `yes (asked for)`,
+   [§2](#2-tools-and-authentication)). Nothing outside the ticket
    folder is written before approval ([AGENTS.md](AGENTS.md) Definitions).
 5. **Link the work everywhere.** Header PR states and Context links (pipeline page,
    repo card, runbook, walkthrough); the ticket's line on each Work Map pipeline and
@@ -1224,13 +1243,15 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    through [§7.1](#71-durable-knowledge-gate); propose promotions to
    `knowledge-curator` for the user's approval. Zero capture is a valid outcome.
 7. **Write the walkthrough, where one is due** ([§14.1](#141-walkthrough-document)):
-   when the estate's tools note says `Walkthroughs: always`, or the operator asked
+   when the estate's settings say `Walkthroughs: always` and the operator has not
+   said to skip it for this ticket, or the operator asked
    for one on this ticket ([§2](#2-tools-and-authentication)). It goes next to the ticket
    log, through `doc-writer` and its Doc-Ticket-Walkthrough skill. Otherwise write
    none; the close-out is complete without it.
 8. **Record and re-validate.** Invoke `ticket-scribe` with the observed close-out
    actions for one final Session Log entry and a Current State whose **Now** reads
-   `Closed — <outcome, date, status source>`. Re-run the validator and
+   `Closed — <outcome, date, status source>`; the entry says whether a walkthrough
+   was written, and links it when it was. Re-run the validator and
    `check-work-map.py`; report the results, the walkthrough path or that none was
    written, and any open disagreement.
 
@@ -1273,7 +1294,9 @@ Required sections, in order:
 12. **How we got here** — a short timeline of iterations linking each
     `Agent-Prompts/` and `Agent-Output/` pair.
 
-**Retrospective walkthroughs.** A ticket with no walkthrough gets one through the
+**Retrospective walkthroughs.** Where the estate's settings say `Walkthroughs: always`
+([§2](#2-tools-and-authentication)), or the operator asks for one, a ticket with no
+walkthrough gets one through the
 audit backfill (§15 step 6), written by `doc-writer` with the same twelve sections.
 The Session Log may be read in full for this purpose only. Sources, in order: the
 ticket `.md` (header, Background, Scope, Changes Made, Current State, Session Log);
@@ -1307,10 +1330,11 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    unverified fact; duplicate owner; ticket needing close-out; knowledge to compact
    or promote; harness defect or improvement.
 5. **Report.** Write `General Human Knowledge/Audits/YYYYMMDD-estate-audit.md` and its
-   index line: scope and the Work commit audited, counts, findings, a
+   index line: scope and the Work commit audited, counts, findings, where the
+   estate's settings say `Walkthroughs: always` a
    **Walkthrough coverage** table (one row per ticket from `audit-inventory.py`:
    walkthrough present or missing, its `walkthrough_gaps`, and the pipeline pages
-   that link it), a numbered fix
+   that link it) and elsewhere only the count of closed tickets without one, a numbered fix
    plan (each row: add / change / remove, file, why, owning agent), harness
    improvement proposals written as issue drafts (problem, evidence, proposed
    change, guard), and what was not checked.
@@ -1325,7 +1349,7 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    only through `ticket-scribe`, which writes its Session Log entry); content refreshes go to
    `doc-writer`; compaction and promotion to `knowledge-curator`; close-outs are
    listed for the user to run `ticket-closer`. **Walkthrough backfill:** only in an
-   estate whose tools note says `Walkthroughs: always` ([§2](#2-tools-and-authentication));
+   estate whose settings say `Walkthroughs: always` ([§2](#2-tools-and-authentication));
    elsewhere a closed ticket with no walkthrough is not a finding, and the report
    gives the count and nothing more. There, tickets
    with no walkthrough are proposed in batches of five, oldest folder first; for each

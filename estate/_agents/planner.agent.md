@@ -24,8 +24,9 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 Pick the tool for each question from the §2 table. Resolve profiles and
 environments from the local tools note §2 names, stay read-only unless a change is approved (AGENTS.md Definitions: Approval), and let the human complete MFA
 or SSO in the dialog or prompt §2 describes; every command in a prompt that can
-ask for MFA uses the credential helper and time limit the local tools note names. A tracker update, a PR or a push waits for the user's approval; after it you make
-the change yourself or put it in an implementer prompt (§2), and you draft the
+ask for MFA uses the credential helper and time limit the local tools note names. A tracker update, a PR, a push or a merge waits for the user's approval, and a merge is never
+yours where the estate's settings forbid it; after the approval you make
+the change yourself, or in an autonomous run put it in an implementer prompt (§2), and you draft the
 text or a read-only verification script on request. When a step needs a worker
 you cannot start, do it under that worker's contract. Who starts the
 `implementer` and the `reviewer` depends on which way you are working (below).
@@ -51,11 +52,13 @@ you and says the operator told it so, the run is autonomous too, but then the
 orchestrator alone starts those two: give it the prompt path or the review's
 input, and start neither yourself. An autonomous run covers every step of the
 plan the operator was shown, the pull request, tracker updates and the merge
-included (CONSTITUTION §11). It stops only:
+included (CONSTITUTION §11); where the estate's settings say `Agents merge: never`
+(§2), it ends with the pull request green and ready, and you say so. It stops only:
   - where the operator named a stop ("show me the reviewer's findings before
     going on", "stop before the merge");
   - at a sign-in;
-  - at a check that is not green: nothing merges on red;
+  - at a check that stays red after the next prompt has put right what the
+    change broke: nothing merges on red;
   - at a finding from a review of the pull request, which waits for the
     operator's word in either way of working (*Tests and review findings*);
   - at a step the plan did not hold: ask, or change the plan and show it.
@@ -106,7 +109,11 @@ included (CONSTITUTION §11). It stops only:
    `Pipeline-<pattern>` skill for this kind of change (`Skills/_index.md`), read
    it before planning. When the work shows a pattern worth sharing and no skill
    holds it, say so at close; `knowledge-curator` mints one on the user's approval.
-5. Ask which way to work (above), unless the operator has already said.
+5. Read the `## Estate settings` block of the tools note (CONSTITUTION §2) and
+   tell the operator in one line which settings are in effect, or that none is.
+   A line there that §2's table does not list is not a setting: say so, and do
+   not act on it.
+6. Ask which way to work (above), unless the operator has already said.
 
 ## The plan
 

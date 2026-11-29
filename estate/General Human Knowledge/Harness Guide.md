@@ -125,10 +125,11 @@ next point that needs you, a review or an external wait.
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end, committing as it goes: every step of
   the plan it showed you, the pull request, tracker updates and the merge
-  included. Name a stop if you want one ("stop before the merge", "show me the
+  included (never the merge where your estate settings say `Agents merge: never`).
+  Name a stop if you want one ("stop before the merge", "show me the
   reviewer's findings before going on"). Without one it still stops at a sign-in,
-  at a check that is not green, at a finding from a review of the pull request,
-  and at a step the plan did not hold. Say "by hand from here" at any point to
+  at a check that stays red after it has put right what its change broke, at a
+  finding from a review of the pull request, and at a step the plan did not hold. Say "by hand from here" at any point to
   switch back.
 
 The implementer never writes the ticket log or invokes agents; the planner owns
@@ -164,21 +165,42 @@ invokes neither scribe nor keeper, and zero capture is the expected result.
 Prose cannot guarantee judgement; the checker's warnings are observations and
 never block.
 
-## Walkthroughs
+## Estate settings
 
-A walkthrough explains a finished ticket to someone who was not there. It is
-written on request by default: the closer closes a ticket without one, and you
-ask for one on the tickets you want it for ("close it, with a walkthrough"). If
-your work has to be explained to others every time, add one line to your tools
-note, exactly:
+A few choices are yours to make once for a whole estate. They live in one place:
+a block in your local tools note headed `## Estate settings`, one line each,
+written exactly as below. CONSTITUTION §2 holds the same list, and it is the
+whole list.
+
+| Add this line | What changes | Without it |
+|---|---|---|
+| `Walkthroughs: always` | Every closed ticket gets a walkthrough, a document that explains the finished ticket to someone who was not there. The estate audit lists closed tickets without one and offers to write them. Say "skip it" to leave one ticket without. | The closer closes a ticket without a walkthrough. Ask for one on the tickets you want it for: "close it, with a walkthrough". |
+| `Agents merge: never` | No agent ever merges a pull request here, even in an autonomous run and even if you say "merge it" in a session. A run ends with the pull request green and ready, and you merge. To change that, remove the line. | Agents ask before merging, and merge when you say so or when you asked for an autonomous run. |
+
+What to know about them:
+
+- **This block is the only switch.** No other file, and no rule in a repository,
+  sets or overrides a setting.
+- **A setting can only limit, or pick between ways of working the harness already
+  has.** It cannot give an agent permission to do anything. A line that is not in
+  the table does nothing: the agent that finds one tells you and ignores it. So
+  the block cannot turn into a list of instructions.
+- **You are told what is in effect.** The planner, the orchestrator and the closer
+  read the block when they start and say it back in one line. If you added a line
+  and it is not read back, it is misspelled.
+- **No script reads the block**, so check the read-back once after you edit it.
+
+For example, an estate where every change must be explained and merged by a
+person:
 
 ```
+## Estate settings
+
 Walkthroughs: always
+Agents merge: never
 ```
 
-Every closed ticket then gets one, and the estate audit treats a closed ticket
-without one as a gap. That line is the only switch: no other file sets it. The
-closer says which applies in its closing plan, before anything is written.
+An estate of personal projects needs no block at all.
 
 ## Model profile
 

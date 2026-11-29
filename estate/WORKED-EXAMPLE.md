@@ -365,7 +365,8 @@ makes it look.
 For larger work you start a `planner` session, which writes numbered prompts that
 an `implementer` session runs one at a time; a `reviewer` checks the plan before
 it is built and the change before its PR; and you finish with `ticket-closer`,
-which verifies the status you state, updates the map and writes the walkthrough.
+which verifies the status you state, updates the map and, where you or your
+estate's settings ask for one, writes the walkthrough.
 The hook commits behind all of it. What is left for you is what only a person can
 do: decide the work is worth a ticket, say in your own words what you learned,
 and read the reds. The commands above are not the interface. They are what the

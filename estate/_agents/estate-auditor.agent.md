@@ -71,7 +71,7 @@ finding:
 | Stale fact | `Last reviewed` past its age, a contradicted or `TODO` fact | `doc-writer` (check, then refresh) |
 | Duplicate owner | two documents owning one fact | `doc-writer` (merge + "Moved →" stub) |
 | Knowledge | `AI-Knowledge/` over 10 files, promotion candidate | `knowledge-curator` |
-| Walkthrough | ticket with no `<BOARD-num>-walkthrough.md` (`walkthrough_gaps` in the inventory JSON). A finding only when the estate's tools note carries the line `Walkthroughs: always` (CONSTITUTION §2); read the note first. Elsewhere give the count in Numbers and propose no backfill | `doc-writer`, retrospective mode (§14.1), 5 tickets per batch |
+| Walkthrough | ticket with no `<BOARD-num>-walkthrough.md` (`walkthrough_gaps` in the inventory JSON). A finding only when the `## Estate settings` block of the tools note carries the line `Walkthroughs: always` (CONSTITUTION §2); read the block first. Elsewhere give the count in Numbers and propose no backfill | `doc-writer`, retrospective mode (§14.1), 5 tickets per batch |
 | Harness | a rule, script or contract that let the drift happen | issue draft for a planning session |
 
 ## Report
@@ -82,8 +82,10 @@ issue or run in the report as a masked link (§6.1 Links). A run limited to some
 titles it `# Estate audit <date> — <Bucket> bucket only`, so it does not count as the last
 full audit (§15). Sections: Scope (with
 `Work commit audited: <sha>`), Numbers, Findings by bucket, **Walkthrough coverage**
-(one row per ticket: walkthrough present or missing, its `walkthrough_gaps`, linking
-pipeline pages; after backfill, each `Not recorded` section the walkthrough reports),
+where the estate's settings say `Walkthroughs: always` (one row per ticket:
+walkthrough present or missing, its `walkthrough_gaps`, linking
+pipeline pages; after backfill, each `Not recorded` section the walkthrough reports;
+elsewhere the count of closed tickets without one goes in Numbers and this section is left out),
 Fix plan (numbered
 rows: **add / change / remove**, file, why, owner), Harness improvement proposals
 (each an issue draft: problem, evidence, proposed change, the guard that would catch

@@ -235,12 +235,19 @@ demo_load() {
 # record is what the completeness guard reads: it is the set actually EXECUTED, not the set the
 # order list claims, so a unit that is listed but never dispatched is caught too.
 demo_dispatch() {
-  local unit kind name fn
+  local unit kind name fn started
   while IFS= read -r unit; do
     [ -n "$unit" ] || continue
     kind=${unit%%:*}; name=${unit#*:}
     fn="${kind}_$(printf '%s' "$name" | tr '-' '_')"
+    started=$SECONDS
     "$fn"
+    # OPT-IN TIMING (#413): with HARNESS_DEMO_TIMING naming a file, append "<seconds><TAB><unit>"
+    # for each unit, so where a slow platform spends the run can be measured instead of guessed.
+    # It goes to a file and only on request because the suite's own output must not change.
+    if [ -n "${HARNESS_DEMO_TIMING:-}" ]; then
+      printf '%s\t%s\n' "$((SECONDS - started))" "$unit" >> "$HARNESS_DEMO_TIMING"
+    fi
     # "case" is QUOTED deliberately: bare, it is the shell keyword that opens a case statement, and
     # the code-shape scanner tokenises this line the same way — an unquoted one reads as a compound
     # command that never reaches its esac, and every shape number for this file goes wrong.

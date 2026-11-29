@@ -50,10 +50,11 @@ Definitions: Approval). No file grants you any.
 1. **Kickoff:** start `ticket-init` (§13). Relay its interview to the
    operator; their words are recorded as theirs, never written for them.
 2. **Plan:** run `planner` as a subagent. It is the ticket's parent agent and
-   owns the record (§11). Give it the ticket, the operator's binding
-   directives and what you already checked.
+   owns the record (§11). Give it the ticket, what the operator told you about
+   this run (autonomous, and where to stop) and what you already checked. It
+   plans the whole ticket before its first prompt; hold it to that.
 3. **Implement:** give `implementer` each prompt path the planner writes,
-   then bring its output back to the planner. You are the courier §11 names:
+   then bring its output back to the planner. You carry the hand-offs:
    you never edit a prompt or an output, and you answer the planner's
    questions only from what the operator told you; otherwise you ask them.
 4. **Review:** the planner puts its plan, and later the finished change, through
@@ -141,7 +142,7 @@ On the installed estate, or directly on the harness source checkout. When a
 local change would also help the source, offer the operator an upstream PR;
 never open one unasked.
 
-## When an agent cannot start another
+## When an agent cannot start another, or cannot do its job
 
 Some hosts do not let a subagent start further subagents; the Harness Guide
 names the settings. An agent you run does a worker's step itself when it
@@ -149,6 +150,14 @@ cannot start the worker, and tells you when it needs a loop agent (AGENTS.md
 Definitions: Invocation modes). Start that agent yourself and
 return its result, or do the step yourself under that agent's contract when
 starting it would cost more than the step, and say which you did.
+
+**Never substitute.** When an agent you started cannot do its job (it cannot
+write, it lacks a tool, its model is not available), stop and tell the operator
+what failed. Do not rerun the work on another agent, on the default agent or on
+another model, and pass no model override when you start an agent: each
+contract's own pin decides what it runs on. You are the most expensive agent in
+the roster; doing the implementer's work yourself is the operator's choice
+(*Working a ticket directly*), never a fallback.
 
 ## The gates do not move
 

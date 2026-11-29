@@ -903,15 +903,31 @@ version for each task; an agent never silently picks "the latest".
 
 ## 11. Planner and Implementer Loop
 
-Delivery runs as two agents in two chats, with a third that checks them. The courier
-who carries each hand-off and watches the chats is the human, or the `orchestrator`
-when the human runs one ([§12](#12-agent-routing)).
+Delivery runs as two agents in two chats, with a third that checks them.
 
 | Role | Agent | Job |
 |---|---|---|
-| Planner | `planner` | Explains every step to the human, writes the implementer's prompt, then reads and verifies the output. The parent agent: owns the ticket record and the capture gates. |
-| Implementer | `implementer` | Executes one prompt exactly: long context, logs, commands and code changes. Not a knowledge worker; hands every judgement back. |
+| Planner | `planner` | Plans the ticket end to end, explains every step to the human, writes the implementer's prompts, then reads and verifies each output. The parent agent: owns the ticket record and the capture gates. |
+| Implementer | `implementer` | Executes one prompt: long context, logs, commands and code changes. Resolves small blockers itself and lists them; hands design and scope questions back. |
 | Reviewer | `reviewer` | Trusts neither of them: checks the plan before it is built and the change before its PR. Its blocking findings stop the loop ([§11.4](#114-the-review-gate)). |
+
+**By hand, or autonomous.** By hand is the default: the planner writes the prompt
+and tells the operator which agent to start and with what, and the operator starts
+the implementer and the reviewer and brings each result back. On the operator's
+word the run is autonomous: the planner, or the `orchestrator` when the operator
+runs one ([§12](#12-agent-routing)), starts those agents itself and goes on to the
+end, stopping only where the operator named a stop and at the limits no
+instruction moves ([AGENTS.md](AGENTS.md) rule 8). The planner asks once at pick-up
+which way to work, takes no answer as by hand, and switches whenever the operator
+says so. An autonomous run covers the ticket's own branch, its pull request and
+its merge; a deployment, or a write anywhere else, still asks unless the operator's
+words name it ([§2](#2-tools-and-authentication)).
+
+**Never substitute.** When an agent that was started cannot do its job (it cannot
+write, it lacks a tool, its model is not available), whoever started it stops and
+tells the operator what failed. It does not rerun the work on another agent, on the
+default agent or on another model, and passes no model override when it starts an
+agent.
 
 ### 11.1 Prompt and Output Files
 
@@ -929,16 +945,29 @@ when the human runs one ([§12](#12-agent-routing)).
   planner made since the last output); `## 0. Hard rules` (the implementer
   contract's standard rules apply — list only the extras: allowed git verbs, files
   it may change, STOP conditions); numbered steps with exact commands, expected
-  results and what to record; a final Handback step.
+  results and what to record; `## If this happens` (the problems the planner can
+  foresee and what to do about each); a final Handback step.
 - **Output shape:** `# <ID> — NN <slug> output`, `Run at: <local time>`, sections
   mirroring the prompt's steps, written incrementally. Every finding is **VERIFIED**
   (cite `path:line`, `Logs/NN-x.txt:line` or the command), **INFERRED**, or
   **NOT FOUND** (with what was searched). It ends with `## Handback to planner`:
-  done, deviations, open questions, judgement calls declined, suggested next step.
+  done, self-fixes, deviations, open questions, judgement calls declined, suggested
+  next step.
 
 ### 11.2 Planner Duties
 
-- Before each prompt, explain to the human what the iteration does and why; after
+- Plan the whole ticket before the first prompt: every step from here to done,
+  what each proves, where the design check and the review fall, and where a human
+  is needed. Keep it as a short **Plan** list in the ticket's Scope section, one
+  line per prompt, so a fresh session follows it; change it when the facts change
+  and say why. A prompt runs until the next point where something outside the
+  implementer has to happen (a decision that is the operator's, a review, an
+  external wait), so a ticket takes a few prompts, not one per step.
+- Set the implementer up to succeed. Before writing a prompt, check the basics
+  with read-only commands and state them in it: the default branch and remote,
+  that the branch and every named path exist, that the tools are signed in, what
+  the repository asks of a change. Give each prompt its `If this happens` list.
+- Before each prompt, explain to the human what it does and why; after
   each output, explain what was found or changed and what it means.
 - Verify, don't trust: re-check the output's load-bearing claims with read-only
   commands before building on them; say what was verified and what was taken on
@@ -953,12 +982,22 @@ when the human runs one ([§12](#12-agent-routing)).
 
 ### 11.3 Implementer Boundaries
 
-- Writes only its own `Agent-Output/NN-<slug>.md`, `Logs/NN-*.txt`, and the repo
-  files the prompt authorises. Never edits a prompt, the ticket `.md`,
+- Writes only its own `Agent-Output/NN-<slug>.md`, `Logs/NN-*.txt`, the repo
+  files the prompt authorises, and the small edits the next bullet allows. Never
+  edits a prompt, the ticket `.md`,
   `AI-Knowledge/`, `Checks/`, General AI/Human Knowledge, `CONSTITUTION.md`,
   `AGENTS.md`, `_harness/` or the estate's own `_agents/`.
-- Invokes no agents and decides no judgement call: an ambiguity, a failed
-  expectation or a scope question goes into the handback.
+- Resolves small blockers itself, because a stop costs the planner a whole round:
+  it corrects a fact in the prompt that the repository contradicts (a branch or
+  remote name, a path, a flag) after checking it, fixes and reruns once a command
+  that failed for a reason it can see, and makes a small edit to a file the prompt
+  did not name when the named change cannot work without it. Every such fix is
+  listed under `Self-fixes` in its output.
+- Hands back, and goes on with whatever does not depend on the answer: a change
+  to what the ticket delivers, a choice between designs, anything that deletes
+  data or history, a file that belongs to other work, a remote write the prompt
+  did not name, a fix that did not work the second time.
+- Invokes no agents.
 - Follows §2 exactly: waits for MFA/SSO, never retries in a loop, never switches
   profile or environment, never prints secrets.
 
@@ -989,8 +1028,10 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   own words. No agent waives a finding, and no instruction given for the
   session reaches one: only the operator's word on that finding does. The review
   records it as unblocked by the operator, with the date, and does not quote them.
-- **By hand.** The operator may start the reviewer on any PR or branch; then its
-  findings go to the operator.
+- **By hand.** When the ticket is worked by hand, the planner says the reviewer is
+  due and with what input, and the operator starts it; whether and when it runs is
+  theirs, and a review they decline is recorded as not run. The operator may also
+  start the reviewer on any PR or branch; then its findings go to the operator.
 - **Not a worker.** An agent that cannot start the reviewer asks whoever runs it
   to start it, and never reviews its own work in its place.
 
@@ -1006,9 +1047,9 @@ Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
 |---|---|---|
 | Run a ticket end to end: start each agent, carry the hand-offs, wait on CI | `orchestrator` | Human-started; approves, merges and pushes only on the operator's word in the session (§2); may do an agent's step itself under that agent's contract, or work a ticket directly when the operator asks |
 | Start a ticket, interview and scaffold | `ticket-init` | Started by the human or the `orchestrator`, which relays the interview (§13) |
-| Plan, explain and verify a ticket iteration | `planner` | Parent agent; writes prompts, verifies output, owns records (§11) |
-| Execute one planner prompt | `implementer` | Worker; writes its output, logs and authorised repo files only; invokes nothing (§11.3) |
-| Check a plan before build, or a change before its PR | `reviewer` | Started by the `planner`, the `orchestrator` or the human; trusts nothing it is handed; writes only its review; its blocking findings stop the loop until it passes or the operator unblocks (§11.4) |
+| Plan a ticket end to end, explain and verify each prompt | `planner` | Parent agent; plans once, writes prompts, verifies output, owns records; by hand by default, and starts the `implementer` and the `reviewer` itself only in an autonomous run the operator asked for (§11) |
+| Execute one planner prompt | `implementer` | Worker; writes its output, logs and authorised repo files; resolves small blockers and lists them; invokes nothing (§11.3) |
+| Check a plan before build, or a change before its PR | `reviewer` | Started by the human, or in an autonomous run by the `planner` or the `orchestrator`; trusts nothing it is handed; writes only its review; its blocking findings stop the loop until it passes or the operator unblocks (§11.4) |
 | Close a deployed or concluded ticket | `ticket-closer` | Started by the human or the `orchestrator`; approval before writing outside the ticket; a tracker change waits for the user's yes (§14) |
 | Create or refresh a document | `doc-writer` | Target from a `Doc-*` skill; approval before writing outside a ticket; posts or opens a draft itself after the user's yes |
 | Audit and tidy the estate | `estate-auditor` | Started by the human or the `orchestrator`; dated report; fixes batch by batch with approval (§15) |
@@ -1041,7 +1082,8 @@ hooks do not launch custom agents, and the parent assistant is instructed to
 invoke the specialists when their conditions apply, which depends on it following
 the contract rather than any background job. Started by the human: `orchestrator`; by the human
 or the `orchestrator`: `ticket-init`, `planner`, `implementer`, `ticket-closer`,
-`estate-auditor`, `estate-question`, `retrospective`; `reviewer` by the `planner`, the `orchestrator` or the human;
+`estate-auditor`, `estate-question`, `retrospective`; `reviewer` by the human, the `orchestrator` or the `planner`,
+and `implementer` by the `planner` too, when the operator asked for an autonomous run (§11);
 `recall`, `doc-writer` and `knowledge-curator`
 by the human or a parent; `ticket-scribe` by the parent for a completed ticket task;
 `knowledge-keeper` and `check-scribe` only for a qualified candidate. The
@@ -1067,7 +1109,10 @@ and shares the installer's second pin with that group; `reviewer` ships on the s
 pin and is better re-pinned by hand to a strong model from a different vendor than
 the planner's, so the two do not share blind spots;
 `implementer` judges nothing and suits the cheapest long-context model that follows
-a prompt exactly. Public template pins stay installer-configurable; tiers are a
+a prompt. Where cost matters most, keep the strongest model for the `planner`
+alone, whose plan decides how many rounds a ticket takes, put the `reviewer` on
+another vendor's model, and run every other agent on a cheaper one (Harness
+Guide, "Model profile"). Public template pins stay installer-configurable; tiers are a
 capability guide, not a price guarantee. Each contract also carries a
 `reasoning-effort:` line, `high` for the `planner` and the `reviewer` and `medium`
 for every other agent, which the operator may change like a pin. See the

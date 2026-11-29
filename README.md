@@ -188,14 +188,16 @@ The agents:
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
-- `planner` (smart, started by hand or by the orchestrator) — plans the ticket, writes numbered
-  prompts to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
-  small corrections into the next prompt, and owns the ticket record
-- `implementer` (worker tier, started by hand or by the orchestrator) — runs one planner prompt and
+- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes a
+  few numbered prompts to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
+  small corrections into the next prompt, and owns the ticket record; by hand by
+  default (you start the implementer and the reviewer), autonomous when you say so
+- `implementer` (worker tier, started by hand, or by the planner or the orchestrator in an autonomous run) — runs one planner prompt,
+  gets past small blockers itself and lists them, and
   writes its handback to `Agent-Output/`; never touches the ticket log or
   invokes other agents
-- `reviewer` (smart, a different vendor's model recommended; started by the planner, the
-  orchestrator or by hand) — trusts nothing it is handed: checks the plan before
+- `reviewer` (smart, a different vendor's model recommended; started by hand, or by the planner or the
+  orchestrator in an autonomous run) — trusts nothing it is handed: checks the plan before
   it is built and the finished change before its PR, runs what it needs to
   verify, and writes `Agent-Output/NN-review.md`; a blocking finding stops the
   loop until the reviewer passes the fix or you unblock it

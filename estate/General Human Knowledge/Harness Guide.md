@@ -100,21 +100,37 @@ depends on the assistant following the contract, not a guaranteed background job
 | Any operator-facing agent, as a worker (`AGENTS.md` Definitions: Worker roster), on requested curation or a skill | `knowledge-curator` |
 | The `orchestrator`, when you run one | Every other agent; it starts `ticket-init`, `planner`, `implementer`, `ticket-closer` and `estate-auditor` in your place |
 | You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both) |
-| The `planner` (or the `orchestrator`, or you), on a plan before build and a change before its PR | `reviewer` |
+| You, on a plan before build and a change before its PR; the `planner` or the `orchestrator` in an autonomous run you asked for | `reviewer` |
+| The `planner`, in an autonomous run you asked for | `implementer` |
 | The parent, when ticket work completes | `ticket-scribe` |
 | The parent, for a named valuable learning only | `knowledge-keeper` |
 | The parent, for qualified evidence only | `check-scribe` |
 | You, or any operator-facing agent as a worker (Worker roster), on a requested document | `doc-writer` (targets: the `Doc-*` skills) |
 
-The build loop (CONSTITUTION §11): start a `planner` session on the ticket; it
-writes `Agent-Prompts/NN-<slug>.md`. Start an `implementer` session on that one
-prompt; it writes `Agent-Output/NN-<slug>.md` and stops. Return to the planner to
-review and write the next prompt. The implementer never writes the ticket log or
-invokes agents; the planner owns the record. The planner puts its plan, and later
-the finished change, through the `reviewer` (CONSTITUTION §11.4): it writes
-`Agent-Output/NN-review.md`, and a blocking finding stops the loop until the
-reviewer passes the fix or you unblock it in your own words. You can also start
-the reviewer yourself on any PR or branch. Finish with `ticket-closer`
+The build loop (CONSTITUTION §11): start a `planner` session on the ticket. It
+asks once whether you want to work by hand or have it run the ticket
+autonomously, plans the whole ticket, keeps that plan in the ticket, and writes
+`Agent-Prompts/NN-<slug>.md`: a few prompts for a ticket, each running to the
+next point that needs you, a review or an external wait.
+
+- **By hand (the default).** You start an `implementer` session on the prompt; it
+  writes `Agent-Output/NN-<slug>.md` and stops. You return to the planner, which
+  verifies the output and writes the next prompt. The planner tells you when the
+  `reviewer` is due and with what; you start it, or decline.
+- **Autonomous (only when you say so).** The planner starts the implementer and
+  the reviewer itself and runs to the end: the branch, the pull request and its
+  merge. Name a stop if you want one ("show me the reviewer's findings before
+  going on"). Say "by hand from here" at any point to switch back.
+
+The implementer never writes the ticket log or invokes agents; the planner owns
+the record. It gets past small blockers by itself (a wrong branch name in the
+prompt, a missing dependency, a small edit the change cannot work without) and
+lists each one under `Self-fixes` in its output; design and scope questions come
+back. The `reviewer` (CONSTITUTION §11.4) writes `Agent-Output/NN-review.md`, and
+a blocking finding stops the loop until the reviewer passes the fix or you unblock
+it. If an agent cannot do its job (it cannot write, its model is not available),
+whoever started it stops and tells you; it never reruns the work on another agent
+or a more expensive model. Finish with `ticket-closer`
 (CONSTITUTION §14), which asks before writing outside the ticket folder. An
 `orchestrator` session can run this whole loop for you: it starts each agent,
 carries every hand-off, waits on CI through your host's PR notifications, and
@@ -142,7 +158,16 @@ an Opus profile too.
 | `ticket-init`, `planner`, `ticket-closer`, `doc-writer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` | an Opus-class model |
 | `orchestrator` | the strongest model available: an Opus- or Fable-class model |
 | `reviewer` | a strong model from a different vendor than the planner's, so the two do not share blind spots. The installer gives it the same pin as the row above; change the `model:` line in `_agents/reviewer.agent.md` by hand and re-run `deploy-agents.sh` |
-| `implementer` | the cheapest long-context model that follows a prompt exactly (it judges nothing) |
+| `implementer` | the cheapest long-context model that follows a prompt and gets past small blockers (it decides no design or scope) |
+
+**A cost-first profile.** The planner and the reviewer are where most of a
+ticket's spend goes, through how often they run more than how hard they think.
+What cuts it, in order: fewer rounds (the planner plans the ticket once and writes
+a few large prompts; the implementer does not come back for small things); running
+the reviewer when you choose to, which by hand is your call; and the strongest
+model on the `planner` only, with the `reviewer` on another vendor's model and
+every other agent on a cheaper one. Try a cheaper model on real tickets and
+compare two numbers per ticket, credits used and prompts needed, before deciding.
 
 **Which form to write.** It depends on the harness, and a pin in the wrong form can
 fall back to the session model without saying so. In the Copilot harness, write the
@@ -273,7 +298,8 @@ stay generic either way.
 ## Sample prompts
 
 - Init: "Start ticket `<tracker link>`; reuse related work."
-- Plan (`planner`): "Plan `<ticket>`; write the first implementer prompt."
+- Plan (`planner`): "Plan `<ticket>` end to end, by hand; then write the first implementer prompt."
+- Plan and run (`planner`): "Run `<ticket>` autonomously; stop before the merge."
 - Implement (`implementer`): "Run `Tickets/<ticket>/Agent-Prompts/01-<slug>.md`."
 - Review (`reviewer`): "Review the branch `<branch>` against `<ticket>`." or "Review PR `<number>` in `<repo>`."
 - Review (`planner`): "Review `Agent-Output/01-<slug>.md` and write the next prompt."

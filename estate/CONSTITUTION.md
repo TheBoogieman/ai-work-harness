@@ -621,7 +621,8 @@ nothing; a link in one that is broken, or a bare address, is repaired
 ([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
-writer. It also notes a ticket file that names one of its own files, or a file
+writer. Those in older Session Log entries are one note with counts, listed per
+ticket by `--history`. It also notes a ticket file that names one of its own files, or a file
 under `Tickets/` or `Mappings/`, by path without linking it (`UNLINKED_FILE`,
 warning-only), and a ticket whose retained files are not all reachable through actual
 links from its ticket file, directly or through the knowledge index it links

@@ -40,7 +40,7 @@ which way to run: by hand, or autonomously, and if autonomously, where to stop.
   `reviewer` yourself (the planner under you starts neither) and go on to the
   end: every step of the plan the operator was shown, the pull request and tracker
   updates included, and the merge only when their words named it. You stop only where they named a
-  stop, at a sign-in, at a check that stays red after the next prompt has put
+  stop, at a prompt only a person can answer (an MFA code, a passphrase), at a check that stays red after the next prompt has put
   right what the change broke, at a finding from a review of the pull request
   (*Testing and merging*), and at a step the plan did not hold.
 - When you answer another agent's approval request, say what the operator told

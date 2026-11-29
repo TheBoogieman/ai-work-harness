@@ -922,7 +922,7 @@ step of the plan the operator was shown, the pull request and tracker updates
 included. It ends with the pull request green and ready, and merges only when the
 operator's words named the merge ("run it autonomously and merge"); a merge step in
 the plan they were shown is not that word. It
-stops only where the operator named a stop, at a sign-in, at a check that stays red
+stops only where the operator named a stop, at a prompt only a person can answer (an MFA code, a passphrase), at a check that stays red
 after the next prompt has put right what the change broke (nothing merges on red),
 at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
 a step the plan did not hold.

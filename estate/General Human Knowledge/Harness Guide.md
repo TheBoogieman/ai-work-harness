@@ -127,7 +127,7 @@ next point that needs you, a review or an external wait.
   the plan it showed you, the pull request and tracker updates included. It
   ends with the pull request green and ready; say "and merge" if you want it
   merged too. Name a stop if you want one ("show me the
-  reviewer's findings before going on"). Without one it still stops at a sign-in,
+  reviewer's findings before going on"). Without one it still stops at a prompt only you can answer (an MFA code, a passphrase),
   at a check that stays red after it has put right what its change broke, at a
   finding from a review of the pull request, and at a step the plan did not hold. Say "by hand from here" at any point to
   switch back.

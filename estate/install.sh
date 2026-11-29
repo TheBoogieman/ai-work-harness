@@ -733,6 +733,10 @@ stage_products() {
   while IFS= read -r sp_row; do
     [ -n "$sp_row" ] || continue
     sp_rel="${sp_row#estate/}"
+    # A tracked file missing from the source checkout is not staged. The run then fails where it
+    # always has, at the copy in lay_product, which is the failure an interrupted upgrade is
+    # written to survive; failing here instead would hide a broken source behind a staging error.
+    [ -f "$(src_of "$sp_rel")" ] || continue
     mkdir -p "$(dirname "$STAGE/$sp_rel")"
     source_form "$sp_rel" > "$STAGE/$sp_rel"
   done <<< "$(derive_product_paths)"

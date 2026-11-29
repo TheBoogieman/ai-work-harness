@@ -171,10 +171,7 @@ What every one of them does, whichever you start:
 - **Approvals stay, and your word is the approval.** A push, a merge, a tracker
   comment or any other remote change waits for your yes; the agent that asked
   then makes the change itself. Say it once for a kind of action ("merge when the
-  checks are green") and it holds for that session. No file stores it. The two
-  defaults you set once for a whole estate (a walkthrough for every ticket, no
-  merge unless you say so) are two lines in `AGENTS.md`; your word in a session
-  overrides them.
+  checks are green") and it holds for that session. No file stores it.
 - **Nothing is automated that you did not ask for.** An agent that finds something
   to fix tells you and proposes the fix; it makes it when you say so. Say it once
   ("fix those as you find them") and it holds for that session.
@@ -210,11 +207,10 @@ The agents:
   loop until the reviewer passes the fix or you unblock it
 - `ticket-closer` (smart, started by hand or by the orchestrator) — validates the estate, checks Work
   Map links, verifies status against your statement, links the work everywhere,
-  and, where your estate or you ask for one, has `doc-writer` write the walkthrough next to the ticket log
+  and, when you ask for one, has `doc-writer` write the walkthrough next to the ticket log
 - `estate-auditor` (smart, started by hand or by the orchestrator) — dated estate audit from
   `audit-inventory.py`, then batch-by-batch
-  fixes you approve; where your estate keeps a walkthrough for every ticket,
-  walkthrough coverage per ticket and retrospective walkthroughs five tickets at a time
+  fixes you approve; on request, retrospective walkthroughs five tickets at a time
 - `estate-question` (smart, started by hand) — answers a general question
   ("how do I check X", "what is table Y in pipeline Z") from the estate, the repos
   and read-only live tools, with three citations by default, asking `recall` for

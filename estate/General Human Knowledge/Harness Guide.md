@@ -124,10 +124,9 @@ next point that needs you, a review or an external wait.
   it. It commits when you say "commit", or "commit as you go".
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end, committing as it goes: every step of
-  the plan it showed you, the pull request, tracker updates and the merge
-  included (the merge only when you say so, where your Estate options say
-  `only when told`).
-  Name a stop if you want one ("stop before the merge", "show me the
+  the plan it showed you, the pull request and tracker updates included. It
+  ends with the pull request green and ready; say "and merge" if you want it
+  merged too. Name a stop if you want one ("show me the
   reviewer's findings before going on"). Without one it still stops at a sign-in,
   at a check that stays red after it has put right what its change broke, at a
   finding from a review of the pull request, and at a step the plan did not hold. Say "by hand from here" at any point to
@@ -165,18 +164,6 @@ All of them can be called by a human. Retention is gated: non-ticket work
 invokes neither scribe nor keeper, and zero capture is the expected result.
 Prose cannot guarantee judgement; the checker's warnings are observations and
 never block.
-
-## Estate options
-
-Two defaults are yours to set once for a whole estate. They are two lines near
-the top of `AGENTS.md`, under "Estate options": edit the value on the line.
-
-| Line | Shipped value | The other value |
-|---|---|---|
-| Walkthroughs | `on request`: the closer closes a ticket without a walkthrough unless you ask for one ("close it, with a walkthrough"). | `always`: every closed ticket gets one, and the estate audit lists closed tickets without one. Say "skip it" to leave one ticket without. |
-| Agents merge | `with an autonomous run`: an autonomous run includes the merge unless you name a stop before it. | `only when told`: an autonomous run ends with the pull request green and ready; an agent merges when you say "merge it". |
-
-Both are defaults. Whatever you tell an agent in the session overrides them.
 
 ## Model profile
 
@@ -228,7 +215,8 @@ or once for a kind of action ("merge when the checks are green", "commit as you
 go", "run this ticket autonomously") and it holds for the rest of that session.
 Nothing you say about how agents should work is written to a file. Agents
 propose a fix and make it when you say so; your word overrides any rule or
-default.
+default. A walkthrough for a closed ticket is written when you ask for one
+("close it, with a walkthrough"); the closer's plan says when none is planned.
 
 The `orchestrator` (CONSTITUTION §12) runs a ticket end to end. It asks you once,
 at the start, whether to run by hand or autonomously, and where to stop. By hand
@@ -330,7 +318,7 @@ stay generic either way.
 
 - Init: "Start ticket `<tracker link>`; reuse related work."
 - Plan (`planner`): "Plan `<ticket>` end to end, by hand; then write the first implementer prompt."
-- Plan and run (`planner`): "Run `<ticket>` autonomously; stop before the merge."
+- Plan and run (`planner`): "Run `<ticket>` autonomously." (add "and merge" to have it merged too)
 - Implement (`implementer`): "Run `Tickets/<ticket>/Agent-Prompts/01-<slug>.md`."
 - Review (`reviewer`): "Review the branch `<branch>` against `<ticket>`." or "Review PR `<number>` in `<repo>`."
 - Review (`planner`): "Review `Agent-Output/01-<slug>.md` and write the next prompt."

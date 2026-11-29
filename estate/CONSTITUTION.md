@@ -919,10 +919,9 @@ the planner, or the `orchestrator` when the operator runs one (then it alone),
 starts those two agents itself and goes on to the end. The planner, or the
 orchestrator, asks once at the start which way to work, takes no answer as by
 hand, and switches whenever the operator says so. An autonomous run covers every
-step of the plan the operator was shown, the pull request, tracker updates and the
-merge included; where [AGENTS.md](AGENTS.md)'s Estate options say `only when told`,
-it ends with the pull request green and ready unless the operator's words named
-the merge. It
+step of the plan the operator was shown, the pull request and tracker updates
+included. It ends with the pull request green and ready, and merges only when the
+operator's words named the merge ("run it autonomously and merge"). It
 stops only where the operator named a stop, at a sign-in, at a check that stays red
 after the next prompt has put right what the change broke (nothing merges on red),
 at a finding from a review of the pull request ([§11.2](#112-planner-duties)), and at
@@ -1196,8 +1195,7 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    Context, Changes Made, Current State, Work Map pipeline and repo pages, the
    pipeline-page sections whose facts changed, any Repo Workflow correction, root
    indexes, knowledge actions, and one line saying whether a walkthrough will be
-   written and why (`Walkthrough: no (estate default)`, `no (skipped at the
-   operator's word)`, `yes (estate option)` or `yes (asked for)`). Nothing outside the ticket
+   written (`Walkthrough: no (not asked for)` or `yes (asked for)`). Nothing outside the ticket
    folder is written before approval ([AGENTS.md](AGENTS.md) Definitions).
 5. **Link the work everywhere.** Header PR states and Context links (pipeline page,
    repo card, runbook, walkthrough); the ticket's line on each Work Map pipeline and
@@ -1209,10 +1207,8 @@ the work has otherwise concluded. Every step is also the by-hand fallback.
    through `knowledge-curator`; pass a named candidate to `knowledge-keeper` only
    through [§7.1](#71-durable-knowledge-gate); propose promotions to
    `knowledge-curator` for the user's approval. Zero capture is a valid outcome.
-7. **Write the walkthrough, where one is due** ([§14.1](#141-walkthrough-document)):
-   when [AGENTS.md](AGENTS.md)'s Estate options say `always` and the operator has not
-   said to skip it for this ticket, or the operator asked
-   for one on this ticket. It goes next to the ticket
+7. **Write the walkthrough, when the operator asked for one** ([§14.1](#141-walkthrough-document)),
+   for this ticket or for the session. It goes next to the ticket
    log, through `doc-writer` and its Doc-Ticket-Walkthrough skill. Otherwise write
    none; the close-out is complete without it.
 8. **Record and re-validate.** Invoke `ticket-scribe` with the observed close-out
@@ -1261,8 +1257,7 @@ Required sections, in order:
 12. **How we got here** — a short timeline of iterations linking each
     `Agent-Prompts/` and `Agent-Output/` pair.
 
-**Retrospective walkthroughs.** Where AGENTS.md's Estate options say `always`, or
-the operator asks for one, a ticket with no
+**Retrospective walkthroughs.** When the operator asks for one, a ticket with no
 walkthrough gets one through the
 audit backfill (§15 step 6), written by `doc-writer` with the same twelve sections.
 The Session Log may be read in full for this purpose only. Sources, in order: the
@@ -1297,11 +1292,8 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    unverified fact; duplicate owner; ticket needing close-out; knowledge to compact
    or promote; harness defect or improvement.
 5. **Report.** Write `General Human Knowledge/Audits/YYYYMMDD-estate-audit.md` and its
-   index line: scope and the Work commit audited, counts, findings, where
-   AGENTS.md's Estate options say `always` a
-   **Walkthrough coverage** table (one row per ticket from `audit-inventory.py`:
-   walkthrough present or missing, its `walkthrough_gaps`, and the pipeline pages
-   that link it) and elsewhere only the count of closed tickets without one, a numbered fix
+   index line: scope and the Work commit audited, counts (the number of closed
+   tickets without a walkthrough among them), findings, a numbered fix
    plan (each row: add / change / remove, file, why, owning agent), harness
    improvement proposals written as issue drafts (problem, evidence, proposed
    change, guard), and what was not checked.
@@ -1315,14 +1307,11 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    fixes links, indexes, ticket headers and frontmatter itself (a ticket `.md`
    only through `ticket-scribe`, which writes its Session Log entry); content refreshes go to
    `doc-writer`; compaction and promotion to `knowledge-curator`; close-outs are
-   listed for the user to run `ticket-closer`. **Walkthrough backfill:** only where
-   AGENTS.md's Estate options say `always`;
-   elsewhere a closed ticket with no walkthrough is not a finding, and the report
-   gives the count and nothing more. There, tickets
-   with no walkthrough are proposed in batches of five, oldest folder first; for each
-   approved ticket `doc-writer` writes a retrospective walkthrough (§14.1), and every
-   section it marks `Not recorded` is copied into the report's Walkthrough coverage
-   table as a gap to act on. Harness changes are never
+   listed for the user to run `ticket-closer`. **Walkthrough backfill:** a closed ticket
+   with no walkthrough is not a finding. When the operator asks for walkthroughs to
+   be written for older tickets, they are proposed in batches of five, oldest folder
+   first; for each approved ticket `doc-writer` writes a retrospective walkthrough
+   (§14.1). Harness changes are never
    self-applied — they go to a planning session. Retrospectives and earlier audits
    are never edited, and what a Session Log entry says is never changed; a problem
    of form found in an older entry is a row of the fix plan like any other, repaired

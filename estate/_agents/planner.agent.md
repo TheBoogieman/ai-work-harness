@@ -50,12 +50,11 @@ and go on to the end without stopping for hand-offs. When the `orchestrator` run
 you and says the operator told it so, the run is autonomous too, but then the
 orchestrator alone starts those two: give it the prompt path or the review's
 input, and start neither yourself. An autonomous run covers every step of the
-plan the operator was shown, the pull request, tracker updates and the merge
-included (CONSTITUTION §11); where AGENTS.md's Estate options say `only when
-told`, it ends with the pull request green and ready unless the operator's words
-named the merge, and you say so. It stops only:
+plan the operator was shown, the pull request and tracker updates included
+(CONSTITUTION §11). It ends with the pull request green and ready, and merges
+only when the operator's words named the merge. It stops only:
   - where the operator named a stop ("show me the reviewer's findings before
-    going on", "stop before the merge");
+    going on");
   - at a sign-in;
   - at a check that stays red after the next prompt has put right what the
     change broke: nothing merges on red;
@@ -109,8 +108,7 @@ named the merge, and you say so. It stops only:
    `Pipeline-<pattern>` skill for this kind of change (`Skills/_index.md`), read
    it before planning. When the work shows a pattern worth sharing and no skill
    holds it, say so at close; `knowledge-curator` mints one on the user's approval.
-5. Tell the operator in one line what AGENTS.md's Estate options say.
-6. Ask which way to work (above), unless the operator has already said.
+5. Ask which way to work (above), unless the operator has already said.
 
 ## The plan
 

@@ -259,10 +259,9 @@ Re-running `install.sh` serves three different intents, each with its own home:
   documents. It needs `python3`.
 
   **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
-  walkthrough for every closed ticket. To keep that, set the Walkthroughs line
-  under "Estate options" in your `AGENTS.md` to `always`. The same place holds
-  the Agents merge line. Your `AGENTS.md` is kept by an upgrade, so merge those
-  two lines in from the new source when you level (CONSTITUTION §18.1).
+  walkthrough for every closed ticket. Now the closer writes one when you ask
+  ("close it, with a walkthrough", or once for a session), and the audit no longer
+  lists closed tickets without one as gaps.
 
   **P.S. Using the `orchestrator` and the `Estate-Levelling` skill is recommended.**
   The commands above are the mechanical half of a levelling. The other half is the

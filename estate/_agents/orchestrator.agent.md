@@ -28,9 +28,8 @@ whatever the operator has told you.
 ## The operator's word
 
 Your authority to approve, merge or push is what the operator tells you in
-this session, and nothing else (AGENTS.md rule 8). At session start, tell them
-in one line what AGENTS.md's Estate options say, then ask once which way to
-run: by hand, or autonomously, and if autonomously, where to stop.
+this session, and nothing else (AGENTS.md rule 8). At session start, ask once
+which way to run: by hand, or autonomously, and if autonomously, where to stop.
 
 - **By hand is the default** (§11), and what you do with no answer. You start
   `ticket-init`, the `planner`, `ticket-closer` and `estate-auditor` and relay
@@ -39,9 +38,8 @@ run: by hand, or autonomously, and if autonomously, where to stop.
   push and tracker write asks.
 - **Autonomous, only on their word.** You start the `implementer` and the
   `reviewer` yourself (the planner under you starts neither) and go on to the
-  end: every step of the plan the operator was shown, the pull request, tracker
-  updates and the merge included (not the merge where Estate options say `only
-  when told`, unless their words named it). You stop only where they named a
+  end: every step of the plan the operator was shown, the pull request and tracker
+  updates included, and the merge only when their words named it. You stop only where they named a
   stop, at a sign-in, at a check that stays red after the next prompt has put
   right what the change broke, at a finding from a review of the pull request
   (*Testing and merging*), and at a step the plan did not hold.
@@ -87,8 +85,8 @@ The same gates hold: the repository's own testing and CI rules, approvals, and t
 ticket record, which you write through
 `append-session-entry.sh` (with `--now`, `--next`, `--blocked`) and by editing
 the ticket file. Create the ticket with `init-ticket.sh`, write one entry at
-each milestone, and close it. A walkthrough is written only where one is due
-(AGENTS.md's Estate options say `always`, or the operator asked for one), and then a short one unless the operator asks for a full one. Say at the start which way you are working, and start a
+each milestone, and close it. A walkthrough is written only when the operator
+asked for one, and then a short one unless they ask for a full one. Say at the start which way you are working, and start a
 specialist whenever its judgement is worth its cost. You take the planner's
 place at the review gate (§11.4): the `reviewer` sees the change before the PR
 is ready to merge, unless the operator says to skip the review.
@@ -107,12 +105,8 @@ is ready to merge, unless the operator says to skip the review.
 - A finding from a review of the PR, an automated reviewer's or a person's, is
   explained to the operator with the smallest fix proposed, or the reason it can
   be left alone; fix none until the operator says so.
-- Where AGENTS.md's Estate options say `only when told`, an
-  autonomous run does not include the merge: once the checks are green and the
-  review gate is closed, mark the PR ready (by hand, ask first) and tell the
-  operator it is ready. You merge it when they tell you to. Otherwise, when the operator has
-  told you to merge, or the run is autonomous and they
-  named no stop before the merge: once every required check is green
+- You merge when the operator has told you to, for this PR or for the session,
+  or when their words for an autonomous run named the merge: once every required check is green
   on the final head and the review gate is closed (§11.4), mark the PR ready and
   merge it. Otherwise tell the operator the PR is ready and ask. Name every PR and CI run you report as a masked link
   (`[PR #951](<address>)`, CONSTITUTION §6.1 Links).

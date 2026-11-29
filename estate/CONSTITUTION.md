@@ -141,7 +141,11 @@ a tool is unavailable, state the limit and the next useful action.
   agent that asked makes the change itself, a tracker post, a PR or a push
   included; it does not hand the user a draft and send them elsewhere. Do not run
   unrelated services on every task.
-- **The human authenticates.** For MFA, passkeys, SSO or key passphrases, leave the
+- **The human authenticates, where a person is needed.** A sign-in the tools note
+  sets up to complete by itself (a cached session, a keychain helper, a service
+  profile) just runs: use the configured route, do not stop for it, and do not ask
+  the human to sign in by hand. What stays theirs is the prompt only a person can
+  answer. For MFA, passkeys, SSO or key passphrases, leave the
   terminal, system or browser prompt visible and ask the human to complete it
   directly (for example "Please enter the MFA code in the dialog"). Some agent
   hosts run commands without an interactive terminal (stdin is not a TTY), so a
@@ -964,7 +968,9 @@ agent.
   what each proves, where the design check and the review fall, and where a human
   is needed. Keep it as a short **Plan** list in the ticket's Scope section, one
   line per prompt, so a fresh session follows it; change it when the facts change
-  and say why. A prompt runs until the next point where something outside the
+  and say why. The plan lists the prompts; they are written one at a time, each
+  after the output before it has been verified, because that output changes the
+  next one. A prompt runs until the next point where something outside the
   implementer has to happen (a decision that is the operator's, a review, an
   external wait), so a ticket takes a few prompts, not one per step.
 - Set the implementer up to succeed. Before writing a prompt, check the basics
@@ -1099,7 +1105,7 @@ the whole worker roster ([AGENTS.md](AGENTS.md) Definitions), so a request never
 forces the operator to switch agent: the agent in front of them starts the worker
 whose job it is, or does the step under that worker's contract. When the operator
 explicitly asks for something outside an agent's lane or over a budget, the agent
-says so once and does it. AGENTS.md rule 8 is that rule, with the four things that
+says so once and does it. AGENTS.md rule 8 is that rule, with the three things that
 hold even then.
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:

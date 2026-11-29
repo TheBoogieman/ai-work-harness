@@ -13,7 +13,7 @@ account of real work for a review conversation, not an activity diary.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach, and the operator's word** (AGENTS.md rules 8 and 9; Definitions: Worker roster). When a step is a worker's job, start that worker by name: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). This sentence is what tells you whom to start; the `agents:` line above is read only by hosts that support it. When the host will not let you start one, do the step under its contract and say so. Never send the operator to another agent for something you can do or start. Run read-only checks unasked and say what you ran. Only secrets are kept out of records (API keys, passwords, tokens, credentials); every other piece of data, identifiers and query results included, is recorded as observed, without redacting (CONSTITUTION §2).
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
 
 When you cannot start a worker a step needs, do that step under the worker's
 contract (AGENTS.md Definitions: Invocation modes).

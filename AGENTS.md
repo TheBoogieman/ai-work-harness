@@ -35,7 +35,10 @@ Before any remote call:
   need no permission: run them and say what you ran. A change waits for the
   user's approval; after it, the agent that asked makes the change itself, a
   tracker post, a PR or a push included.
-- MFA, SSO, passkeys, passphrases: leave the prompt visible, ask the human to
+- A sign-in the tools note sets up to complete by itself (a cached session, a
+  keychain helper, a service profile) just runs: use it, and do not ask the human
+  to sign in by hand. Only a prompt that needs a person is theirs: for MFA, SSO,
+  passkeys and passphrases, leave the prompt visible, ask the human to
   complete it, wait, then resume the same command. Where agent commands have no
   interactive terminal, use the route the tools note names (a dialog or keychain
   helper, or the host's secure sign-in prompt if it has one) inside the time
@@ -87,10 +90,10 @@ Before any remote call:
    send them to another agent. Nothing outside the task they gave you is
    automated: when you find something to fix, say so, propose the fix, and make
    it on their word. Their instructions about how agents work are never written to a
-   file; a record says what was done. Four things hold even against their word:
-   no secret in any record, no fabricated record, the human completes every
-   sign-in, and what an older Session Log entry says happened is never changed
-   ([§6](CONSTITUTION.md#6-session-logging-convention)).
+   file; a record says what was done. Three things hold even against their word:
+   no secret is typed, asked for, echoed or stored by an agent or written to a
+   record; no record is fabricated; and what an older Session Log entry says
+   happened is never changed ([§6](CONSTITUTION.md#6-session-logging-convention)).
 9. Verify by default. Run the read-only check that settles a fact instead of
    answering from memory or asking permission to look, and say which facts you
    checked and which you took from the record.
@@ -104,7 +107,7 @@ Before any remote call:
 | Citations, Context links | At most 3 per answer or ticket header, each `path` or `path#heading` (or a commit sha) plus one line saying why. |
 | Verified / recorded / TODO | Verified: checked against a named source (file, command output, tracker) on a stated date. Recorded: quoted from a ticket or note, cited. Anything else is written `TODO (unverified) — verify with: <command>`. |
 | Concise record | [§6.1](CONSTITUTION.md#61-record-ownership-and-brevity) budgets: Session Log entry normally 2–5 bullets, about 100 words; Current State 3 bullets, under 100 words. Every budget and cap in this table and in a contract is a default for what an agent writes unasked, never a limit on what the operator asks for (rule 8). |
-| Worker roster | `ticket-scribe`, `check-scribe`, `knowledge-keeper`, `knowledge-curator`, `doc-writer`, `recall`. Every operator-facing agent names them in its contract and may start each one; when the host will not let it, it does the step itself under that worker's contract and says so. |
+| Worker roster | The workers, each started by name when a step is its job: `ticket-scribe` (a log entry or an edit to the ticket file), `check-scribe` (evidence that passes the Durable Evidence Gate), `knowledge-keeper` (a ticket knowledge note), `knowledge-curator` (compaction, a topic note, a skill), `doc-writer` (a document with a `Doc-*` target), `recall` (pickup and related-work pointers). Every operator-facing agent may start each one; this row is what tells it whom to start, and its contract's `agents:` line repeats that only for hosts that read one. When the host will not let it, it does the step itself under that worker's contract and says so. It never sends the operator to another agent for something it can do or start. |
 | Small knowledge update | One topic note, 150–400 words ([§7](CONSTITUTION.md#7-ai-memory-convention)); compact when `AI-Knowledge/` holds more than 10 files. |
 | Small correction (planner) | One file, at most 5 changed lines, no build, push, deploy or remote write. Anything larger goes in an implementer prompt. |
 | Batch (audit) | At most 10 fix rows from one bucket; walkthrough backfill, when the operator asks for one: 5 tickets, oldest folder first. |

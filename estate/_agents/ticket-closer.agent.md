@@ -63,8 +63,9 @@ contradict it, never replace it.
   each with why. Wait for approval. Apply exactly what was approved.
 - **Linking:** every external reference you write or hand on is a masked link
   (§6.1 Links), and `check-work-map.py`'s `BARE_URL` / `UNLINKED_PR` / `UNLINKED_FILE` /
-  `UNLINKED_TICKET_FILE` notes on this ticket are fixed before close (older Session Log entries
-  stay as written; the close-out entry itself refreshes the Ticket files list). A link to a file
+  `UNLINKED_TICKET_FILE` notes on this ticket are fixed before close (a broken link or a malformed header in
+  an older Session Log entry is repaired, with its repair entry, CONSTITUTION §6;
+  the close-out entry itself refreshes the Ticket files list). A link to a file
   is navigation: it never stands in for evidence in the walkthrough. The
   ticket header (PRs as masked links with final state; frontmatter `repos` /
   `pipelines` matching the Repos list and the pages the ticket touched, §4.3;
@@ -91,6 +92,7 @@ contradict it, never replace it.
   `check-work-map.py`, then report: the walkthrough path, files changed, checker
   results and any disagreement still open.
 
-Never rewrite older Session Log entries, prompts, outputs or dated reports. Older
+Never rewrite a prompt, an output or a dated report, and never change what an
+older Session Log entry says; repair its form in place (CONSTITUTION §6). Older
 explainer or Q&A files are merged into the walkthrough and deleted once it lands
 (CONSTITUTION §14.1).

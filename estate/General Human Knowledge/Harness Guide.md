@@ -357,6 +357,8 @@ buckets titles its report "… bucket only" and does not reset that clock.
 
 The same rules bind a hand audit: label each claim as observed from a source
 (code, CI, a tracker) or only recorded in a note, and fix the owner rather than
-copying the fact. Preserve history: leave dated logs and retrospectives as
-written, add a new dated entry for corrections, and edit only living references
-in place.
+copying the fact. Preserve history: what a dated log entry or a retrospective
+says stays as written, a correction is a new dated entry, and only living
+references are edited in place. A problem of form in an older log entry (a broken
+link, a malformed header, a typo) is different: agents repair it where it stands
+and add a one-line entry saying which line and how (CONSTITUTION §6).

@@ -517,7 +517,8 @@ EOF
 **`ticket-scribe` owns the ticket file.** With the parent's context it keeps the
 whole record true: it may edit any section (header, frontmatter, Background,
 Scope, Changes Made) and writes Session Log entries and Now / Next / Blocked
-through the helper. It never edits an older entry. A gap in the hand-off is the
+through the helper. It repairs the form of an older entry and never changes what
+one says (*Repairing an older entry*, below). A gap in the hand-off is the
 scribe's to fill: it reads the ticket, the latest output or a PR's address
 rather than bouncing the hand-off, and returns finished work with any gap it
 could not fill named. It writes an entry at a completed milestone, whenever the
@@ -538,7 +539,22 @@ header the helper printed, and the parent then runs the validator.
 - Deployment: not run; awaiting review.
 ```
 
-Logs are bullet points only — concise, factual, in past tense. Each new session appends a new block; older blocks are never edited. The header must strictly follow `## YYYYMMDDHHMMSS - [Short one line description of session update]` — no other format is accepted.
+Logs are bullet points only — concise, factual, in past tense. Each new session appends a new block; what an older block says is never changed. The header must strictly follow `## YYYYMMDDHHMMSS - [Short one line description of session update]` — no other format is accepted.
+
+**Repairing an older entry.** A repair is not a rewrite. An agent that finds a
+problem of form in an older entry fixes it in place, without being asked: a link
+that is broken or shown as a bare address, a malformed entry header (its form
+only; the time it carries is kept), broken formatting, a typo. It then appends
+one short entry through the helper that names the repair, `Line N repaired:
+<link | header | formatting | typo>, by <what was done>`, one bullet per line
+repaired. That entry is also what keeps the ticket valid: a ticket file that
+changes without a new entry fails the validator ([§16](#16-session-states-and-operational-rules)).
+What an entry says happened is never changed: not a fact, a number, an outcome
+or a sentence reworded for clarity. A wrong fact is corrected by a new entry that
+names the entry it corrects. Whoever finds the problem makes the repair, through
+`ticket-scribe` or under its contract; nobody reports one and leaves it. This
+applies to Session Log entries only: a frozen audit report or a closed
+retrospective stays as written.
 
 Appending a Session Log block and refreshing **Current State** (and the Repos/Branches/PRs sections if they changed) are **one atomic step** — never do one without the other. The helper writes the block; Current State and the header are edited in the same step.
 
@@ -603,7 +619,8 @@ which writes them into the entry. A link is navigation, never evidence (§4.2) o
 knowledge (§7.1): linking a file captures nothing, and ties it to an older step only
 where an existing record already does. A writer
 hands addresses on with the names: a parent gives `ticket-scribe` a PR's address
-when it has one. Older Session Log entries are not rewritten to add links.
+when it has one. An older Session Log entry needs no link added to it; a link in
+one that is broken is repaired ([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
 writer. It also notes a ticket file that names one of its own files, or a file
@@ -1012,8 +1029,8 @@ whose job it is, or does the step under that worker's contract. When the operato
 explicitly asks for something outside an agent's lane or over a budget, the agent
 says so once and does it (AGENTS.md rule 8). What still holds: no secret in any
 record, no fabricated record, the human completes every sign-in, no remote write
-without the operator's yes (for the action, or for the session, §2), no rewrite of an
-older Session Log entry.
+without the operator's yes (for the action, or for the session, §2), and what an
+older Session Log entry says happened is never changed (its form is repaired, §6).
 
 **Automatic versus invoked.** Mechanical hooks fire without anyone asking:
 `sessionStart` runs the ticket validator and, as a separate command, the
@@ -1219,9 +1236,10 @@ full audit, so `harness-status` and `audit-inventory.py` skip it when dating the
    approved ticket `doc-writer` writes a retrospective walkthrough (§14.1), and every
    section it marks `Not recorded` is copied into the report's Walkthrough coverage
    table as a gap to act on. Harness changes are never
-   self-applied — they go to a planning session. Session Logs, retrospectives and
-   earlier audits are never edited; once the audit session ends its report is
-   frozen.
+   self-applied — they go to a planning session. Retrospectives and earlier audits
+   are never edited, and what a Session Log entry says is never changed; a problem
+   of form found in an older entry is repaired, with its repair entry (§6), and
+   listed in the report. Once the audit session ends its report is frozen.
 7. **Close.** Re-run the sweep scripts and report what is still open.
 
 ## 16. Session States and Operational Rules

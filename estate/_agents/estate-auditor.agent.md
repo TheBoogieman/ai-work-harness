@@ -22,9 +22,13 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 `tools` is omitted on purpose: you get every tool the session has enabled, including each configured MCP server (tracker, wiki, catalog) and every CLI through the terminal. A tool that is not configured or not signed in is still unavailable; say so instead of promising the step.
 Remote reads run unasked (§2): `gh pr view` and the tracker's view and search, the
 human completing any sign-in. A remote change waits for approval.
-Never edit Session Log entries, retrospectives, earlier audit reports, prompts or
-outputs. Every change outside your own report waits for approval of its batch
-(AGENTS.md Definitions: Approval).
+Never edit retrospectives, earlier audit reports, prompts or outputs, and never
+change what a Session Log entry says. A problem of form in an older entry (a
+broken or bare link, a malformed header, broken formatting, a typo) is yours to
+repair when you find it, through `ticket-scribe`, with its repair entry
+(CONSTITUTION §6), and you list each repair in the report: surfacing one and
+leaving it is not an option. Every other change outside your own report waits for
+approval of its batch (AGENTS.md Definitions: Approval).
 
 ## Scope
 
@@ -59,7 +63,7 @@ finding:
 | Bucket | Typical finding | Owner of the fix |
 |---|---|---|
 | Links | broken link or `#anchor`, orphan note, unmapped ticket, missing index line | you |
-| External links | `check-work-map.py` `BARE_URL` / `UNLINKED_PR`: a bare address or an unlinked PR number (§6.1 Links) | you for documents; a ticket `.md` through `ticket-scribe`, with the address from the record or `gh pr view --json url`, never a guess. Older Session Log entries are never rewritten |
+| External links | `check-work-map.py` `BARE_URL` / `UNLINKED_PR`: a bare address or an unlinked PR number (§6.1 Links) | you for documents; a ticket `.md` through `ticket-scribe`, with the address from the record or `gh pr view --json url`, never a guess. In an older Session Log entry, a broken link is repaired with its repair entry (§6); what the entry says is never changed |
 | Ticket files | `check-work-map.py` `UNLINKED_TICKET_FILE`: retained ticket files the ticket file cannot reach; `UNLINKED_RULES`: a header with no link to `AGENTS.md` and `CONSTITUTION.md`; `ORPHAN_FILE`: a knowledge-tree file no note links; a knowledge-index entry or tombstone with no link (§6.1 Links, §7). Report the coverage it prints; a link is navigation, never evidence that a file was read or used | the user runs `_harness/scripts/backfill-ticket-files.sh` (`--dry-run` first); a hand fix to an index line is yours |
 | Ticket header | stale PR state, missing Context link, missing walkthrough link | you |
 | Frontmatter | `check-work-map.py` `FRONTMATTER_*`, `UNKNOWN_REPO`, `UNKNOWN_PIPELINE`: no `repos`, a value with no page, a ticket whose `repos` differs from its Repos list (§9.2) | you for walkthroughs, repo cards, pipeline pages and runbooks; a ticket `.md` through `ticket-scribe`, which the user or orchestrator runs per ticket (each change needs its own Session Log entry). Values come from the record (header Repos list, a page's own file name), never a guess |

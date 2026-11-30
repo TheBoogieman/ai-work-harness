@@ -103,7 +103,8 @@ as_check_unresolved() {
 as_reserved_and_history() {
   local dir="$AS_ROOT/t" before
   mkdir -p "$dir"
-  printf '# Note\n\n## Join grain, recency: and ties / why\n\ntext\n' > "$dir/note.md"
+  printf '# Note\n\n## Join grain, recency: and ties / why\n\ntext\n\n## Café — rules\n' > "$dir/note.md"
+  printf '# U\n\n- [cafe](note.md#café--rules)\n' > "$dir/u.md"
   printf '# T\n\n- [grain](note.md#join-grain-recency-and-ties--why)\n\n## Session Log\n\n## 20260101000000 - old\n- [old](note.md#join-grain-recency-and-ties--why)\n\n## 20260102000000 - newest\n- [new](note.md#join-grain-recency-and-ties--why)\n' > "$dir/t.md"
   before=$(sed -n '/^## 20260101000000/,/^## 20260102000000/p' "$dir/t.md")
   "$AS_PY" "$AS_HELPER" --to obsidian "$dir/t.md" >/dev/null
@@ -111,6 +112,12 @@ as_reserved_and_history() {
     && [ "$(sed -n '/^## 20260101000000/,/^## 20260102000000/p' "$dir/t.md")" = "$before" ] \
     || { echo "BUG [anchor-style-reserved-history]: reserved characters were encoded, or an older" \
            "Session Log entry was rewritten:"; cat "$dir/t.md"; exit 1; }
+  # (#406) Characters outside ASCII stay raw, as ticket-files.py keeps them in a path: encoded,
+  # the link would not match what that script and a person write for the same heading.
+  "$AS_PY" "$AS_HELPER" --to obsidian "$dir/u.md" >/dev/null
+  grep -qF '](note.md#Café%20—%20rules)' "$dir/u.md" \
+    || { echo "BUG [anchor-style-reserved-history]: a heading with characters outside ASCII was" \
+           "percent-encoded:"; cat "$dir/u.md"; exit 1; }
   # (#406) --history converts the older entry too: a repair of its form, asked for by name.
   "$AS_PY" "$AS_HELPER" --to obsidian --history "$dir/t.md" >/dev/null
   [ "$(grep -c '](note.md#Join%20grain,%20recency:%20and%20ties%20/%20why)' "$dir/t.md")" -eq 3 ] \

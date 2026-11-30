@@ -1234,8 +1234,17 @@ in_link_style() {
   grep -q 'Section links: github style (read from' "$I39_OUT" && grep -q 'NOTHING TO DO' "$I39_OUT" \
     || { echo "BUG [link-style]: an unrecorded GitHub-style estate was not read as GitHub style:"; \
          grep -E 'Section links|^ +(create|replace)' "$I39_OUT" | head -5; exit 1; }
+  # No Python, Obsidian estate: the upgrade must stop and leave the record alone. Before the fix it
+  # carried on in GitHub style, replaced the Obsidian README and wrote "github" over the record.
+  local rc=0
+  HARNESS_PYTHON=no-such-python HARNESS_AGENT_DEPLOY_DIR="$I39_DEPLOY" \
+    bash estate/install.sh --rehearsal --upgrade --yes "$ob" >"$I39_ROOT/ls.nopy" 2>&1 || rc=$?
+  [ "$rc" -ne 0 ] && [ "$(git -C "$ob" config --local harness.linkstyle || true)" = "obsidian" ] \
+    && grep -qF '](CONSTITUTION.md#9.%20Context%20Discovery)' "$ob/AGENTS.md" \
+    || { echo "BUG [link-style]: without Python an Obsidian-style estate was upgraded anyway (rc=$rc," \
+           "record: $(git -C "$ob" config --local harness.linkstyle || true))"; exit 1; }
   echo "  ok [link-style] — Obsidian by default and stable under upgrade; github on request; an" \
-    "unrecorded estate keeps the style it has"
+    "unrecorded estate keeps the style it has; no Python stops an Obsidian upgrade"
 }
 
 case_installer() {

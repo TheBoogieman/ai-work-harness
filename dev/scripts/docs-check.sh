@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# docs-check.sh — the documentation integrity check. FOUR DETECTORS, and they are the four that
+# docs-check.sh — the documentation integrity check. FIVE DETECTORS, and they are the five that
 # catch something a READER hits: a broken intra-repo link, an unclosed code fence, a carriage
-# return in a document that ships LF-only, and a pointer to a file that no longer exists.
+# return in a document that ships LF-only, a pointer to a file that no longer exists, and (#421)
+# the HTML style or script element written as a tag, which makes an editor colour the rest of
+# the document as code.
 #
 # IT USED TO CARRY TWENTY-ONE (#281). The other seventeen policed internal project doctrine —
 # vocabulary rules, identifier grammar, one-home registries, decision-record shape, diagram
 # currency notes — none of which a person outside this project ever reads, and all of which cost
-# an implementer more attention than the defects they caught were worth. The four kept here are
-# kept AS A SET: each guards a different way a document breaks for its reader, and none of them
+# an implementer more attention than the defects they caught were worth. The four kept then are
+# kept AS A SET, and the fifth joined them for the same reason: each guards a different way a document breaks for its reader, and none of them
 # implies any of the others.
 #
 # DEV infrastructure: it never ships to a user estate, and no PRODUCT script references it. Pure
@@ -129,6 +131,28 @@ dc_doc_crlf() {
     [ -f "$f" ] || continue          # already reported BY NAME above
     grep -qU $'\r' -- "$f" 2>/dev/null || continue
     dc_fail doc-crlf "$f contains carriage-return byte(s) — normalise to LF (docs ship LF-only)."
+  done < <(dc_md_files)
+}
+
+# raw-text-tag — no *.md spells a placeholder or an example as the opening tag of the HTML style
+# or script element (#419, #421). An editor's highlighter reads that tag as the start of a
+# stylesheet or a script, inside a code span too, and colours the rest of the document as code:
+# v1.5.0 shipped five command examples whose link-style placeholder was that tag, and the
+# constitution was unreadable in Obsidian's editor from that line down. The whole file is read,
+# fences included, because the highlighter does not stop at them reliably.
+dc_raw_text_tag() {
+  local f hit
+  # THE MARKDOWN SET IS ASSERTED PRESENT (#269), as in the two detectors above: a file that could
+  # not be opened must not read as a file with no such tag.
+  dc_present raw-text-tag < <(dc_md_files)
+  while IFS= read -r f; do
+    [ -f "$f" ] || continue          # already reported BY NAME above
+    hit=$(grep -niE '<(style|script)([[:space:]][^>]*)?>' -- "$f" 2>/dev/null | head -1) || true
+    [ -n "$hit" ] || continue
+    dc_fail raw-text-tag \
+      "$f:${hit%%:*} names the HTML style or script element as a tag — an editor colours the rest" \
+      "of the file as code; rename the placeholder (for example <link-style>, <script-file>) or" \
+      "write the element's name without the angle brackets."
   done < <(dc_md_files)
 }
 
@@ -257,16 +281,17 @@ dc_dead_pointer() {
 # dc_main — the detectors, in the order their output has to appear. This list IS the running order;
 # nothing else in the file decides it.
 #
-# NONE OF THE FOUR PRINTS AN OK-LINE, and the closing message says so rather than pointing a reader
+# NONE OF THE FIVE PRINTS AN OK-LINE, and the closing message says so rather than pointing a reader
 # at success lines that do not exist. Silence here means every document scanned clean; the failures
 # are what have to be readable, and they are.
 dc_main() {
   dc_fence_balance
   dc_doc_crlf
+  dc_raw_text_tag
   dc_link_targets
   dc_dead_pointer
   [ "$fail" -eq 0 ] || { echo "docs-check: FAILED — each line above names its fix."; exit 1; }
-  echo "docs-check: all 4 detectors pass (fence-balance, doc-crlf, link-target, dead-pointer)."
+  echo "docs-check: all 5 detectors pass (fence-balance, doc-crlf, raw-text-tag, link-target, dead-pointer)."
 }
 
 dc_main

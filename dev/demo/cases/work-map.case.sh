@@ -516,6 +516,23 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(exit_code, 0, report["findings"])
 
 
+    # [work-map-older-titles] (#421) An older entry's title is the heading other files link to by
+    # its text, so a pull request number or an address in it cannot be given a link without
+    # breaking those section links. The older-entry reading skips title lines; the newest entry's
+    # title is still read, while nothing links to it yet. Red on a helper that reads older titles:
+    # OLDER_ENTRY_LINKS appears for a log whose only unlinked references are in an older title.
+    def test_older_entry_title_is_not_counted(self):
+        log = ("\n## Session Log\n## 20260101120000 - PR #1 merged, see https://old.invalid\n"
+               "- Merged [PR #1](https://old.invalid/pr/1).\n"
+               "## 20260102120000 - PR #2 opened\n- Opened [PR #2](https://new.invalid/pr/2).\n")
+        self.put(TICKET, FM_ORDERS + TICKET_BODY + log)
+        _, report = self.run_check()
+        self.assertNotIn("OLDER_ENTRY_LINKS", self.codes(report))
+        _, listed = self.run_check("--history")
+        self.assertEqual([c for c in self.codes(listed) if c.endswith("_OLDER")], [])
+        # The newest entry's title is still read like the rest of the file.
+        self.assertIn("UNLINKED_PR", self.codes(report))
+
     # [work-map-external-links] (#368) A web address left in prose and a pull request named by
     # number without a link are each one NOTE per file with a count. Linked labels, code and the
     # frontmatter are ignored, and an autolink still counts as bare. Red on a helper without

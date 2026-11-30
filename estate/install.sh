@@ -151,7 +151,9 @@ up_same=0; up_record=0; UPGRADE_PARAM=""
 # config as harness.linkstyle, which is where every later run and the levelling procedure read it.
 # STAGE is a temporary copy of the shipped set already converted to that style; it stays empty for
 # GitHub style, where a file is laid down as its source bytes.
-LINK_STYLE=""; STAGE=""
+# LINK_RECORD is 0 only when the style could not be settled (an older estate, no Python): the
+# run then records nothing rather than a guess.
+LINK_STYLE=""; STAGE=""; LINK_RECORD=1
 # A shipped file carrying this exact self-declaration becomes user-owned after laydown. Reading the
 # marker from the file itself keeps ownership beside the content instead of adding another path
 # list that can drift; CONSTITUTION.md and AGENTS.md use it because setup deliberately personalises
@@ -649,63 +651,93 @@ lay_product() {
 }
 
 # ---- the estate's section-link style (#406) ----------------------------------------------------
-# style_count <style> <file> — how many section links anchor-style.py would rewrite to bring the
-# file to <style>; 0 means it is already wholly in that style. The script exits 1 when it would
-# rewrite anything, which is an answer here, not a failure, so its status is dropped.
+# PY — the Python that runs anchor-style.py. python3 unless HARNESS_PYTHON names another, which
+# is for a seat where `python3` is not the working interpreter. link_python says whether it exists.
+PY="${HARNESS_PYTHON:-python3}"
+link_python() { command -v "$PY" >/dev/null 2>&1; }
+
+# style_count <style> <file>... — how many section links anchor-style.py would rewrite to bring
+# the files to <style>; 0 means they are already wholly in that style. The script exits 1 when it
+# would rewrite anything, which is an answer here, not a failure, so its status is dropped.
 style_count() {
-  { python3 "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to "$1" --check "$2" 2>/dev/null || true; } \
+  local sc_style="$1"; shift
+  { "$PY" "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to "$sc_style" --check "$@" 2>/dev/null || true; } \
     | sed -n 's/^anchor-style: would convert \([0-9][0-9]*\) link.*/\1/p' | head -n 1
 }
 
 # decide_link_style — settle LINK_STYLE for this run, in this order, and say which rule decided:
 #   1. the style already recorded in the estate's git config: never asked again, never changed here;
 #   2. HARNESS_LINK_STYLE, for a scripted install that cannot answer a question;
-#   3. an estate installed before the style was recorded: read from its own AGENTS.md. One style
-#      throughout is taken as the estate's. A mix is put to the operator, with the style most of
-#      its links already use as the default. Nothing existing is converted either way: the answer
-#      only decides the form of files this run lays down;
+#   3. an estate installed before the style was recorded: read from its own AGENTS.md and
+#      CONSTITUTION.md together. One style throughout is taken as the estate's. A mix, or no
+#      section link to judge by, is put to the operator. Nothing existing is converted either way:
+#      the answer only decides the form of files this run lays down;
 #   4. a new estate: asked, Obsidian by default.
-# Without python3 the converter cannot run, so the style is GitHub (the source's own) and says so.
+# WITHOUT PYTHON the converter cannot run. An estate whose style is Obsidian then STOPS: laying
+# GitHub slugs into it, or writing "github" over its record, is the damage this function exists to
+# prevent. An estate with no decided style is laid down as the source's own bytes, and nothing is
+# recorded for an established one, so a later run with Python still reads it from its files.
 decide_link_style() {
   [ "$RECONFIGURE" -eq 0 ] || return 0
-  local dl_recorded dl_gh dl_ob dl_default dl_answer
-  if ! command -v python3 >/dev/null 2>&1; then
-    LINK_STYLE="github"
-    echo "NOTE: python3 not found, so section links stay in GitHub style (Obsidian style needs anchor-style.py)."
-    return 0
-  fi
-  dl_recorded="$(git -C "$TARGET" config --local harness.linkstyle 2>/dev/null || true)"
-  case "$dl_recorded" in
-    obsidian|github)
-      LINK_STYLE="$dl_recorded"
-      echo "Section links: $LINK_STYLE style (recorded in this estate's git config, harness.linkstyle)."
-      return 0 ;;
-  esac
+  local dl_recorded dl_gh dl_ob dl_default dl_answer dl_from="" dl_files=()
+  # A bad value is refused before any other work, not after the questions have been answered.
   case "${HARNESS_LINK_STYLE:-}" in
-    obsidian|github)
-      LINK_STYLE="$HARNESS_LINK_STYLE"
-      echo "Section links: $LINK_STYLE style (HARNESS_LINK_STYLE)."
-      return 0 ;;
-    "") ;;
+    obsidian|github|"") ;;
     *) echo "install: HARNESS_LINK_STYLE must be obsidian or github, not '$HARNESS_LINK_STYLE'" >&2; exit 2 ;;
   esac
+  dl_recorded="$(git -C "$TARGET" config --local harness.linkstyle 2>/dev/null || true)"
+  case "$dl_recorded" in
+    obsidian|github) LINK_STYLE="$dl_recorded"; dl_from="recorded in this estate's git config, harness.linkstyle" ;;
+    *) if [ -n "${HARNESS_LINK_STYLE:-}" ]; then LINK_STYLE="$HARNESS_LINK_STYLE"; dl_from="HARNESS_LINK_STYLE"; fi ;;
+  esac
+  if [ -n "$LINK_STYLE" ]; then
+    if [ "$LINK_STYLE" = "obsidian" ] && ! link_python; then
+      echo "install: this estate's section links are Obsidian style ($dl_from), and '$PY' is needed to lay" >&2
+      echo "  files down in that style but was not found. Nothing was changed. Put Python on PATH (or name it" >&2
+      echo "  with HARNESS_PYTHON) and run again." >&2
+      exit 1
+    fi
+    echo "Section links: $LINK_STYLE style ($dl_from)."
+    return 0
+  fi
+  if ! link_python; then
+    LINK_STYLE="github"
+    if [ "$ESTABLISHED" -eq 1 ]; then
+      LINK_RECORD=0
+      echo "NOTE: '$PY' not found, so this estate's section-link style could not be read. Files are laid down"
+      echo "  as the source ships them (GitHub style) and no style is recorded; run again with Python to settle it."
+    else
+      echo "NOTE: '$PY' not found, so section links stay in GitHub style (Obsidian style needs anchor-style.py)."
+    fi
+    return 0
+  fi
   if [ "$ESTABLISHED" -eq 1 ]; then
     dl_gh=0; dl_ob=0
-    if [ -f "$TARGET/AGENTS.md" ]; then
-      dl_gh="$(style_count github "$TARGET/AGENTS.md")"; dl_gh="${dl_gh:-0}"
-      dl_ob="$(style_count obsidian "$TARGET/AGENTS.md")"; dl_ob="${dl_ob:-0}"
+    [ ! -f "$TARGET/AGENTS.md" ] || dl_files+=("$TARGET/AGENTS.md")
+    [ ! -f "$TARGET/CONSTITUTION.md" ] || dl_files+=("$TARGET/CONSTITUTION.md")
+    if [ "${#dl_files[@]}" -gt 0 ]; then
+      dl_gh="$(style_count github "${dl_files[@]}")"; dl_gh="${dl_gh:-0}"
+      dl_ob="$(style_count obsidian "${dl_files[@]}")"; dl_ob="${dl_ob:-0}"
     fi
-    if [ "$dl_gh" -eq 0 ] || [ "$dl_ob" -eq 0 ]; then
-      # Wholly one style (or no section link to judge by, which leaves the estate as it was).
-      LINK_STYLE="github"; [ "$dl_gh" -eq 0 ] || LINK_STYLE="obsidian"
-      echo "Section links: $LINK_STYLE style (read from this estate's AGENTS.md)."
+    # dl_gh counts the links that are Obsidian-style today, dl_ob the GitHub-style ones.
+    if [ "$dl_gh" -gt 0 ] && [ "$dl_ob" -eq 0 ]; then
+      LINK_STYLE="obsidian"
+    elif [ "$dl_ob" -gt 0 ] && [ "$dl_gh" -eq 0 ]; then
+      LINK_STYLE="github"
+    fi
+    if [ -n "$LINK_STYLE" ]; then
+      echo "Section links: $LINK_STYLE style (read from this estate's AGENTS.md and CONSTITUTION.md)."
       return 0
     fi
-    # dl_gh links are Obsidian-style today and dl_ob are GitHub-style: the larger group wins the default.
-    dl_default="github"; [ "$dl_gh" -le "$dl_ob" ] || dl_default="obsidian"
-    echo "This estate's AGENTS.md mixes section-link styles ($dl_gh Obsidian-style, $dl_ob GitHub-style)."
+    if [ "$dl_gh" -eq 0 ]; then
+      # Neither file holds a section link, so there is nothing to read the style from.
+      dl_default="github"
+      echo "This estate's AGENTS.md and CONSTITUTION.md hold no section link to read its style from."
+    else
+      dl_default="github"; [ "$dl_gh" -le "$dl_ob" ] || dl_default="obsidian"
+      echo "This estate mixes section-link styles ($dl_gh Obsidian-style, $dl_ob GitHub-style in AGENTS.md and CONSTITUTION.md)."
+    fi
     echo "Nothing existing is converted; the answer decides the form of files this run lays down."
-    echo "Afterwards bring the rest to it with: python3 _harness/scripts/anchor-style.py --to <style> <files>"
     dl_answer="$(ask "Section-link style for this estate (obsidian or github)" "$dl_default")"
   else
     dl_default="obsidian"
@@ -727,7 +759,7 @@ decide_link_style() {
 # Nothing in the source or the estate is touched; the folder is removed when the run ends.
 stage_products() {
   [ "$LINK_STYLE" = "obsidian" ] || return 0
-  local sp_row sp_rel
+  local sp_row sp_rel sp_out
   STAGE="$(mktemp -d)"
   trap 'rm -rf "$STAGE"' EXIT
   while IFS= read -r sp_row; do
@@ -740,8 +772,16 @@ stage_products() {
     mkdir -p "$(dirname "$STAGE/$sp_rel")"
     source_form "$sp_rel" > "$STAGE/$sp_rel"
   done <<< "$(derive_product_paths)"
-  # A fragment the converter cannot match is left as it was, which is also what the source holds.
-  python3 "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to obsidian --history "$STAGE" >/dev/null 2>&1 || true
+  # A fragment the converter cannot match is left as it was (exit 1), which is also what the source
+  # holds. A converter that did not finish is different: it prints no summary line, and the run
+  # stops before a half-converted set can be laid down.
+  sp_out="$("$PY" "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to obsidian --history "$STAGE" 2>&1 || true)"
+  case "$sp_out" in
+    "anchor-style: converted "*) ;;
+    *) echo "install: converting the shipped files to Obsidian-style links failed; nothing was changed:" >&2
+       printf '%s\n' "$sp_out" | head -5 >&2
+       exit 1 ;;
+  esac
   return 0
 }
 
@@ -1482,7 +1522,9 @@ arm_estate_key() {
   git -C "$TARGET" config harness.estate true
   # The estate's section-link style sits beside it (#406), so the next run reads it instead of
   # asking or guessing. Empty only in reconfigure mode, which lays nothing down and decides nothing.
-  [ -z "$LINK_STYLE" ] || git -C "$TARGET" config harness.linkstyle "$LINK_STYLE"
+  if [ -n "$LINK_STYLE" ] && [ "$LINK_RECORD" -eq 1 ]; then
+    git -C "$TARGET" config harness.linkstyle "$LINK_STYLE"
+  fi
   return 0
 }
 

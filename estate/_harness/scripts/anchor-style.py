@@ -10,7 +10,8 @@ GitHub slugs. --to converts to a style; --to with --check says whether the files
 Usage:
   anchor-style.py --to obsidian|github [--check] [--history] PATH...
 
-PATH is a Markdown file or a directory (searched recursively for *.md). Each relative link
+PATH is a Markdown file or a directory (searched recursively for *.md, skipping code checkouts
+under GitHub/, Audits/, Retrospectives/, Logs/, Dump/ and _retired/). Each relative link
 with a fragment is matched to a heading of its target file by heading text, then GitHub slug,
 then — for renumbered sections — the slug without its leading section number, if that is
 unique. Matched fragments are rewritten in the requested style; unmatched ones are left as
@@ -46,7 +47,11 @@ from urllib.parse import unquote
 LINK_RE = re.compile(r"(?<!!)(\[[^\]]*\]\()(<?)([^)\s>#]*)#([^)\s>]+)(>?\))")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
-SKIP_DIRS = {".git", "Logs", "Dump", "_retired", ".ipynb_checkpoints", "node_modules"}
+# Folders a directory argument never descends into: bulk and generated files, the code checkouts
+# an estate keeps under GitHub/, and the dated reports that are never rewritten (#406). A file
+# named on the command line is always read, whatever folder it sits in.
+SKIP_DIRS = {".git", "Logs", "Dump", "_retired", ".ipynb_checkpoints", "node_modules",
+             "GitHub", "Audits", "Retrospectives"}
 
 
 def github_slug(text: str) -> str:
@@ -160,7 +165,9 @@ def markdown_files(paths: list[str]) -> list[Path]:
     files = []
     for p in map(Path, paths):
         if p.is_dir():
-            files += [f for f in sorted(p.rglob("*.md")) if not SKIP_DIRS & set(f.parts)]
+            # Judged on the path BELOW the folder given, so a folder that itself sits under a
+            # skipped name (a checkout under GitHub/) is still read when it is asked for.
+            files += [f for f in sorted(p.rglob("*.md")) if not SKIP_DIRS & set(f.relative_to(p).parts)]
         elif p.suffix.lower() == ".md" and p.is_file():
             files.append(p)
         else:

@@ -650,7 +650,12 @@ an agent finds the section by searching for the heading and Obsidian jumps to it
 `github` uses the slug (`#42-durable-evidence-gate`), which GitHub and VS Code
 resolve. The installer and the upgrade lay files down in the recorded style.
 `anchor-style.py --to <link-style> --check <files>` says whether files are in it, and
-without `--check` converts them. A section link in the other style inside an
+without `--check` converts them. `check-work-map.py` notes, warning-only, a section link
+whose target has no such heading (`MISSING_ANCHOR`), one spelt only in the other style
+(`ANCHOR_OTHER_STYLE`), and a line number inside a link target, `notes.md:12-20` or
+`#L7`, which opens nothing locally (`LINE_IN_LINK`): name the lines in the text
+instead. It reads the links of a ticket's `Agent-Prompts/` and `Agent-Output/` files
+too. A section link in the other style inside an
 older Session Log entry is a problem of form: `--history` converts those too,
 and the repair is recorded as [§6](#6-session-logging-convention) says. Audits,
 retrospectives and other dated reports are never converted.

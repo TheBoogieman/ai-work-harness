@@ -216,7 +216,8 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   | Read before | bullets only |
   | Ticket history | the `Start here` line → bullets |
 
-  A section with no source finds the real one or writes `TODO (unverified) — verify with: <command>`; never an
+  `audit-inventory.py` reports a home section whose form is not its shape, and Sources that are not the
+  collapsed callout, on the home or a sibling (warning-only). A section with no source finds the real one or writes `TODO (unverified) — verify with: <command>`; never an
   invented source.
 - Dependency Chain: one row per hop, ordered from the first upstream producer to this pipeline's own trigger,
   so a reader can walk up from whatever is missing. Name each hop's gate exactly as it is configured (file
@@ -248,7 +249,8 @@ fact changed:
    (`git config harness.linkstyle`: `<pipeline>.md#Dependency%20Chain` or `<pipeline>.md#dependency-chain`,
    and the same for Deploy, Validate and their sub-headings), and point each at the sibling. A link inside an older Session Log entry
    is a repair of form (CONSTITUTION §6).
-5. Run `check-work-map.py` and `audit-inventory.py`: no missing section, no orphan sibling.
+5. Run `check-work-map.py` and `audit-inventory.py`: no missing section, no orphan sibling, no section link left on
+   a moved heading (`MISSING_ANCHOR`).
 
 **A folder named `Pipelines/<pipeline>/`** is the name used before the `_PAGES` suffix. Its pages are reported
 as a `FRONTMATTER_MISMATCH` that says the folder is misnamed. Rename it with `git mv` to `<pipeline>_PAGES/`
@@ -278,7 +280,7 @@ Resolve and approve remote targets before use (CONSTITUTION §2):
 - The scheduler's CLI or UI — DAG ids and schedules (read-only; human SSO).
 - The trigger's or scheduler's run and task logs — which dependency a run waited on and when it passed (read-only).
 - `python3 _harness/scripts/mappings-index.py --write` — refresh the Work Map's workbook index after the `workbooks` list changes.
-- `python3 _harness/scripts/check-work-map.py` — confirm links after writing; it also notes an unlinked skill and a sibling page in a misnamed folder.
-- `python3 _harness/scripts/audit-inventory.py` — missing sections across the home and its siblings, and a Ticket history that needs a Start here line.
+- `python3 _harness/scripts/check-work-map.py` — confirm links after writing, section links included (a heading that moved to a sibling page leaves `MISSING_ANCHOR` behind); it also notes an unlinked skill and a sibling page in a misnamed folder.
+- `python3 _harness/scripts/audit-inventory.py` — missing sections across the home and its siblings, a home section off its shape, Sources not in the collapsed callout, and a Ticket history that needs a Start here line.
 
 Last reviewed: 2026-11-30

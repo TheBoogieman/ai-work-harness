@@ -11,8 +11,15 @@ destinations and optional titles), reference definitions, fenced code, inline
 backtick spans and HTML comments. Reference definitions are routes even when
 unused; undefined reference labels, inline images, raw HTML links, indented code,
 nested link labels, multiline definitions, blockquote fences and Obsidian
-wikilinks are not validated. This is not a CommonMark implementation or an
-anchor/URL checker. Symbolic <file>, <Topic>, <path/...> placeholders are inert.
+wikilinks are not validated. This is not a CommonMark implementation or a URL
+checker. Symbolic <file>, <Topic>, <path/...> placeholders are inert.
+
+Section links and agent files (#437): a link's #fragment must name a heading of the Markdown file
+it targets (MISSING_ANCHOR), spelt in the estate's link style, git config harness.linkstyle
+(ANCHOR_OTHER_STYLE when it matches only in the other; either style passes when none is
+recorded). A line number inside a link target, notes.md:12-20 or #L7, is LINE_IN_LINK. A ticket's
+Agent-Prompts/ and Agent-Output/ files have their links checked the same way, but no other check
+reads them and they add no route. Obsidian block references (#^id) are not checked.
 
 Only actual links are routes (#397). An index file is read like any other Markdown: a
 bare filename-first entry or a promotion declaration names a file without linking it,
@@ -109,6 +116,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -144,6 +152,52 @@ PIPELINE_MESSAGES = {
     "PIPELINE_SKILL_UNLINKED": "No pipeline page links this pipeline skill; add it to the Skills for this "
                                "pipeline list of each page it serves.",
 }
+
+
+# Section links and line numbers (#437). A link that names a file which exists but a heading it does
+# not have opens the file at its top, so the reader lands on the wrong section and nothing says so;
+# a page split or a renamed heading leaves such links behind. A line number written into the
+# target (notes.md:12-20, or a #L7 fragment, which only GitHub's code view honours) opens nothing
+# locally. Each is a NOTE like every finding here.
+# A target path ending in a file extension and then :<line> or :<first>-<last>. It is matched on
+# the raw destination, before urlsplit, which would take "notes.md" for a URI scheme.
+LINE_SUFFIX_RE = re.compile(r"\.[A-Za-z0-9]{1,6}:\d+(?:-\d+)?$")
+# A GitHub line fragment: L7, L7-L9 or L7-9.
+LINE_FRAGMENT_RE = re.compile(r"L\d+(?:-L?\d+)?")
+HEADING_LINE_RE = re.compile(r"^#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*$", re.M)
+ANCHOR_MESSAGES = {
+    "MISSING_ANCHOR": "The target file has no heading this section link names; point it at the heading, or at "
+                      "the page the section moved to.",
+    "ANCHOR_OTHER_STYLE": "This section link is written in the other link style, which this estate's reader "
+                          "does not resolve; anchor-style.py --to {style} rewrites it (CONSTITUTION §6.1 Links).",
+    "LINE_IN_LINK": "A line number or range is inside the link target, which opens nothing locally; link the "
+                    "file and name the lines in the text.",
+}
+
+
+def github_slug(text: str) -> str:
+    """GitHub's heading anchor, the same rule anchor-style.py writes: inline-code text kept without
+    its backticks, other punctuation dropped, spaces to hyphens."""
+    return re.sub(r"[^a-z0-9 _-]", "", text.replace("`", "").strip().lower()).replace(" ", "-")
+
+
+def heading_key(text: str) -> str:
+    """An Obsidian fragment compared as Obsidian compares it: the heading text, whatever its letter
+    case and runs of spaces. Backticks are dropped from both sides, so a heading holding inline code
+    matches with or without them, as anchor-style.py and audit-inventory.py already accept."""
+    return " ".join(text.replace("`", "").split()).lower()
+
+
+def link_style(root: Path) -> str | None:
+    """The estate's link style, from git config harness.linkstyle (#406): "obsidian", "github", or
+    None when it is not recorded (or git is absent), and then a fragment in either style resolves."""
+    try:
+        result = subprocess.run(["git", "-C", str(root), "config", "--get", "harness.linkstyle"],
+                                capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    style = result.stdout.strip().lower()
+    return style if style in ("obsidian", "github") else None
 
 
 def blank(text: str) -> str:
@@ -187,7 +241,9 @@ def destination(text: str, offset: int) -> tuple[str, int]:
         if end < 0:
             return "", offset
         value = text[offset + 1:end]
-        if re.fullmatch(r"(?i)(?:file|topic|repo|board|num|path)(?:[/ ].*)?", value):
+        # <address> is the constitution's own placeholder in a masked link, [PR #951](<address>),
+        # which reviews and outputs quote (#437); like the others it names no file.
+        if re.fullmatch(r"(?i)(?:file|topic|repo|board|num|path|address)(?:[/ ].*)?", value):
             return "", end + 1
         return value, end + 1
     result = []
@@ -490,6 +546,13 @@ class Observer:
         # non-Markdown file in a knowledge tree counts as linked only through these.
         self.targets: dict[Path, set[Path]] = {}
         self.map_dir = root / GAK / "Work Map"
+        # The prompts, outputs and reviews of each ticket (#437). Their links are checked like any
+        # other, but they are the iteration ledger, not records a reader navigates to, so they stay
+        # out of documents: no frontmatter, bare-address or reachability check reads them.
+        self.agent_files: dict[Path, str] = {}
+        # Each linked Markdown file's headings, read once, and the estate's link style (#437).
+        self.headings: dict[Path, list[str]] = {}
+        self.style = link_style(root)
         audits = sorted(path for path in (root / GHK / "Audits").glob("*.md") if AUDIT_RE.match(path.name))
         self.frozen_audits = set(audits[:-1])
 
@@ -594,6 +657,13 @@ class Observer:
                 for path in self.markdown(knowledge):
                     if (knowledge_text := self.read(path)) is not None:
                         self.documents[path] = knowledge_text
+            # Agent files (#437): an output written as if from the ticket root (Logs/... where
+            # ../Logs/... is meant) was broken and never seen, because these folders were not read.
+            for ledger in ("Agent-Prompts", "Agent-Output"):
+                if (folder / ledger).exists() or (folder / ledger).is_symlink():
+                    for path in self.markdown(folder / ledger):
+                        if (agent_text := self.read(path)) is not None:
+                            self.agent_files[path] = agent_text
 
     def entity(self, path: Path) -> bool:
         return any(path.is_relative_to(self.map_dir / kind) for kind in ("Repos", "Pipelines"))
@@ -727,6 +797,74 @@ class Observer:
         except (OSError, RuntimeError, ValueError, UnicodeError):
             self.note("UNAVAILABLE", source, "Local target cannot be resolved; not followed.", line)
             return None
+
+    def heading_texts(self, path: Path) -> list[str]:
+        """The headings of a Markdown file as written, read once. Fenced code, comments and the
+        frontmatter block are blanked first, so a "#" line inside them is not taken for a heading."""
+        if path not in self.headings:
+            raw = self.raw.get(path)
+            if raw is None:
+                try:
+                    raw = path.read_text(encoding="utf-8")
+                except (OSError, UnicodeError):
+                    raw = ""
+            self.headings[path] = [match.group(1) for match in
+                                   HEADING_LINE_RE.finditer(fences_blanked(without_frontmatter(raw)))]
+        return self.headings[path]
+
+    def check_fragment(self, source: Path, line: int, raw: str) -> bool:
+        """Note a section link whose heading the target lacks, or is spelt in the other link style,
+        and a line number inside a link target (#437). Returns True when the destination is a path
+        with a line suffix, which then needs no file check of its own: the note already says what is
+        wrong with it. A finding in a frozen earlier audit is counted as history, as a dead link is."""
+        if not raw or "://" in raw or re.search(r"<[^>]+>", raw):
+            return False
+        path_text, _, fragment = raw.partition("#")
+        lines_in_path = bool(LINE_SUFFIX_RE.search(path_text))
+        if lines_in_path or LINE_FRAGMENT_RE.fullmatch(fragment):
+            self.finding_or_history("LINE_IN_LINK", source, ANCHOR_MESSAGES["LINE_IN_LINK"], line)
+            return lines_in_path
+        # Only a plain relative or same-file link has a heading to check: a URI scheme (mailto:,
+        # obsidian:) is opaque, and an Obsidian block reference (#^id) names a block, not a heading.
+        if not fragment or fragment.startswith("^") or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", path_text):
+            return False
+        try:
+            decoded = unquote(path_text.split("?", 1)[0], encoding="utf-8", errors="strict")
+            target = source if not decoded else Path(os.path.abspath(source.parent / decoded))
+            if (target.suffix.lower() != ".md" or not target.is_file() or target.is_symlink()
+                    or not target.resolve().is_relative_to(self.root)):
+                return False  # a missing target is resolve()'s finding; a non-Markdown file has no headings
+            wanted = unquote(fragment, encoding="utf-8", errors="strict")
+        except (OSError, RuntimeError, ValueError, UnicodeError):
+            return False
+        headings = self.heading_texts(target)
+        keys = {heading_key(text) for text in headings}
+        # A heading may hold a "#" itself ("#150 closed"), so the whole fragment is tried first;
+        # Obsidian also writes a nested heading as Parent#Child, whose last part is the heading.
+        as_text = heading_key(wanted) in keys or heading_key(wanted.split("#")[-1]) in keys
+        # GitHub numbers a repeated heading's slug: the second "Notes" is #notes-1.
+        slugs: set[str] = set()
+        for text in headings:
+            slug, number = github_slug(text), 0
+            while (slug if not number else f"{slug}-{number}") in slugs:
+                number += 1
+            slugs.add(slug if not number else f"{slug}-{number}")
+        as_slug = wanted.lower() in slugs
+        if (as_text and self.style != "github") or (as_slug and self.style != "obsidian"):
+            return False
+        if as_text or as_slug:
+            self.finding_or_history("ANCHOR_OTHER_STYLE", source,
+                                    ANCHOR_MESSAGES["ANCHOR_OTHER_STYLE"].format(style=self.style), line, target)
+        else:
+            self.finding_or_history("MISSING_ANCHOR", source, ANCHOR_MESSAGES["MISSING_ANCHOR"], line, target)
+        return False
+
+    def finding_or_history(self, code: str, source: Path, message: str, line: int, target: Path | None = None):
+        """A NOTE, except in a frozen earlier audit, whose links are history and only counted."""
+        if source in self.frozen_audits:
+            self.history_links += 1
+        else:
+            self.note(code, source, message, line, target)
 
     def check_external_links(self):
         """Note bare web addresses and unlinked PR numbers (#368): one NOTE per file and pattern,
@@ -914,9 +1052,18 @@ class Observer:
         for path, text in sorted(self.documents.items()):
             self.edges[path] = set()
             for line, target, estate_relative in routes(text):
+                # A path with a line suffix is reported once, as LINE_IN_LINK, not again as missing.
+                if self.check_fragment(path, line, target):
+                    continue
                 resolved = self.resolve(path, line, target, estate_relative)
                 if resolved is not None:
                     self.edges[path].add(resolved)
+        # Agent files (#437): their links are checked the same way, but they add no edge, because
+        # no reader reaches the knowledge trees or the Work Map through a prompt or an output.
+        for path, text in sorted(self.agent_files.items()):
+            for line, target, estate_relative in routes(text):
+                if not self.check_fragment(path, line, target):
+                    self.resolve(path, line, target, estate_relative)
         # The skill-link check reads the link targets the loop above has just resolved.
         self.check_skill_links()
         roots = {self.root / name / "_index.md" for name in (GAK, GHK)}
@@ -962,7 +1109,7 @@ class Observer:
         else:
             self.note("MAP_UNAVAILABLE", map_index, "Map index unavailable; ticket mapping checks skipped.")
         self.findings.sort(key=lambda finding: (finding["path"], finding["line"], finding["code"], finding.get("target", "")))
-        return {"files_scanned": len(self.documents), "links_checked": self.links_checked,
+        return {"files_scanned": len(self.documents) + len(self.agent_files), "links_checked": self.links_checked,
                 "history_links": self.history_links,
                 "findings": self.findings,
                 "coverage": {"tickets": len(self.tickets), "mapped": len(mapped),

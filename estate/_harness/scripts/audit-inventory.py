@@ -20,8 +20,10 @@ observers do not:
              #anchors in relative links, missing relative file targets in the
              root documents, missing pipeline-page sections (a pipeline home that has
              a <pipeline>_PAGES folder is read with every page in it, whatever its name), a
-             Ticket history of more than three tickets with no Start here line, and
-             duplicate first headings
+             Ticket history of more than three tickets with no Start here line, a
+             home section whose form is not the one shape the Doc-Pipeline-Home skill
+             gives it, and Sources written other than as the collapsed callout on a
+             pipeline page (#437), and duplicate first headings
   audits     the newest YYYYMMDD-estate-audit*.md report in General Human
              Knowledge/Audits/ and the
              Work commit it recorded ("Work commit audited: <sha>"), plus the files
@@ -259,6 +261,118 @@ def ticket_history(text: str) -> tuple[int, bool]:
     return tickets, start
 
 
+# Section shapes (#437): the Doc-Pipeline-Home skill gives each home section ONE form, because
+# homes written by separate agent runs drifted into tables, bullets and paragraphs for the same
+# section, and a reader could not tell where a fact would be. Each line of a section is put in a
+# class below; a section is off its shape when it holds a class its shape does not allow, or lacks
+# one it needs. Only a section that is present and has content is judged: a missing section is
+# already missing_pipeline_sections, and an empty one has no form yet. Lines that say what is not
+# known yet (TODO) are allowed anywhere, as the skill's provenance rule asks for them.
+#   allowed: the line classes the section may hold
+#   needs:   (description, test over the section's lines) pairs, each of which must hold
+SHAPE_BOLD_BULLET_RE = re.compile(r"^[-*+][ \t]+\*\*[^*]+\*\*")
+SHAPE_SOURCES_CALLOUT_RE = re.compile(r"^>[ \t]*\[!quote\]-[ \t]*Sources\b", re.I)
+
+
+def shape_class(line: str) -> str:
+    """The class of one non-blank line of a section, read outside code fences."""
+    if line.startswith(">"):
+        return "callout"
+    if line.lstrip().startswith("|"):
+        return "table"
+    if line[:1] in (" ", "\t"):
+        return "continuation"
+    if re.match(r"^\d+[.)][ \t]", line):
+        return "numbered"
+    if re.match(r"^[-*+][ \t]", line):
+        return "bold-bullet" if SHAPE_BOLD_BULLET_RE.match(line) else "bullet"
+    if line.startswith("###"):
+        return "sub"
+    if re.match(r"^(?:\*\*)?TODO\b", line):
+        return "todo"
+    return "para"
+
+
+def table_after(lines: list[str], label: str) -> bool:
+    """Whether a line holding label is followed, past blank lines, by a table."""
+    for index, line in enumerate(lines):
+        if label.lower() in line.lower():
+            rest = [later for later in lines[index + 1:] if later.strip()]
+            return bool(rest) and rest[0].lstrip().startswith("|")
+    return False
+
+
+SECTION_SHAPES = {
+    "Identity card": ({"table", "callout", "todo"},
+                      [("the table", lambda ls, cs: "table" in cs)]),
+    "How it works": ({"para", "numbered", "continuation", "table", "sub", "callout", "todo"},
+                     [("a numbered flow", lambda ls, cs: "numbered" in cs),
+                      ("a Where each step runs table", lambda ls, cs: table_after(ls, "Where each step runs")),
+                      ("at most one sub-heading", lambda ls, cs: cs.count("sub") <= 1)]),
+    "Scheduling and triggers": ({"bold-bullet", "continuation", "callout", "todo"},
+                                [("bold-labelled bullets", lambda ls, cs: "bold-bullet" in cs)]),
+    "Change recipes": ({"para", "bullet", "bold-bullet", "continuation", "table", "sub", "callout", "todo"},
+                       [("the Skills for this pipeline list", lambda ls, cs: any("Skills for this pipeline" in l for l in ls)),
+                        ("a This pipeline's values table", lambda ls, cs: table_after(ls, "This pipeline's values"))]),
+    "Behaviour and traps": ({"bullet", "bold-bullet", "continuation", "callout", "todo"},
+                            [("bullets", lambda ls, cs: "bullet" in cs or "bold-bullet" in cs)]),
+    "Read before": ({"bullet", "bold-bullet", "continuation", "todo"},
+                    [("bullets", lambda ls, cs: "bullet" in cs or "bold-bullet" in cs)]),
+    # The Start here line is the one paragraph Ticket history holds (#431); it is classed apart.
+    "Ticket history": ({"bullet", "bold-bullet", "continuation", "todo", "start-here"},
+                       [("bullets", lambda ls, cs: "bullet" in cs or "bold-bullet" in cs)]),
+}
+SHAPE_NAMES = {"table": "a table", "numbered": "a numbered list", "bullet": "a plain bullet",
+               "bold-bullet": "a bullet", "para": "a paragraph", "sub": "a sub-heading",
+               "callout": "a callout", "continuation": "an indented line", "code": "a code block"}
+
+
+def sources_issues(text: str) -> list[str]:
+    """Sources written other than as the collapsed callout (#437), on a home or a sibling page:
+    a plain Sources: line, or a Sources callout that is not collapsed. Outside code fences only."""
+    issues = []
+    for number, line in enumerate(prose_lines(text, keep_code=True), start=1):
+        if re.match(r"^(?:\*\*)?Sources:", line):
+            issues.append(f"line {number}: a plain Sources: line, not the collapsed > [!quote]- Sources callout")
+        elif (re.match(r"^>[ \t]*(?:\*\*)?Sources:", line)
+              or (re.match(r"^>[ \t]*\[!quote\][+]?[ \t]*Sources\b", line, re.I) and not SHAPE_SOURCES_CALLOUT_RE.match(line))):
+            issues.append(f"line {number}: a Sources callout that is not collapsed (> [!quote]- Sources)")
+    return issues
+
+
+def shape_issues(text: str) -> list[str]:
+    """Each home section, of the seven the skill gives a shape, whose form is not its shape (#437)."""
+    issues = []
+    sections = re.split(r"^##[ \t]+(.+?)[ \t#]*$", text, flags=re.M)
+    for name, body in zip(sections[1::2], sections[2::2]):
+        rule = SECTION_SHAPES.get(name.strip())
+        if rule is None:
+            continue
+        allowed, needs = rule
+        lines, classes, fenced = [], [], False
+        for line in body.splitlines():
+            if FENCE_RE.match(line):
+                if not fenced:
+                    classes.append("code")
+                fenced = not fenced
+                continue
+            if fenced or not line.strip():
+                continue
+            lines.append(line)
+            kind = shape_class(line)
+            if name.strip() == "Ticket history" and kind == "para" and re.match(r"^\**Start here\b", line):
+                kind = "start-here"
+            classes.append(kind)
+        if not classes:
+            continue
+        wrong = [SHAPE_NAMES.get(kind, kind) for kind in dict.fromkeys(classes) if kind not in allowed]
+        lacking = [what for what, test in needs if not test(lines, classes)]
+        if wrong or lacking:
+            parts = ([f"holds {', '.join(wrong)}"] if wrong else []) + ([f"lacks {', '.join(lacking)}"] if lacking else [])
+            issues.append(f"{name.strip()}: " + "; ".join(parts))
+    return issues
+
+
 def doc_kind(rel: str) -> str:
     if rel in ROOT_DOCS:
         return "root"
@@ -314,6 +428,10 @@ def document_records(root: Path, today: dt.date, stale_days: int) -> list[dict]:
                         headings = headings | anchors_of(page, cache)
             missing = [s for s in PIPELINE_SECTIONS if slug(s) not in headings]
             history_tickets, start_here = ticket_history(text)
+        # Section shapes are a home's (#437); the Sources callout is every pipeline page's.
+        shapes = shape_issues(text) if kind == "pipeline-page" else []
+        if kind in ("pipeline-page", "pipeline-part"):
+            shapes += sources_issues(text)
         records.append({
             "path": rel,
             "kind": kind,
@@ -326,6 +444,7 @@ def document_records(root: Path, today: dt.date, stale_days: int) -> list[dict]:
             "broken_anchors": broken_anchors(path, root, cache),
             "broken_links": broken_file_links(path) if kind == "root" else [],
             "missing_pipeline_sections": missing,
+            "section_shape_issues": shapes,
             "ticket_history_tickets": history_tickets,
             "needs_start_here": history_tickets > START_HERE_OVER and not start_here,
         })
@@ -433,6 +552,8 @@ def main() -> int:
             print(f"  NOTE broken link(s) in {d['path']}: " + "; ".join(d["broken_links"][:5]))
         if d["missing_pipeline_sections"]:
             print(f"  NOTE pipeline page {d['path']} lacks: {', '.join(d['missing_pipeline_sections'])}")
+        for issue in d["section_shape_issues"]:
+            print(f"  NOTE pipeline page {d['path']} off its shape (Doc-Pipeline-Home section shapes): {issue}")
         if d["needs_start_here"]:
             print(f"  NOTE pipeline page {d['path']} lists {d['ticket_history_tickets']} tickets and has no "
                   f"'Start here' line naming the three to read first")

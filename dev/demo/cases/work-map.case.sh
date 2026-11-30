@@ -85,7 +85,7 @@ class WorkMapTests(unittest.TestCase):
         self.put("Tickets/custom-case/AI-Knowledge/_index.md",
                  "- detail.md - [Read note](detail.md) - local detail - when changing orders\n")
         self.put("Tickets/custom-case/AI-Knowledge/detail.md", "# Detail\n")
-        self.put(f"{GAK}/Topic/_index.md", "[Note](Note%20One.md#heading)\n")
+        self.put(f"{GAK}/Topic/_index.md", "[Note](Note%20One.md#note)\n")
         self.put(f"{GAK}/Topic/Note One.md", "# Note\n")
 
     def put(self, name, content):
@@ -191,7 +191,7 @@ class WorkMapTests(unittest.TestCase):
 [ignored](absent-multiline.md) -->
 [primary][record]
 [record]: custom-case.md "Primary"
-[anchor](#current-state)
+[anchor](#support)
 [web](https://example.invalid/no-file)
 [mail](mailto:person@example.invalid)
 [editor](vscode://file/not-a-file)
@@ -780,6 +780,39 @@ class WorkMapTests(unittest.TestCase):
                        "Skills for this pipeline:\n- [Pipeline-add-column](../../Skills/Pipeline-add-column/SKILL.md)\n")
         exit_code, report = self.run_check("--strict")
         self.assertEqual(exit_code, 0, report["findings"])
+
+    # [work-map-section-links] (#437) A section link names a heading of its target, in the estate's
+    # link style; a line number in a link target opens nothing; and the links of a ticket's
+    # Agent-Prompts/ and Agent-Output/ files are checked like the rest. Healthy links pass: either
+    # style while none is recorded, GitHub's -1 for a repeated heading, a heading that holds a "#".
+    # Red on a helper without the fragment check (no MISSING_ANCHOR, ANCHOR_OTHER_STYLE or
+    # LINE_IN_LINK) or without the agent files (the output's broken link is not seen).
+    def test_section_links_line_numbers_and_agent_files(self):
+        note, index = f"{GAK}/Topic/Note One.md", f"{GAK}/Topic/_index.md"
+        self.put(note, "# Note\n\n## Load steps\n\n## Notes\n\n## Notes\n\n## Decided; #150 closed\n\n"
+                       "```\n## Fenced\n```\n")
+        healthy = ("[Note](Note%20One.md#note) [a](Note%20One.md#Load%20steps) [b](Note%20One.md#load-steps) "
+                   "[c](Note%20One.md#notes-1) [d](Note%20One.md#Decided;%20%23150%20closed)\n")
+        self.put(index, healthy)
+        exit_code, report = self.run_check("--strict")
+        self.assertEqual(exit_code, 0, report["findings"])
+        self.put(index, healthy + "[e](Note%20One.md#Fenced)\n[f](Note%20One.md:3-5)\n[g](Note%20One.md#L3)\n")
+        output = "Tickets/custom-case/Agent-Output/01-load.md"
+        self.put("Tickets/custom-case/Logs/01-load.txt", "log\n")
+        self.put(output, "# Output\n[Log](Logs/01-load.txt) [Fine](../Logs/01-load.txt) [Gone](#nowhere)\n")
+        _, report = self.run_check()
+        anchors = {(f["code"], f["path"], f["line"]) for f in report["findings"]
+                   if f["code"] in ("MISSING_ANCHOR", "LINE_IN_LINK", "MISSING_LINK")}
+        self.assertEqual(anchors, {("MISSING_ANCHOR", index, 2), ("LINE_IN_LINK", index, 3),
+                                   ("LINE_IN_LINK", index, 4), ("MISSING_LINK", output, 2),
+                                   ("MISSING_ANCHOR", output, 2)}, report["findings"])
+        # With a style recorded, a fragment spelt only in the other style is reported as such.
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "config", "harness.linkstyle", "obsidian"], check=True)
+        self.put(index, healthy)
+        _, report = self.run_check()
+        self.assertEqual({(f["code"], f["line"]) for f in report["findings"] if f["path"] == index},
+                         {("ANCHOR_OTHER_STYLE", 1)}, report["findings"])
 
 unittest.main(verbosity=2)
 PY

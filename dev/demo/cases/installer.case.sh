@@ -1243,8 +1243,17 @@ in_link_style() {
     && grep -qF '](CONSTITUTION.md#9.%20Context%20Discovery)' "$ob/AGENTS.md" \
     || { echo "BUG [link-style]: without Python an Obsidian-style estate was upgraded anyway (rc=$rc," \
            "record: $(git -C "$ob" config --local harness.linkstyle || true))"; exit 1; }
+  # The same estate with its record dropped (one converted by hand before the style was recorded):
+  # without Python its style cannot be read, so the run must stop there too, README untouched.
+  git -C "$ob" config --local --unset harness.linkstyle
+  cp "$ob/README.md" "$I39_ROOT/ls.readme"; rc=0
+  HARNESS_PYTHON=no-such-python HARNESS_AGENT_DEPLOY_DIR="$I39_DEPLOY" \
+    bash estate/install.sh --rehearsal --upgrade --yes "$ob" >"$I39_ROOT/ls.nopy" 2>&1 || rc=$?
+  [ "$rc" -ne 0 ] && cmp -s "$I39_ROOT/ls.readme" "$ob/README.md" \
+    || { echo "BUG [link-style]: without Python an unrecorded Obsidian-style estate was upgraded" \
+           "anyway (rc=$rc); its README was replaced with the GitHub-style one"; exit 1; }
   echo "  ok [link-style] — Obsidian by default and stable under upgrade; github on request; an" \
-    "unrecorded estate keeps the style it has; no Python stops an Obsidian upgrade"
+    "unrecorded estate keeps the style it has; no Python stops an Obsidian upgrade, recorded or not"
 }
 
 case_installer() {

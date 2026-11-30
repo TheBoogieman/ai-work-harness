@@ -127,6 +127,27 @@ as_reserved_and_history() {
     "fragment; older Session Log entries are left as written unless --history asks, the newest is converted"
 }
 
+# [anchor-style-skips] (#406) Given a folder, the converter never descends into the code checkouts
+#   an estate keeps under GitHub/ or into Audits/ and Retrospectives/, which are dated reports. The
+#   install document tells an operator to pass whole folders on that promise. A file named on the
+#   command line is still read. Red on a converter without those names in its skip list.
+as_skips() {
+  local dir="$AS_ROOT/s" n
+  mkdir -p "$dir/GitHub/repo" "$dir/General/Audits" "$dir/General/Retrospectives" "$dir/General/Notes"
+  printf '# Rules\n\n## 4.2 Durable Evidence Gate\n' > "$dir/rules.md"
+  for n in GitHub/repo General/Audits General/Retrospectives General/Notes; do
+    printf '# N\n\n- [gate](%s#42-durable-evidence-gate)\n' \
+      "$(printf '%s' "$n" | sed 's|[^/]*|..|g')/rules.md" > "$dir/$n/n.md"
+  done
+  "$AS_PY" "$AS_HELPER" --to obsidian "$dir" >/dev/null
+  grep -qF '#4.2%20Durable%20Evidence%20Gate' "$dir/General/Notes/n.md" \
+    && [ "$(cat "$dir/GitHub/repo/n.md" "$dir/General/Audits/n.md" "$dir/General/Retrospectives/n.md" \
+            | grep -cF '#42-durable-evidence-gate')" -eq 3 ] \
+    || { echo "BUG [anchor-style-skips]: a folder run rewrote a code checkout, an audit or a" \
+           "retrospective, or skipped an ordinary note:"; grep -r 'rules.md#' "$dir"; exit 1; }
+  echo "  ok [anchor-style-skips] — a folder run leaves GitHub/, Audits/ and Retrospectives/ alone"
+}
+
 case_anchor_style() {
   as_fixture
   as_to_obsidian
@@ -134,5 +155,6 @@ case_anchor_style() {
   as_check_style
   as_check_unresolved
   as_reserved_and_history
+  as_skips
   rm -rf "$AS_ROOT"
 }

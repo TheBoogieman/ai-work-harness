@@ -226,6 +226,8 @@ demo_dispatch() {
   while IFS= read -r unit; do
     [ -n "$unit" ] || continue
     kind=${unit%%:*}; name=${unit#*:}
+    # --only (#413): with a list of cases, every other unit is skipped.
+    if [ -n "$DEMO_ONLY" ] && ! printf '%s' "$DEMO_ONLY" | grep -Fxq "$unit"; then continue; fi
     fn="${kind}_$(printf '%s' "$name" | tr '-' '_')"
     started=$SECONDS
     "$fn"
@@ -292,10 +294,40 @@ demo_finish() {
   echo; echo "ALL 6 DEMO STAGES PASSED — the machinery works. Next: README Setup to wire Copilot."
 }
 
+# demo_only_parse — `run-demo.sh --only <case> [--only <case> ...]` (#413) runs just the named
+# cases, inside the SAME setup the full run uses. That setup is the point: it sends the validator's
+# stamps, the status state file and the agent deploy to temporary folders. A case sourced by hand
+# from a shell has none of that, so it writes into the developer's real ~/.harness and leaves a
+# state file in the checkout. Only cases that build their own fixtures can run this way; one that
+# reads the tour's scratch ticket fails, as it should, because the tour did not run.
+demo_only_parse() {
+  DEMO_ONLY=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --only)
+        [ "$#" -ge 2 ] || { echo "run-demo: --only needs a case name" >&2; exit 2; }
+        demo_order | grep -Fxq "case:$2" \
+          || { echo "run-demo: no case named '$2' in demo_order()" >&2; exit 2; }
+        DEMO_ONLY="${DEMO_ONLY}case:$2"$'\n'
+        shift 2 ;;
+      *) echo "run-demo: unknown argument: $1" >&2; exit 2 ;;
+    esac
+  done
+}
+
+# demo_only_finish — the closing line of an --only run. It never prints the full run's banner,
+# which CI and the README key on: a partial run must not be mistakable for the demo.
+demo_only_finish() {
+  rm -rf "$S"
+  echo; echo "ONLY THESE CASES RAN: $(printf '%s' "$DEMO_ONLY" | sed 's/^case://' | tr '\n' ' ')— passed. This is not the demo."
+}
+
 demo_main() {
+  demo_only_parse "$@"
   demo_setup
   demo_load
   demo_dispatch
+  if [ -n "$DEMO_ONLY" ]; then demo_only_finish; return 0; fi
   demo_completeness
   demo_finish
 }

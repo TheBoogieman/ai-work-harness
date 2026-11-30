@@ -14,8 +14,9 @@
 # sentence in a contract should not have to choose between waiting that long and pushing unchecked.
 # CI is unchanged by it: both lanes still run what .github/workflows/demo.yml decides.
 #
-# The two cases are SOURCED from their case files, the same files the demo runs, so this lane can
-# never drift into checking something different from what CI checks.
+# The two cases run through the demo runner's own --only switch, so they are the same case files
+# CI runs, inside the same setup: the runner sends every state file the machinery writes to a
+# temporary folder, which a case sourced by hand would leave in the checkout.
 #
 # Run it from anywhere:  bash dev/scripts/prose-check.sh
 set -euo pipefail
@@ -26,12 +27,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../.."
 bash dev/scripts/docs-check.sh
 
 # Each case exits 1 with a BUG line naming its guard when it reds, so nothing is added here.
-# shellcheck source=/dev/null
-. dev/demo/cases/agent-invocability.case.sh
-case_agent_invocability
-# shellcheck source=/dev/null
-. dev/demo/cases/section-pointers.case.sh
-case_section_pointers
+bash dev/scripts/run-demo.sh --only agent-invocability --only section-pointers
 
 echo
 echo "PROSE CHECK PASSED — documents, contract frontmatter and section pointers. This is not the demo:"

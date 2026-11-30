@@ -78,7 +78,7 @@ Skills for this pipeline:
 | Change | Item | Value |
 |---|---|---|
 | <kind of change> | <name, path or parameter> | <this pipeline's value> |
-| Test locally | <command, runbook step or specs> | <a one-line command, or a link to [Local test](<pipeline>_PAGES/deploy-and-validate.md#local-test)> |
+| Test locally | <command, runbook step or specs> | <a one-line command, or a link to [Local test](<pipeline>_PAGES/deploy-and-validate.md#<Local test, in the estate's link style>)> |
 
 ## Behaviour and traps
 ## Read before
@@ -211,7 +211,7 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   | Identity card | the table → Sources callout |
   | How it works | one plain sentence of purpose → a numbered flow, one step per line, `1. **<step>:** <what happens, in plain words>` (no paths) → a `**Where each step runs**` table `\| Step \| Runs \| Repo and path \| Writes \|`, one row per flow step → at most one `### <list name>` sub-heading holding only a table, for a long reference list (feeds, tables) → Sources callout |
   | Scheduling and triggers | bold-labelled bullets (`- **<label>:** …`) → Sources callout |
-  | Change recipes | `Skills for this pipeline:` bullets → a `**This pipeline's values**` table `\| Change \| Item \| Value \|` → for a change no skill owns, a `### <change>` sub-heading holding only bullets → Sources callout. No numbered recipes, prose or code blocks: a `Test locally` row holds a one-line command or a runbook step, or links `deploy-and-validate.md#local-test` when the commands are longer; deploy commands live in `deploy-and-validate.md` |
+  | Change recipes | `Skills for this pipeline:` bullets → a `**This pipeline's values**` table `\| Change \| Item \| Value \|` → for a change no skill owns, a `### <change>` sub-heading holding only bullets → Sources callout. No numbered recipes, prose or code blocks: a `Test locally` row holds a one-line command or a runbook step, or links the `Local test` heading of `deploy-and-validate.md` (`#Local%20test` or `#local-test`, in the estate's link style) when the commands are longer; deploy commands live in `deploy-and-validate.md` |
   | Behaviour and traps | bullets only, each `- **<trap>:** …` → Sources callout |
   | Read before | bullets only |
   | Ticket history | the `Start here` line → bullets |

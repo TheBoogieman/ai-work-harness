@@ -115,7 +115,10 @@ agent can search for the heading text. `github` writes a slug
 `github` if you read the estate mostly in VS Code's preview. The answer is recorded
 in the estate's git config (`harness.linkstyle`), every file is laid down in it, and
 later upgrades keep it. A scripted install sets it with
-`HARNESS_LINK_STYLE=github` (or `obsidian`). To change style later, set
+`HARNESS_LINK_STYLE=github` (or `obsidian`). Obsidian style needs `python3` at install and
+at every upgrade (name another interpreter with `HARNESS_PYTHON`); without it a new estate is
+laid down in GitHub style, and an upgrade of an Obsidian-style estate stops without changing
+anything. To change style later, set
 `git config harness.linkstyle <style>` and run
 `python3 _harness/scripts/anchor-style.py --to <style>` over your living documents.
 If you read the estate in Obsidian, also turn on **Settings → Editor → Strict line
@@ -276,9 +279,13 @@ Re-running `install.sh` serves three different intents, each with its own home:
   earlier version reads the style from your `AGENTS.md` and records it
   (`git config harness.linkstyle`). Nothing you already have is converted. If the estate
   had become mixed, the upgrade asks which style to keep; afterwards
-  `python3 _harness/scripts/anchor-style.py --to <style> --check .` lists the files still
-  in the other style, and the same command without `--check` converts your living
-  documents. Do not run it over audits or retrospectives.
+  `python3 _harness/scripts/anchor-style.py --to <style> --check AGENTS.md CONSTITUTION.md
+  README.md _agents "General AI-Knowledge" "General Human Knowledge" Tickets` lists the files
+  still in the other style, and the same command without `--check` converts them. Given a
+  folder, the script skips code checkouts under `GitHub/` and the `Audits/` and
+  `Retrospectives/` folders, which are dated reports and are never converted; do not name
+  those files to it yourself. A ticket file it changes needs a new Session Log entry
+  (CONSTITUTION §6).
 
   **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
   walkthrough for every closed ticket. Now the closer writes one when you ask

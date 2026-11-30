@@ -4,7 +4,7 @@
 # on every platform, that runs exactly the checks such a change can break:
 #   1. dev/scripts/docs-check.sh     — the six documentation detectors (broken link, unclosed
 #                                      fence, carriage return, dead pointer, the HTML style
-#                                      or script element as a tag, a line starting with a tag);
+#                                      or script element as a tag, a line starting with a block tag);
 #   2. the agent-invocability case   — every contract's frontmatter, its agents list, its effort
 #                                      line and the reading list that names it;
 #   3. the section-pointers case     — every cited §-number has its constitution heading.

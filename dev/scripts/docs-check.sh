@@ -3,8 +3,8 @@
 # catch something a READER hits: a broken intra-repo link, an unclosed code fence, a carriage
 # return in a document that ships LF-only, a pointer to a file that no longer exists, (#421) the
 # HTML style or script element written as a tag, which makes an editor colour the rest of the
-# document as code, and (#425) a line that starts with a tag-like placeholder, which makes an
-# editor show the rest of the document as raw text.
+# document as code, and (#425) a line that starts with the name of an HTML block element in
+# angle brackets, which makes an editor show the rest of the document as raw text.
 #
 # IT USED TO CARRY TWENTY-ONE (#281). The other seventeen policed internal project doctrine —
 # vocabulary rules, identifier grammar, one-home registries, decision-record shape, diagram
@@ -157,28 +157,33 @@ dc_raw_text_tag() {
   done < <(dc_md_files)
 }
 
-# line-start-tag — outside a fenced code block, no line of a *.md starts with "<" and a letter
-# (#425). An editor reads such a line as the start of an HTML block, and when the tag-like text on
-# it never closes, as a placeholder such as <what was done> never does, the editor stays in HTML
-# for the rest of the file: every heading, bold run and code span below shows as raw text. The
-# constitution shipped one such line, the wrapped half of a code span, and was unreadable in
-# Obsidian's editor from that paragraph down. A comment line (<!-- ... -->) starts with "<!" and
-# is not matched. Indented four or more spaces is an indented code block and is not matched.
+# line-start-tag — outside a fenced code block, no line of a *.md starts with "<" and the NAME OF
+# AN HTML BLOCK ELEMENT (#425). Markdown reads such a line as the start of an HTML block, whatever
+# follows the name. The constitution shipped one: a placeholder list that began "<link | header",
+# wrapped to the start of a line, and Obsidian's editor showed every heading, bold run and code
+# span below it as raw text. A placeholder whose first word is not an element name is left as
+# text by the editor (the template ticket's "<One line per planner iteration" renders normally,
+# seen on two estates), so it is not matched; neither is a comment line, which starts with "<!".
+# The names are CommonMark's HTML-block start conditions 1 and 6.
+DC_BLOCK_TAGS='pre|script|style|textarea|address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul'
 dc_line_start_tag() {
   local f hit
   # THE MARKDOWN SET IS ASSERTED PRESENT (#269), as in the detectors above.
   dc_present line-start-tag < <(dc_md_files)
   while IFS= read -r f; do
     [ -f "$f" ] || continue          # already reported BY NAME above
-    # awk tracks the fences so a placeholder inside a code block, where it is shown as written,
-    # is left alone; it prints the number of the first offending line and stops.
-    hit=$(awk '/^[ \t]*(```|~~~)/ { fence = !fence; next }
-               !fence && /^ ? ? ?<\/?[A-Za-z]/ { print NR; exit }' "$f" 2>/dev/null) || true
+    # awk tracks the fences so a line inside a code block, where it is shown as written, is left
+    # alone. The line is lower-cased first because element names match in any case. It prints
+    # the number of the first offending line and stops.
+    hit=$(awk -v tags="$DC_BLOCK_TAGS" '
+            /^[ \t]*(```|~~~)/ { fence = !fence; next }
+            !fence && tolower($0) ~ ("^ ? ? ?</?(" tags ")([ \t>/]|$)") { print NR; exit }' \
+          "$f" 2>/dev/null) || true
     [ -n "$hit" ] || continue
     dc_fail line-start-tag \
-      "$f:$hit starts with a tag-like \"<word\" outside a code block — an editor reads it as HTML" \
-      "and may show the rest of the file as raw text; rewrap the sentence so the line starts with" \
-      "something else, or start the line with a list marker or a backtick."
+      "$f:$hit starts with \"<\" and an HTML element name outside a code block — Markdown reads" \
+      "it as an HTML block and an editor may show the rest of the file as raw text; rewrap the" \
+      "sentence so the line starts with something else."
   done < <(dc_md_files)
 }
 

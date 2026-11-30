@@ -115,8 +115,8 @@ enforcement claim the repository cannot cash.
   CI, as a step inside the demo job on the Linux leg (`.github/workflows/demo.yml`) —
   broken intra-repo links, unbalanced code fences, carriage returns in documents, dead
   pointers, and (#421) the HTML style or script element written as a tag, which makes an
-  editor colour the rest of a document as code, and (#425) a line that starts with a tag-like
-  placeholder, which makes an editor show the rest of a document as raw text. They are the six
+  editor colour the rest of a document as code, and (#425) a line that starts with an HTML block
+  element's name in angle brackets, which makes an editor show the rest of a document as raw text. They are the six
   that catch what a READER hits, they run on every pull
   request regardless of what it touched, and a red one FAILS THE JOB, so `demo
   (ubuntu-latest)` is red until it is fixed. #281 cut seventeen others, which policed

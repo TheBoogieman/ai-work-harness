@@ -11,7 +11,7 @@ the pattern, with one pipeline's names and values left out. It never replaces th
 Change recipes section links this skill and keeps that pipeline's own values.
 
 ## WHEN TO USE
-Use for: <The kind of change, in the words a ticket uses.> Triggers: <keywords>, <the workbook tabs or columns that
+<The kind of change, in the words a ticket uses.> Triggers: <keywords>, <the workbook tabs or columns that
 signal it>, <the files it touches>.
 
 ## CRAFT GUIDANCE

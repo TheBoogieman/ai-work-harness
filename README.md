@@ -398,7 +398,7 @@ whose body closes it (`Fixes #NN`). **One workflow gates every merge**
   GNU/BSD split is real and the demo is the only thing that exercises it.
 - **Six documentation detectors** — broken links, unbalanced code fences,
   carriage returns, dead pointers, the HTML style or script element written as a
-  tag, and a line that starts with a tag-like placeholder — which run as a step in the Linux lane on
+  tag, and a line that starts with an HTML block element's name in angle brackets — which run as a step in the Linux lane on
   every pull request and fail it when one reds.
 
 Four separate gates used to sit beside the demo: documentation, governance,

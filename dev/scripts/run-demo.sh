@@ -207,19 +207,25 @@ demo_case_names() {
 # them. The shellcheck directive says the path is computed at run time; it silences no finding
 # about the sourced code, which is linted in its own right as a tracked *.sh.
 #
-# Every file is PARSED before it is sourced (#433). A case file this shell cannot parse used to end
-# the run with exit 0 on the bash 3.2 that macOS ships: the shell printed "unexpected EOF", stopped
-# reading, and the EXIT trap's own status became the run's. The macOS CI lane then reported green
-# without having run one unit. `bash -n` reads the file with the same shell and runs nothing, so a
-# file that cannot load is a named BUG and exit 1 on every platform.
+# Every file is PARSED before it is sourced (#433). On the bash 3.2 that macOS ships, a case file
+# the shell could not parse ended the run with exit 0: the log held one "unexpected EOF" line, no
+# unit ran, and the macOS CI lane reported green. Why that shell exits 0 there was not
+# established (bash 5 exits 2), so nothing here depends on it. "$BASH" -n reads each file with the
+# shell that is running this script and runs nothing; every file that cannot load is named, and
+# the run ends with exit 1 on every platform.
 demo_load() {
-  local f
+  local f unparsed=""
   for f in "$DEMO_ROOT/dev/demo/tour.sh" "$(demo_cases_dir)"/*.case.sh; do
     [ -f "$f" ] || continue
-    bash -n "$f" \
-      || { echo "BUG [case-parse]: $f does not parse in this shell ($BASH_VERSION), so the demo" \
-             "cannot load it. Nothing has run."; exit 1; }
+    "$BASH" -n "$f" || unparsed="$unparsed $f"
   done
+  if [ -n "$unparsed" ]; then
+    for f in $unparsed; do
+      echo "BUG [case-parse]: $f does not parse in this shell ($BASH_VERSION), so the demo cannot load it."
+    done
+    echo "Nothing has run."
+    exit 1
+  fi
   # shellcheck source=/dev/null
   . "$DEMO_ROOT/dev/demo/tour.sh"
   for f in "$(demo_cases_dir)"/*.case.sh; do

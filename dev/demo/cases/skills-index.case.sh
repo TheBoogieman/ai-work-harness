@@ -105,7 +105,8 @@ si_template_placeholders() {
   local f hit si_check
   # The Python is written to a file and then run. It is NOT a here-document inside $( ... ): the
   # bash 3.2 that macOS ships cannot parse a backtick or an unpaired quote in a here-document
-  # there, and the whole case file then fails to load (#433).
+  # there, and the whole case file then fails to load (#433). Python's -I keeps the temporary
+  # folder off its import path, so nothing planted beside the script is ever imported.
   si_check=$(mktemp)
   cat > "$si_check" <<'PY'
 import re, sys
@@ -121,7 +122,7 @@ if bare:
 PY
   for f in "$SKILLS_DIR"/*-TEMPLATE.md; do
     [ -f "$f" ] || { rm -f "$si_check"; echo "BUG [skills-template-placeholders]: no *-TEMPLATE.md at the Skills root"; exit 1; }
-    hit=$("${HARNESS_TEST_PYTHON:-python3}" "$si_check" "$f") \
+    hit=$("${HARNESS_TEST_PYTHON:-python3}" -I "$si_check" "$f") \
       || { rm -f "$si_check"; echo "BUG [skills-template-placeholders]: could not read $f"; exit 1; }
     [ -z "$hit" ] \
       || { rm -f "$si_check"; echo "BUG [skills-template-placeholders]: $f:$hit — a placeholder outside a code span;" \

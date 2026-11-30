@@ -80,7 +80,8 @@ sp_start_budget() {
   local out sp_check
   # The Python is written to a file and then run. It is NOT a here-document inside $( ... ): the
   # bash 3.2 that macOS ships cannot parse a backtick or an unpaired quote in a here-document
-  # there, and the whole case file then fails to load (#433).
+  # there, and the whole case file then fails to load (#433). Python's -I keeps the temporary
+  # folder off its import path, so nothing planted beside the script is ever imported.
   sp_check=$(mktemp)
   cat > "$sp_check" <<'PY'
 import re, sys
@@ -123,7 +124,7 @@ if rows < 10:
     problems.append(f"only {rows} reading-list rows with a start column were found in AGENTS.md")
 print("\n".join(problems))
 PY
-  out=$("${HARNESS_TEST_PYTHON:-python3}" "$sp_check" "$SP_CON" AGENTS.md \
+  out=$("${HARNESS_TEST_PYTHON:-python3}" -I "$sp_check" "$SP_CON" AGENTS.md \
         "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" \
         "$SP_GAK/_index.md" "$SP_GAK/Work Map/_index.md" "$SP_GAK/Skills/_index.md") \
     || { rm -f "$sp_check"; echo "BUG [section-pointers-start-budget]: the count could not be made"; exit 1; }

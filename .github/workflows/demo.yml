@@ -1,5 +1,6 @@
 # demo.yml — runs the harness acceptance demo (run-demo.sh) on macOS and Linux.
-# The demo IS the truth-teller: it exits 0 only on "ALL 6 DEMO STAGES PASSED", so a green job
+# The demo IS the truth-teller: its last line on success is "ALL 6 DEMO STAGES PASSED", and the
+# step that runs it fails unless that line was printed (#433), so a green job
 # means the machinery works on that OS — including the GNU/BSD portability branches, which run
 # for REAL on macOS here (not via shims). Triggers on push to main, PRs into main,
 # and manual dispatch; no scheduled runs. Per-PR concurrency cancels superseded runs
@@ -205,7 +206,15 @@ jobs:
           if [ -e "$probe/_CASEPROBE" ]; then echo "FILESYSTEM: case-INSENSITIVE"; else echo "FILESYSTEM: case-SENSITIVE"; fi
           rm -rf "$probe"
       # The demo self-anchors, sets HARNESS_DEMO, uses temp dirs, and (on a real clone like this
-      # checkout) never commits to the repo — it runs fully headless and exits 0 only on success.
+      # checkout) never commits to the repo — it runs fully headless.
+      # ITS EXIT CODE ALONE IS NOT TRUSTED (#433). On 2026-11-30 the macOS leg passed in 16 seconds:
+      # a case file did not parse on bash 3.2, the log held one "unexpected EOF" line, no unit ran,
+      # and the script still ended with exit 0. So the step keeps the output and fails unless the
+      # demo's closing line is in it, whatever the exit code was and whatever route led there.
       - name: Run acceptance demo
         if: steps.scope.outputs.run == 'true'
-        run: bash dev/scripts/run-demo.sh
+        run: |
+          set -o pipefail
+          bash dev/scripts/run-demo.sh 2>&1 | tee "$RUNNER_TEMP/demo.log"
+          grep -q 'ALL 6 DEMO STAGES PASSED' "$RUNNER_TEMP/demo.log" \
+            || { echo "::error::run-demo.sh ended without printing ALL 6 DEMO STAGES PASSED: the demo did not run to its end."; exit 1; }

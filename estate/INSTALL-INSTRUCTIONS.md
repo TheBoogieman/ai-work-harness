@@ -116,9 +116,10 @@ agent can search for the heading text. `github` writes a slug
 in the estate's git config (`harness.linkstyle`), every file is laid down in it, and
 later upgrades keep it. A scripted install sets it with
 `HARNESS_LINK_STYLE=github` (or `obsidian`). Obsidian style needs `python3` at install and
-at every upgrade (name another interpreter with `HARNESS_PYTHON`); without it a new estate is
-laid down in GitHub style, and an upgrade of an Obsidian-style estate stops without changing
-anything. To change style later, set
+at every upgrade (name another interpreter with `HARNESS_PYTHON`). Without it a new estate is
+laid down in GitHub style; an upgrade stops without changing anything when the estate's style
+is Obsidian, or is not recorded yet (say `HARNESS_LINK_STYLE=github` if that estate's links
+are GitHub slugs). To change style later, set
 `git config harness.linkstyle <style>` and run
 `python3 _harness/scripts/anchor-style.py --to <style>` over your living documents.
 If you read the estate in Obsidian, also turn on **Settings → Editor → Strict line

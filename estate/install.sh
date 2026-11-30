@@ -145,6 +145,13 @@ up_create=(); up_replace=(); up_retire=(); up_keep=()
 # read fatal rather than empty.
 up_repoint=()
 up_same=0; up_record=0; UPGRADE_PARAM=""
+# LINK_STYLE (#406) — the style of this estate's section links: "obsidian" (the fragment is the
+# heading as written, the default for a new estate) or "github" (a slug, what the source itself
+# uses). decide_link_style sets it once per run and arm_estate_key records it in the estate's git
+# config as harness.linkstyle, which is where every later run and the levelling procedure read it.
+# STAGE is a temporary copy of the shipped set already converted to that style; it stays empty for
+# GitHub style, where a file is laid down as its source bytes.
+LINK_STYLE=""; STAGE=""
 # A shipped file carrying this exact self-declaration becomes user-owned after laydown. Reading the
 # marker from the file itself keeps ownership beside the content instead of adding another path
 # list that can drift; CONSTITUTION.md and AGENTS.md use it because setup deliberately personalises
@@ -612,6 +619,16 @@ src_of() {
 # by comparing an estate's copy with what it would lay down; compared with the raw source instead,
 # an untouched README would differ on every run and be quarantined and replaced each time.
 product_form() {  # $1 = estate-relative path -> the bytes it is laid down as, on stdout
+  # An Obsidian-style estate (#406) takes the file from the staged copy, where its section links
+  # have already been converted. Because the comparison in product_current reads this same form,
+  # an upgrade does not report a converted file as changed, and never lays GitHub slugs back.
+  if [ -n "$STAGE" ] && [ -f "$STAGE/$1" ]; then cat "$STAGE/$1"; else source_form "$1"; fi
+}
+
+# source_form <estate-relative path> — the file as the source ships it, with README's links
+# rewritten for the estate layout (see above). This is the laid-down form of a GitHub-style estate
+# and the input the staged copy is converted from.
+source_form() {
   if [ "$1" = "README.md" ]; then
     sed -E -e 's|\]\((<?)estate/|](\1|g' \
            -e 's|\[(`?)estate/|[\1|g' \
@@ -626,7 +643,146 @@ product_form() {  # $1 = estate-relative path -> the bytes it is laid down as, o
 # then rewritten in place, which keeps that mode.
 lay_product() {
   cp -p "$(src_of "$1")" "$TARGET/$1"
-  [ "$1" != "README.md" ] || product_form "$1" > "$TARGET/$1"
+  # With a staged copy every file's content comes from it (a file with no section link is the same
+  # bytes there); without one only README differs from its source.
+  if [ "$1" = "README.md" ] || [ -n "$STAGE" ]; then product_form "$1" > "$TARGET/$1"; fi
+}
+
+# ---- the estate's section-link style (#406) ----------------------------------------------------
+# PY — the Python that runs anchor-style.py. python3 unless HARNESS_PYTHON names another, which
+# is for a seat where `python3` is not the working interpreter. link_python says whether it exists.
+PY="${HARNESS_PYTHON:-python3}"
+link_python() { command -v "$PY" >/dev/null 2>&1; }
+
+# style_count <style> <file>... — how many section links anchor-style.py would rewrite to bring
+# the files to <style>; 0 means they are already wholly in that style. The script exits 1 when it
+# would rewrite anything, which is an answer here, not a failure, so its status is dropped.
+style_count() {
+  local sc_style="$1"; shift
+  { "$PY" "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to "$sc_style" --check "$@" 2>/dev/null || true; } \
+    | sed -n 's/^anchor-style: would convert \([0-9][0-9]*\) link.*/\1/p' | head -n 1
+}
+
+# decide_link_style — settle LINK_STYLE for this run, in this order, and say which rule decided:
+#   1. the style already recorded in the estate's git config: never asked again, never changed here;
+#   2. HARNESS_LINK_STYLE, for a scripted install that cannot answer a question;
+#   3. an estate installed before the style was recorded: read from its own AGENTS.md and
+#      CONSTITUTION.md together. One style throughout is taken as the estate's. A mix, or no
+#      section link to judge by, is put to the operator. Nothing existing is converted either way:
+#      the answer only decides the form of files this run lays down;
+#   4. a new estate: asked, Obsidian by default.
+# WITHOUT PYTHON the converter cannot run. An estate whose style is Obsidian then STOPS: laying
+# GitHub slugs into it, or writing "github" over its record, is the damage this function exists to
+# prevent. An established estate with no recorded style stops too, because its style cannot be
+# read without Python and it may be Obsidian; HARNESS_LINK_STYLE=github is how its operator says
+# it is not. Only a NEW estate goes ahead, in GitHub style, which is the source's own bytes.
+decide_link_style() {
+  [ "$RECONFIGURE" -eq 0 ] || return 0
+  local dl_recorded dl_gh dl_ob dl_default dl_answer dl_from="" dl_files=()
+  # A bad value is refused before any other work, not after the questions have been answered.
+  case "${HARNESS_LINK_STYLE:-}" in
+    obsidian|github|"") ;;
+    *) echo "install: HARNESS_LINK_STYLE must be obsidian or github, not '$HARNESS_LINK_STYLE'" >&2; exit 2 ;;
+  esac
+  dl_recorded="$(git -C "$TARGET" config --local harness.linkstyle 2>/dev/null || true)"
+  case "$dl_recorded" in
+    obsidian|github) LINK_STYLE="$dl_recorded"; dl_from="recorded in this estate's git config, harness.linkstyle" ;;
+    *) if [ -n "${HARNESS_LINK_STYLE:-}" ]; then LINK_STYLE="$HARNESS_LINK_STYLE"; dl_from="HARNESS_LINK_STYLE"; fi ;;
+  esac
+  if [ -n "$LINK_STYLE" ]; then
+    if [ "$LINK_STYLE" = "obsidian" ] && ! link_python; then
+      echo "install: this estate's section links are Obsidian style ($dl_from), and '$PY' is needed to lay" >&2
+      echo "  files down in that style but was not found. Nothing was changed. Put Python on PATH (or name it" >&2
+      echo "  with HARNESS_PYTHON) and run again." >&2
+      exit 1
+    fi
+    echo "Section links: $LINK_STYLE style ($dl_from)."
+    return 0
+  fi
+  if ! link_python; then
+    if [ "$ESTABLISHED" -eq 1 ]; then
+      echo "install: this estate's section-link style is not recorded, and '$PY' is needed to read it from" >&2
+      echo "  its files but was not found. Nothing was changed. Put Python on PATH (or name it with" >&2
+      echo "  HARNESS_PYTHON) and run again; or, if this estate's section links are GitHub slugs, say so" >&2
+      echo "  with HARNESS_LINK_STYLE=github." >&2
+      exit 1
+    fi
+    LINK_STYLE="github"
+    echo "NOTE: '$PY' not found, so section links stay in GitHub style (Obsidian style needs anchor-style.py)."
+    return 0
+  fi
+  if [ "$ESTABLISHED" -eq 1 ]; then
+    dl_gh=0; dl_ob=0
+    [ ! -f "$TARGET/AGENTS.md" ] || dl_files+=("$TARGET/AGENTS.md")
+    [ ! -f "$TARGET/CONSTITUTION.md" ] || dl_files+=("$TARGET/CONSTITUTION.md")
+    if [ "${#dl_files[@]}" -gt 0 ]; then
+      dl_gh="$(style_count github "${dl_files[@]}")"; dl_gh="${dl_gh:-0}"
+      dl_ob="$(style_count obsidian "${dl_files[@]}")"; dl_ob="${dl_ob:-0}"
+    fi
+    # dl_gh counts the links that are Obsidian-style today, dl_ob the GitHub-style ones.
+    if [ "$dl_gh" -gt 0 ] && [ "$dl_ob" -eq 0 ]; then
+      LINK_STYLE="obsidian"
+    elif [ "$dl_ob" -gt 0 ] && [ "$dl_gh" -eq 0 ]; then
+      LINK_STYLE="github"
+    fi
+    if [ -n "$LINK_STYLE" ]; then
+      echo "Section links: $LINK_STYLE style (read from this estate's AGENTS.md and CONSTITUTION.md)."
+      return 0
+    fi
+    if [ "$dl_gh" -eq 0 ]; then
+      # Neither file holds a section link, so there is nothing to read the style from.
+      dl_default="github"
+      echo "This estate's AGENTS.md and CONSTITUTION.md hold no section link to read its style from."
+    else
+      dl_default="github"; [ "$dl_gh" -le "$dl_ob" ] || dl_default="obsidian"
+      echo "This estate mixes section-link styles ($dl_gh Obsidian-style, $dl_ob GitHub-style in AGENTS.md and CONSTITUTION.md)."
+    fi
+    echo "Nothing existing is converted; the answer decides the form of files this run lays down."
+    dl_answer="$(ask "Section-link style for this estate (obsidian or github)" "$dl_default")"
+  else
+    dl_default="obsidian"
+    dl_answer="$(ask "Section-link style: obsidian (links name the heading as written; read in Obsidian) or github (slugs; read on GitHub or in VS Code)" "$dl_default")"
+  fi
+  case "$dl_answer" in
+    obsidian|github) LINK_STYLE="$dl_answer" ;;
+    *) LINK_STYLE="$dl_default"
+       echo "NOTE: '$dl_answer' is neither obsidian nor github; using $dl_default." ;;
+  esac
+  echo "Section links: $LINK_STYLE style."
+  return 0
+}
+
+# stage_products — for an Obsidian-style estate, build the shipped set once in a temporary folder
+# and convert its section links there. The converter has to see every file together, because a
+# link is rewritten from the headings of the file it points at. --history is passed so the template
+# ticket's older example entries are converted with the rest: they are shipped text, not a record.
+# Nothing in the source or the estate is touched; the folder is removed when the run ends.
+stage_products() {
+  [ "$LINK_STYLE" = "obsidian" ] || return 0
+  local sp_row sp_rel sp_out
+  STAGE="$(mktemp -d)"
+  trap 'rm -rf "$STAGE"' EXIT
+  while IFS= read -r sp_row; do
+    [ -n "$sp_row" ] || continue
+    sp_rel="${sp_row#estate/}"
+    # A tracked file missing from the source checkout is not staged. The run then fails where it
+    # always has, at the copy in lay_product, which is the failure an interrupted upgrade is
+    # written to survive; failing here instead would hide a broken source behind a staging error.
+    [ -f "$(src_of "$sp_rel")" ] || continue
+    mkdir -p "$(dirname "$STAGE/$sp_rel")"
+    source_form "$sp_rel" > "$STAGE/$sp_rel"
+  done <<< "$(derive_product_paths)"
+  # A fragment the converter cannot match is left as it was (exit 1), which is also what the source
+  # holds. A converter that did not finish is different: it prints no summary line, and the run
+  # stops before a half-converted set can be laid down.
+  sp_out="$("$PY" "$ESTATE_SRC/_harness/scripts/anchor-style.py" --to obsidian --history "$STAGE" 2>&1 || true)"
+  case "$sp_out" in
+    "anchor-style: converted "*) ;;
+    *) echo "install: converting the shipped files to Obsidian-style links failed; nothing was changed:" >&2
+       printf '%s\n' "$sp_out" | head -5 >&2
+       exit 1 ;;
+  esac
+  return 0
 }
 
 # product_current <estate-relative path> — does the estate's copy already hold the laid-down form?
@@ -1364,6 +1520,9 @@ upgrade_path() {
 # remoted TARGET (top), so this key can only ever land on a local-only estate.
 arm_estate_key() {
   git -C "$TARGET" config harness.estate true
+  # The estate's section-link style sits beside it (#406), so the next run reads it instead of
+  # asking or guessing. Empty only in reconfigure mode, which lays nothing down and decides nothing.
+  [ -z "$LINK_STYLE" ] || git -C "$TARGET" config harness.linkstyle "$LINK_STYLE"
   return 0
 }
 
@@ -1601,6 +1760,10 @@ main() {
   banner_reconfigure
   interview_board
   interview_models
+  # After the interviews, because it reads ESTABLISHED, and before any plan, because every
+  # comparison and every write below goes through the form it decides (#406).
+  decide_link_style
+  stage_products
   # THREE MODES, tested in this order because they are not siblings: reconfigure-only is decided
   # by WHERE the installer is running from and overrides everything (it has no source to work
   # from at all), --upgrade is asked for by name, and the create path is what happens otherwise.

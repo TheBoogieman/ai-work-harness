@@ -3,28 +3,38 @@
 
 GitHub and VS Code resolve a fragment only as a GitHub slug (`#42-durable-evidence-gate`);
 Obsidian resolves it only as the heading text (`#4.2%20Durable%20Evidence%20Gate`). An estate
-read mostly in Obsidian can convert its living documents with --to obsidian; a public copy is
-converted back with --to github. Optional: nothing in the harness requires either style.
+keeps one style, recorded by the installer in `git config harness.linkstyle` (#406): Obsidian
+style by default, because the fragment is then the heading as written; the public source keeps
+GitHub slugs. --to converts to a style; --to with --check says whether the files are in it.
 
 Usage:
-  anchor-style.py --to obsidian|github [--check] PATH...
+  anchor-style.py --to obsidian|github [--check] [--history] PATH...
 
-PATH is a Markdown file or a directory (searched recursively for *.md). Each relative link
+PATH is a Markdown file or a directory (searched recursively for *.md, skipping code checkouts
+under GitHub/, Audits/, Retrospectives/, Logs/, Dump/ and _retired/). Each relative link
 with a fragment is matched to a heading of its target file by heading text, then GitHub slug,
 then — for renumbered sections — the slug without its leading section number, if that is
 unique. Matched fragments are rewritten in the requested style; unmatched ones are left as
-they are and listed. --check writes nothing. Exit 0 when every fragment resolved, 1 when any
-did not, 2 on bad arguments.
+they are and listed. Exit 0 when every fragment resolved, 1 when any did not, 2 on bad
+arguments.
 
-Older Session Log entries are history and are never rewritten (#397): in a file with a
-"## Session Log" section, every entry but the newest is copied as it is and not reported, so a
-ticket file can be passed whole. Never pass other dated or append-only records (audits,
-retrospectives): the script edits what it is given.
+--check writes nothing and is the test for a style (#406): it also exits 1 when any link would
+be rewritten, and names each such file on an OTHER-STYLE line with its count, so an estate that
+has become mixed is found in one pass.
+
+Older Session Log entries are left alone by default (#397): in a file with a "## Session Log"
+section, every entry but the newest is copied as it is and not reported, so a ticket file can be
+passed whole. --history includes them (#406): converting a section link in an older entry is a
+repair of its form, which the caller records with a repair entry (CONSTITUTION §6). Never pass
+other dated or append-only records (audits, retrospectives): the script edits what it is given.
 
 Obsidian decodes a link the way decodeURI does, so an encoded reserved character (%2C for a
 comma, %3A for a colon, %26, %3F ...) never matches the heading again. An Obsidian fragment
-therefore keeps those characters raw and encodes only spaces and the like (#397; the same rule as
-ticket-files.py's encode).
+therefore keeps those characters raw and encodes only spaces and the like (#397). Characters
+outside ASCII are kept raw too, as ticket-files.py's encode keeps them in a path (#406). The two
+differ on one character on purpose: a "?" is kept raw here, because it is legal inside a
+fragment and decodeURI would leave %3F encoded, and is encoded there, because in a path it
+would start a query.
 """
 from __future__ import annotations
 
@@ -32,12 +42,16 @@ import argparse
 import re
 import sys
 from pathlib import Path
-from urllib.parse import quote, unquote
+from urllib.parse import unquote
 
 LINK_RE = re.compile(r"(?<!!)(\[[^\]]*\]\()(<?)([^)\s>#]*)#([^)\s>]+)(>?\))")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
-SKIP_DIRS = {".git", "Logs", "Dump", "_retired", ".ipynb_checkpoints", "node_modules"}
+# Folders a directory argument never descends into: bulk and generated files, the code checkouts
+# an estate keeps under GitHub/, and the dated reports that are never rewritten (#406). A file
+# named on the command line is always read, whatever folder it sits in.
+SKIP_DIRS = {".git", "Logs", "Dump", "_retired", ".ipynb_checkpoints", "node_modules",
+             "GitHub", "Audits", "Retrospectives"}
 
 
 def github_slug(text: str) -> str:
@@ -51,7 +65,10 @@ OBSIDIAN_SAFE = "-._~!$&'*+,;=:@/?"
 
 
 def obsidian_fragment(text: str) -> str:
-    return quote(text, safe=OBSIDIAN_SAFE)
+    # ASCII letters, digits and OBSIDIAN_SAFE stay; every other ASCII character (a space, a
+    # bracket, a backtick) is percent-encoded; a character outside ASCII is kept as written.
+    return "".join(c if (c.isascii() and c.isalnum()) or c in OBSIDIAN_SAFE or ord(c) > 127
+                   else "".join(f"%{b:02X}" for b in c.encode("utf-8")) for c in text)
 
 
 # A Session Log entry heading, in the strict form or an older one that opens with a date.
@@ -95,14 +112,15 @@ def resolve(fragment: str, headings: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
-def convert(path: Path, style: str, cache: dict, write: bool) -> tuple[int, list[str]]:
+def convert(path: Path, style: str, cache: dict, write: bool, with_history: bool = False) -> tuple[int, list[str]]:
     changed, unresolved, fenced, out = 0, [], False, []
     # newline="" on both the read and the write keeps each line's own ending byte for byte. The
     # default translation read CRLF as LF and, on Windows, wrote every LF back as CRLF, so a single
     # conversion rewrote the line endings of the whole document.
     with path.open(encoding="utf-8", newline="") as handle:
         text = handle.read()
-    history = history_lines(text.splitlines())
+    # with_history (--history) reads the older Session Log entries like any other line.
+    history = range(0) if with_history else history_lines(text.splitlines())
     for number, line in enumerate(text.splitlines(keepends=True), start=1):
         if number - 1 in history:
             out.append(line)
@@ -147,7 +165,9 @@ def markdown_files(paths: list[str]) -> list[Path]:
     files = []
     for p in map(Path, paths):
         if p.is_dir():
-            files += [f for f in sorted(p.rglob("*.md")) if not SKIP_DIRS & set(f.parts)]
+            # Judged on the path BELOW the folder given, so a folder that itself sits under a
+            # skipped name (a checkout under GitHub/) is still read when it is asked for.
+            files += [f for f in sorted(p.rglob("*.md")) if not SKIP_DIRS & set(f.relative_to(p).parts)]
         elif p.suffix.lower() == ".md" and p.is_file():
             files.append(p)
         else:
@@ -159,21 +179,31 @@ def markdown_files(paths: list[str]) -> list[Path]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Rewrite section links between GitHub and Obsidian styles.")
     parser.add_argument("--to", choices=["obsidian", "github"], required=True)
-    parser.add_argument("--check", action="store_true", help="report only; write nothing")
+    parser.add_argument("--check", action="store_true",
+                        help="write nothing; exit 1 when any link is unresolved or in the other style")
+    parser.add_argument("--history", action="store_true",
+                        help="include older Session Log entries (a repair of form; record it with a repair entry)")
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args()
     cache: dict[Path, list[str]] = {}
-    total, files_changed, unresolved = 0, 0, []
+    total, files_changed, unresolved, other = 0, 0, [], []
     for f in markdown_files(args.paths):
-        n, bad = convert(f.resolve(), args.to, cache, write=not args.check)
+        n, bad = convert(f.resolve(), args.to, cache, write=not args.check, with_history=args.history)
         total += n
         files_changed += bool(n)
         unresolved += bad
+        if n:
+            other.append(f"{f}: {n} link(s)")
     verb = "would convert" if args.check else "converted"
     print(f"anchor-style: {verb} {total} link(s) in {files_changed} file(s) to {args.to} style.")
+    # Under --check a link that would be rewritten is a file not yet in the asked style: name it
+    # and fail, so "is this estate all one style" has a yes-or-no answer.
+    if args.check:
+        for item in other:
+            print(f"OTHER-STYLE {item}")
     for item in unresolved:
         print(f"UNRESOLVED {item}")
-    return 1 if unresolved else 0
+    return 1 if unresolved or (args.check and total) else 0
 
 
 if __name__ == "__main__":

@@ -71,8 +71,9 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
 ### 6. Merge in a temporary copy
 - Build two scratch trees, base and new, with `git archive <commit> estate | tar -x` plus the root
   files. Bring both to the estate's conventions first, so the merge sees only real change:
-  - section-link style: `python3 <estate>/_harness/scripts/anchor-style.py --to <estate's style>`
-    over the scratch tree (an estate read in Obsidian uses `--to obsidian`);
+  - section-link style: read it with `git -C <estate> config harness.linkstyle`, then
+    `python3 <estate>/_harness/scripts/anchor-style.py --to <that style> --history` over each scratch
+    tree. No recorded style: the first upgrade records it, so run the dry-run first;
   - the template ticket's folder, file name and board key renamed to the estate's.
 - `cp <estate copy> merged; git merge-file --diff3 -L mine -L base -L upstream merged base new`.
   `--diff3` shows the base side of each conflict, which is what tells the estate's edit from upstream's.

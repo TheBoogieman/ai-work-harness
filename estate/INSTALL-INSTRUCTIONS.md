@@ -101,11 +101,30 @@ to `.github/hooks/harness.json`, deploys the agents, and runs the validator
 re-run finds nothing absent.
 (One flag changes that, and only if you type it: `--upgrade`, below. Every run
 that does not carry it behaves exactly as this paragraph describes.) It
-asks for your board key and model pins (Enter accepts each suggested default;
+asks for your board key, your model pins and the style of section links (Enter accepts each suggested default;
 `--dry-run` plans without touching anything **and asks nothing** — a run that
 creates no file can apply no answer — while `--yes` accepts every default). The
 agents deploy to `~/.copilot/agents`, where the Copilot harness reads user-level
-agents (override with `HARNESS_AGENT_DEPLOY_DIR`). After an install or an upgrade,
+agents (override with `HARNESS_AGENT_DEPLOY_DIR`).
+
+**Section-link style.** A link to a section can be written two ways, and an estate
+keeps one. `obsidian` (the default) writes the heading as it stands
+(`CONSTITUTION.md#4.2%20Durable%20Evidence%20Gate`): Obsidian follows it, and an
+agent can search for the heading text. `github` writes a slug
+(`CONSTITUTION.md#42-durable-evidence-gate`): GitHub and VS Code follow it. Choose
+`github` if you read the estate mostly in VS Code's preview. The answer is recorded
+in the estate's git config (`harness.linkstyle`), every file is laid down in it, and
+later upgrades keep it. A scripted install sets it with
+`HARNESS_LINK_STYLE=github` (or `obsidian`). Obsidian style needs `python3` at install and
+at every upgrade (name another interpreter with `HARNESS_PYTHON`). Without it a new estate is
+laid down in GitHub style; an upgrade stops without changing anything when the estate's style
+is Obsidian, or is not recorded yet (say `HARNESS_LINK_STYLE=github` if that estate's links
+are GitHub slugs). To change style later, set
+`git config harness.linkstyle <style>` and run
+`python3 _harness/scripts/anchor-style.py --to <style>` over your living documents.
+If you read the estate in Obsidian, also turn on **Settings → Editor → Strict line
+breaks**: the shipped files are wrapped at a fixed width, and without that setting
+Obsidian shows a line break at every wrap. After an install or an upgrade,
 run the one-line checks under "Host compatibility" in the Harness Guide: they
 show whether your host honours the model pins and gives the agents their tools. Finally, paste
 `AI-SETUP-PROMPT.md` into your AI assistant, working in the new estate: it is the **final
@@ -255,8 +274,19 @@ Re-running `install.sh` serves three different intents, each with its own home:
   `python3 _harness/scripts/mappings-index.py --write` once (its links now keep commas and
   ampersands raw, which Obsidian needs), `python3 _harness/scripts/parse-workbook.py --relink
   <extract folder>` for each extract under a ticket's `Dump/workbooks/` made before this
-  upgrade, and, in an estate read in Obsidian, `anchor-style.py --to obsidian` over your living
-  documents. It needs `python3`.
+  upgrade. It needs `python3`.
+
+  **After an upgrade that records the section-link style**: the first upgrade from an
+  earlier version reads the style from your `AGENTS.md` and `CONSTITUTION.md` and records it
+  (`git config harness.linkstyle`). Nothing you already have is converted. If the estate
+  had become mixed, the upgrade asks which style to keep; afterwards
+  `python3 _harness/scripts/anchor-style.py --to <style> --check AGENTS.md CONSTITUTION.md
+  README.md _agents "General AI-Knowledge" "General Human Knowledge" Tickets` lists the files
+  still in the other style, and the same command without `--check` converts them. Given a
+  folder, the script skips code checkouts under `GitHub/` and the `Audits/` and
+  `Retrospectives/` folders, which are dated reports and are never converted; do not name
+  those files to it yourself. A ticket file it changes needs a new Session Log entry
+  (CONSTITUTION §6).
 
   **After an upgrade that makes walkthroughs on request**: earlier versions wrote a
   walkthrough for every closed ticket. Now the closer writes one when you ask

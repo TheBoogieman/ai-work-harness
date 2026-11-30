@@ -67,6 +67,21 @@ as_round_trip() {
     "renumbered link now carries its true number)"
 }
 
+# [anchor-style-check-style] (#406) --check is the test for a style: on a file wholly in the other
+#   style it exits 1 and names the file; on a file in the asked style it exits 0. Before #406 it
+#   exited 0 either way, so a mixed estate could not be found. Runs after the round trip, when the
+#   file is back in GitHub slugs.
+as_check_style() {
+  local out rc
+  set +e; out=$("$AS_PY" "$AS_HELPER" --to obsidian --check "$AS_ROOT/pointer.md" 2>&1); rc=$?; set -e
+  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 3 link' \
+    || { echo "BUG [anchor-style-check-style]: a GitHub-style file passed --to obsidian --check (rc=$rc):"; \
+         echo "$out"; exit 1; }
+  "$AS_PY" "$AS_HELPER" --to github --check "$AS_ROOT/pointer.md" >/dev/null \
+    || { echo "BUG [anchor-style-check-style]: a GitHub-style file failed --to github --check"; exit 1; }
+  echo "  ok [anchor-style-check-style] — --check fails on the other style and names the file"
+}
+
 # 3. --check on a fragment no heading matches lists it as UNRESOLVED, exits 1 and writes nothing.
 as_check_unresolved() {
   local out rc before
@@ -88,7 +103,8 @@ as_check_unresolved() {
 as_reserved_and_history() {
   local dir="$AS_ROOT/t" before
   mkdir -p "$dir"
-  printf '# Note\n\n## Join grain, recency: and ties / why\n\ntext\n' > "$dir/note.md"
+  printf '# Note\n\n## Join grain, recency: and ties / why\n\ntext\n\n## Café — rules\n' > "$dir/note.md"
+  printf '# U\n\n- [cafe](note.md#café--rules)\n' > "$dir/u.md"
   printf '# T\n\n- [grain](note.md#join-grain-recency-and-ties--why)\n\n## Session Log\n\n## 20260101000000 - old\n- [old](note.md#join-grain-recency-and-ties--why)\n\n## 20260102000000 - newest\n- [new](note.md#join-grain-recency-and-ties--why)\n' > "$dir/t.md"
   before=$(sed -n '/^## 20260101000000/,/^## 20260102000000/p' "$dir/t.md")
   "$AS_PY" "$AS_HELPER" --to obsidian "$dir/t.md" >/dev/null
@@ -96,15 +112,49 @@ as_reserved_and_history() {
     && [ "$(sed -n '/^## 20260101000000/,/^## 20260102000000/p' "$dir/t.md")" = "$before" ] \
     || { echo "BUG [anchor-style-reserved-history]: reserved characters were encoded, or an older" \
            "Session Log entry was rewritten:"; cat "$dir/t.md"; exit 1; }
+  # (#406) Characters outside ASCII stay raw, as ticket-files.py keeps them in a path: encoded,
+  # the link would not match what that script and a person write for the same heading.
+  "$AS_PY" "$AS_HELPER" --to obsidian "$dir/u.md" >/dev/null
+  grep -qF '](note.md#Café%20—%20rules)' "$dir/u.md" \
+    || { echo "BUG [anchor-style-reserved-history]: a heading with characters outside ASCII was" \
+           "percent-encoded:"; cat "$dir/u.md"; exit 1; }
+  # (#406) --history converts the older entry too: a repair of its form, asked for by name.
+  "$AS_PY" "$AS_HELPER" --to obsidian --history "$dir/t.md" >/dev/null
+  [ "$(grep -c '](note.md#Join%20grain,%20recency:%20and%20ties%20/%20why)' "$dir/t.md")" -eq 3 ] \
+    || { echo "BUG [anchor-style-reserved-history]: --history did not convert the older entry:"; \
+         cat "$dir/t.md"; exit 1; }
   echo "  ok [anchor-style-reserved-history] — commas, colons and slashes stay raw in an Obsidian" \
-    "fragment; older Session Log entries are left as written, the newest is converted"
+    "fragment; older Session Log entries are left as written unless --history asks, the newest is converted"
+}
+
+# [anchor-style-skips] (#406) Given a folder, the converter never descends into the code checkouts
+#   an estate keeps under GitHub/ or into Audits/ and Retrospectives/, which are dated reports. The
+#   install document tells an operator to pass whole folders on that promise. A file named on the
+#   command line is still read. Red on a converter without those names in its skip list.
+as_skips() {
+  local dir="$AS_ROOT/s" n
+  mkdir -p "$dir/GitHub/repo" "$dir/General/Audits" "$dir/General/Retrospectives" "$dir/General/Notes"
+  printf '# Rules\n\n## 4.2 Durable Evidence Gate\n' > "$dir/rules.md"
+  for n in GitHub/repo General/Audits General/Retrospectives General/Notes; do
+    printf '# N\n\n- [gate](%s#42-durable-evidence-gate)\n' \
+      "$(printf '%s' "$n" | sed 's|[^/]*|..|g')/rules.md" > "$dir/$n/n.md"
+  done
+  "$AS_PY" "$AS_HELPER" --to obsidian "$dir" >/dev/null
+  grep -qF '#4.2%20Durable%20Evidence%20Gate' "$dir/General/Notes/n.md" \
+    && [ "$(cat "$dir/GitHub/repo/n.md" "$dir/General/Audits/n.md" "$dir/General/Retrospectives/n.md" \
+            | grep -cF '#42-durable-evidence-gate')" -eq 3 ] \
+    || { echo "BUG [anchor-style-skips]: a folder run rewrote a code checkout, an audit or a" \
+           "retrospective, or skipped an ordinary note:"; grep -r 'rules.md#' "$dir"; exit 1; }
+  echo "  ok [anchor-style-skips] — a folder run leaves GitHub/, Audits/ and Retrospectives/ alone"
 }
 
 case_anchor_style() {
   as_fixture
   as_to_obsidian
   as_round_trip
+  as_check_style
   as_check_unresolved
   as_reserved_and_history
+  as_skips
   rm -rf "$AS_ROOT"
 }

@@ -52,7 +52,7 @@ Work/                                        [git root · local-only · whitelis
 │       ├── parse-workbook.py                human-run · Mappings/ workbook → ticket Dump/workbooks/ (INDEX linking every file, version history, sheet CSVs, changes-<V>) · --relink refreshes an older extract's links without its workbook · needs openpyxl · CONSTITUTION §10
 │       ├── mappings-index.py                human-run │ doc-writer · Mappings/ + pipeline pages' workbooks lists → Work Map/Mappings.md (versions, owning page, two gap lists) · writes nothing in Mappings/ · CONSTITUTION §10
 │       ├── audit-inventory.py               ← estate-auditor │ human-run · read-only inventory: ticket staleness, PRs, walkthroughs, broken #anchors, pipeline-page sections · CONSTITUTION §15
-│       ├── anchor-style.py                  human-run · rewrites section links between GitHub slugs and Obsidian heading text · never rewrites an older Session Log entry · --check reports unresolved links
+│       ├── anchor-style.py                  human-run · rewrites section links between GitHub slugs and Obsidian heading text, to the estate's recorded style · older Session Log entries only with --history · --check fails on an unresolved link or one in the other style
 │       ├── harness-housekeeping.sh          human-run · git gc + size report · never touches records
 │       └── harness-drill.sh                 human-run · rehearse restore/bundle/undo · read-only toward the estate
 │

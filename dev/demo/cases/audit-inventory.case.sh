@@ -77,8 +77,10 @@ AIMD
     > "$AI_ROOT/Tickets/202601D-PROJ-4/202601D-PROJ-4.md"
   # Root documents: one dead relative link in README.md, one live link in AGENTS.md.
   printf '# Readme\n[Install](missing-install.md) and [Rules](CONSTITUTION.md)\n' > "$AI_ROOT/README.md"
-  printf '# Agents\n[Rules](CONSTITUTION.md#rules)\n' > "$AI_ROOT/AGENTS.md"
-  printf '# Constitution\n\n## Rules\n' > "$AI_ROOT/CONSTITUTION.md"
+  # The second link is Obsidian style to a heading that holds inline code (#406): anchor-style.py
+  # writes the heading with its backticks, so the inventory must know it in that spelling too.
+  printf '# Agents\n[Rules](CONSTITUTION.md#rules)\n[Flag](CONSTITUTION.md#The%%20%%60--now%%60%%20flag)\n' > "$AI_ROOT/AGENTS.md"
+  printf '# Constitution\n\n## Rules\n\n## The `--now` flag\n' > "$AI_ROOT/CONSTITUTION.md"
   # Audits: the dated estate audit, and a LATER dated note that is not an audit (a handoff).
   mkdir -p "$AI_ROOT/General Human Knowledge/Audits" "$AI_ROOT/General AI-Knowledge"
   printf '# Audit\nWork commit audited: `abc1234`\n' \
@@ -144,6 +146,8 @@ readme = docs.get("README.md", {})
 agents = docs.get("AGENTS.md", {})
 check("inventory-root-links", any("missing-install.md" in b for b in readme.get("broken_links", [])),
       "a dead link in a root document was not listed (broken_links=%r)" % readme.get("broken_links"))
+check("inventory-anchor-inline-code", agents.get("broken_anchors", ["?"]) == [],
+      "an Obsidian-style link to a heading with inline code was listed as broken (%r)" % agents.get("broken_anchors"))
 check("inventory-root-links-live", agents.get("broken_links", ["?"]) == [],
       "a live root-document link was listed as broken (%r)" % agents.get("broken_links"))
 latest = inv.get("audits", {}).get("latest_report") or ""

@@ -95,12 +95,17 @@ def anchors_of(path: Path, cache: dict[Path, set[str]]) -> set[str]:
             return cache[path]
         found = set()
         # Heading slugs keep inline-code text, as GitHub does.
-        for line in prose_lines(text, keep_code=True):
+        for line, raw in zip(prose_lines(text, keep_code=True), text.splitlines()):
             match = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
             if match:
                 found.add(slug(match.group(1)))
                 # Obsidian-style fragments (anchor-style.py --to obsidian) are the heading text itself.
                 found.add(match.group(1).strip().lower())
+                # anchor-style.py writes that text with its backticks, where the line above has them
+                # stripped, so a heading holding inline code is known in both spellings (#406).
+                as_written = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", raw)
+                if as_written:
+                    found.add(as_written.group(1).strip().lower())
         cache[path] = found
     return cache[path]
 

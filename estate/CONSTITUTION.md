@@ -635,6 +635,18 @@ or a comment, and an index entry without a link are not links. Obsidian decodes 
 `decodeURI` does, so writers keep reserved characters (`,` `&` `:` `;` `=` `+` `@` `$`) raw in
 a destination or a section fragment; `ticket-files.py`'s `encode` is the shared rule.
 
+**Section links.** An estate writes every section link (`file.md#fragment`) in one
+style, chosen at install and recorded in `git config harness.linkstyle`. `obsidian`,
+the default, uses the heading as written (`#4.2%20Durable%20Evidence%20Gate`), so
+an agent finds the section by searching for the heading and Obsidian jumps to it.
+`github` uses the slug (`#42-durable-evidence-gate`), which GitHub and VS Code
+resolve. The installer and the upgrade lay files down in the recorded style.
+`anchor-style.py --to <style> --check <files>` says whether files are in it, and
+without `--check` converts them. A section link in the other style inside an
+older Session Log entry is a problem of form: `--history` converts those too,
+and the repair is recorded as [§6](#6-session-logging-convention) says. Audits,
+retrospectives and other dated reports are never converted.
+
 ---
 
 ## 7. AI Memory Convention

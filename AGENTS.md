@@ -68,7 +68,7 @@ Before any remote call:
    Markdown with `%20` for spaces inside the estate; outside it, every PR, branch,
    run, tracker issue or comment, wiki page or DAG with a web address is a masked
    link, `[PR #951](<address>)`, never a bare address or an unlinked number
-   (§6.1 Links). Every estate file a ticket names is linked, and every file you
+   (§6.1 Links); never inside a Session Log entry's title, which names it in plain text (§6). Every estate file a ticket names is linked, and every file you
    create for a ticket is linked from it before you finish; the entry helper links
    prompts, outputs and reviews by itself, and every other retained file of the
    ticket folder under its Ticket files section (§6.1 Links). Section links are in the estate's one style, which

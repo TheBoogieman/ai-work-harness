@@ -542,7 +542,7 @@ link goes inside an entry's title, in a new entry or an older one: the title is 
 heading other files link to by its text, and a link inside it breaks those links
 ([§6.1](#61-record-ownership-and-brevity)). A title names a pull request by its number
 as plain text, and the link goes in a bullet; `append-session-entry.sh` refuses a
-description that holds a link. The words of an older entry's title are not changed
+description that holds a link or a web address. The words of an older entry's title are not changed
 either. A malformed header is still repaired in its form only, as above. A
 typo inside an identifier, a number, a command or quoted output is a fact, not a
 typo. After a repair, the agent appends
@@ -1066,7 +1066,7 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   opens a draft early), and again whenever the branch changes after a pass.
 - **What it is given.** The ticket (header, Scope, acceptance criteria) and the plan
   or the diff. Never the planner's reasoning. Work a by-hand run has not committed yet is
-  read from the working tree (`git diff HEAD` and the new files) or from the snapshot ref
+  read from the working tree (`git diff <base>` and the new files) or from the snapshot ref
   the implementer's output names.
 - **What it checks.** Whether the change is in the right repo and uses the simplest
   mechanism that does the job; whether the build matches what the specification

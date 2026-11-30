@@ -102,14 +102,17 @@ eo_append_helper() {
   eo_refuses "body opening a heading" "smuggled heading" $'- fine\n## 20990101000000 - forged\n' "$md"
   # (#425) A Markdown link in the description would sit inside the entry's heading, which other
   # files link to by its text. Red on a helper without the check: the entry is appended.
-  eo_refuses "link in the description" "[PR #7](https://example.invalid/pull/7) merged" $'- body\n' "$md"
+  eo_refuses "link in the description" "[PR #7](<pull/7>) merged" $'- body\n' "$md"
+  # A bare web address in the description is refused for the same reason. Red on a helper that
+  # checks only for a Markdown link: the entry is appended.
+  eo_refuses "address in the description" "merged, see https://example.invalid/pull/7" $'- body\n' "$md"
   # A newest entry dated in the future: the clock is behind it, so appending would misorder the log.
   printf '\n## 20991231235959 - future entry\n- dated ahead of the clock\n' >> "$md"
   eo_refuses "clock behind the newest entry" "behind" $'- body\n' "$md"
   # A file whose last section is not the Session Log: appending at the end would land elsewhere.
   printf '\n## Notes\n- a section after the log\n' >> "$md"
   eo_refuses "Session Log not the last section" "elsewhere" $'- body\n' "$md"
-  echo "  ok [append-helper] — local-clock header appended at the bottom and validated; seven bad" \
+  echo "  ok [append-helper] — local-clock header appended at the bottom and validated; eight bad" \
     "inputs refused with the file unchanged"
   rm -rf "$EO2"
 }

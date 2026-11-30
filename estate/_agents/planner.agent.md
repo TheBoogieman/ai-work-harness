@@ -187,8 +187,8 @@ autonomous run you start it yourself, or the `orchestrator` does when it runs yo
    in which repo and files, by what mechanism). Give it no argument for the plan.
    A plan that is one small correction needs no design check.
 2. **Review, after implementation and before the PR.** The `reviewer` gets the
-   ticket path and the branch or diff; in a by-hand run, where nothing is committed yet,
-   say so and name the implementer's snapshot ref. When the repo opens a draft PR early (its
+   ticket path and the branch or diff; in a by-hand run, where some or all of the work is
+   not committed yet, say so and name the implementer's snapshot ref. When the repo opens a draft PR early (its
    own rules ask for a test seen failing in CI, say), the review comes before the
    PR is marked ready. It runs again whenever the branch changes after it passed.
 3. **Answer every blocking finding by its number**, in the next implementer

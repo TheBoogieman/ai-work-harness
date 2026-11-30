@@ -77,10 +77,13 @@ sp_validator_fix_line() {
 SP_BUDGET_AGENTS=2800 SP_BUDGET_PLANNER=3200 SP_BUDGET_DEFAULT=1400 SP_BUDGET_ROW=4000
 SP_GAK="estate/General AI-Knowledge"
 sp_start_budget() {
-  local out
-  out=$("${HARNESS_TEST_PYTHON:-python3}" - "$SP_CON" AGENTS.md \
-        "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" \
-        "$SP_GAK/_index.md" "$SP_GAK/Work Map/_index.md" "$SP_GAK/Skills/_index.md" <<'PY'
+  local out sp_check
+  # The Python is written to a file and then run. It is NOT a here-document inside $( ... ): the
+  # bash 3.2 that macOS ships cannot parse a backtick or an unpaired quote in a here-document
+  # there, and the whole case file then fails to load (#433). Python's -I keeps the temporary
+  # folder off its import path, so nothing planted beside the script is ever imported.
+  sp_check=$(mktemp)
+  cat > "$sp_check" <<'PY'
 import re, sys
 constitution, agents = (open(path, encoding="utf-8").read() for path in sys.argv[1:3])
 budget_agents, budget_planner, budget_default, budget_row = map(int, sys.argv[3:7])
@@ -121,7 +124,11 @@ if rows < 10:
     problems.append(f"only {rows} reading-list rows with a start column were found in AGENTS.md")
 print("\n".join(problems))
 PY
-  ) || { echo "BUG [section-pointers-start-budget]: the count could not be made"; exit 1; }
+  out=$("${HARNESS_TEST_PYTHON:-python3}" -I "$sp_check" "$SP_CON" AGENTS.md \
+        "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" \
+        "$SP_GAK/_index.md" "$SP_GAK/Work Map/_index.md" "$SP_GAK/Skills/_index.md") \
+    || { rm -f "$sp_check"; echo "BUG [section-pointers-start-budget]: the count could not be made"; exit 1; }
+  rm -f "$sp_check"
   [ -z "$out" ] \
     || { echo "BUG [section-pointers-start-budget]: what an agent reads before it starts has grown:"; \
          printf '  %s\n' "$out"; \

@@ -517,9 +517,12 @@ class WorkMapTests(unittest.TestCase):
 
 
     # [work-map-external-links] (#368) A web address left in prose and a pull request named by
-    # number without a link are each one NOTE per file with a count. Linked labels, code, the
-    # frontmatter and every Session Log entry but the newest are ignored, and an autolink still
-    # counts as bare. Red on a helper without check_external_links: neither code ever appears.
+    # number without a link are each one NOTE per file with a count. Linked labels, code and the
+    # frontmatter are ignored, and an autolink still counts as bare. Red on a helper without
+    # check_external_links: neither code ever appears.
+    # (#410) The same two in OLDER Session Log entries are one estate-wide note with counts, or one
+    # note per ticket and pattern with --history; repaired, they are gone. Red on a helper that
+    # blanks older entries: OLDER_ENTRY_LINKS never appears.
     def test_external_links_bare_and_unlinked_pr(self):
         log = ("\n## Session Log\n## 20260101120000 - Old entry\n- Merged PR #1, see https://old.invalid\n"
                "## 20260102120000 - New entry\n- Opened PR #2 at https://new.invalid/pr/2\n"
@@ -532,13 +535,27 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(set(found), {(TICKET, "BARE_URL"), (TICKET, "UNLINKED_PR"),
                                       (f"{GAK}/Topic/Note One.md", "BARE_URL"),
                                       (f"{GAK}/Topic/Note One.md", "UNLINKED_PR")})
-        # Only the newest entry counts: one bare address and one PR, both on its first bullet.
+        # The per-file notes count the newest entry only: one bare address and one PR, both on its
+        # first bullet.
         self.assertTrue(found[(TICKET, "BARE_URL")]["message"].startswith("1 "))
         self.assertTrue(found[(TICKET, "UNLINKED_PR")]["message"].startswith("1 "))
         self.assertEqual(found[(TICKET, "UNLINKED_PR")]["line"], 23)
-        # Masked, the same references are clean, and --strict passes again.
+        # The older entry's pair is one estate-wide note with both counts and the file count.
+        older = [item for item in report["findings"] if item["code"] == "OLDER_ENTRY_LINKS"]
+        self.assertEqual([item["path"] for item in older], ["Tickets"])
+        self.assertTrue(older[0]["message"].startswith("1 bare web address(es) and 1 unlinked"), older[0]["message"])
+        self.assertIn("of 1 ticket file(s)", older[0]["message"])
+        # --history names the ticket and the line of the older entry instead of the one count.
+        _, listed = self.run_check("--history")
+        per_ticket = {item["code"]: item for item in listed["findings"] if item["code"].endswith("_OLDER")}
+        self.assertEqual(set(per_ticket), {"BARE_URL_OLDER", "UNLINKED_PR_OLDER"})
+        self.assertEqual({item["path"] for item in per_ticket.values()}, {TICKET})
+        self.assertEqual(per_ticket["UNLINKED_PR_OLDER"]["line"], 21)
+        self.assertNotIn("OLDER_ENTRY_LINKS", self.codes(listed))
+        # Masked, the same references are clean, the older entry's included, and --strict passes again.
         self.put(TICKET, FM_ORDERS + TICKET_BODY + log.replace(
-            "Opened PR #2 at https://new.invalid/pr/2", "Opened [PR #2](https://new.invalid/pr/2)"))
+            "Opened PR #2 at https://new.invalid/pr/2", "Opened [PR #2](https://new.invalid/pr/2)").replace(
+            "Merged PR #1, see https://old.invalid", "Merged [PR #1](https://old.invalid)"))
         self.put(f"{GAK}/Topic/Note One.md", "# Note\nSee [the page](https://auto.invalid) and [PR #5](https://x.invalid).\n")
         exit_code, report = self.run_check("--strict")
         self.assertEqual(exit_code, 0, report["findings"])

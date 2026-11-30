@@ -30,8 +30,8 @@ Frontmatter: a leading YAML block (Obsidian properties) is read in the plain
 subset Obsidian writes, block or flow lists. repos (repo card file names) is
 expected on ticket primaries, walkthroughs, repo cards, pipeline pages and Repo
 Workflows runbooks; pipelines (pipeline page slugs) is optional except on a
-pipeline page, which lists its own slug (a sibling page in a pipeline folder lists the folder's
-name). workbooks (file names in Mappings/) is
+pipeline page, which lists its own slug (a sibling page in a pipeline's folder lists that
+pipeline). workbooks (file names in Mappings/) is
 optional and read on pipeline pages only (#385): a value that names no file there
 is MISSING_WORKBOOK, and the workbooks no page names are one UNLINKED_WORKBOOK
 note with a count. Nothing in Mappings/ is ever opened. Every value must name an existing Work
@@ -81,16 +81,17 @@ next entry adds the line. A non-Markdown file in either knowledge tree (an image
 licence) that no note the root indexes reach links is an ORPHAN_FILE note, as an unreached note is
 an ORPHAN_NOTE; only its name is read.
 
-Pipeline folders (#427): a pipeline's home stays Work Map/Pipelines/<pipeline>.md, the path every
-ticket and page already links, and its longer sections live in sibling pages in a folder of the
-same name beside it (Pipelines/<pipeline>/dependency-chain.md, deploy-and-validate.md,
-observations.md). A home with no folder is a page not split yet and is read as before, so an
-estate splits one page at a time. A sibling page carries the same frontmatter as its home and
-lists the folder's name in pipelines. A home that has its folder and still runs over
-PIPELINE_HOME_WORDS words is a PIPELINE_HOME_LONG note: the folder exists so the home stays short
-enough to read whole. An Identity card of more than IDENTITY_CARD_LINES non-empty lines is an
-IDENTITY_CARD_LONG note with or without a folder. A sibling the home does not link is already an
-ORPHAN_NOTE.
+Pipeline folders (#427, #435): a pipeline's home stays Work Map/Pipelines/<pipeline>.md, the path
+every ticket and page already links, and its longer sections live in sibling pages in the folder
+Pipelines/<pipeline>_PAGES/ beside it. The suffix tells the folder from its home at a glance. The
+folder holds any number of pages under any names (dependency-chain.md, deploy-and-validate.md and
+observations.md are the usual ones). A home with no folder is a page not split yet and is read as
+before, so an estate splits one page at a time. A sibling page carries the same frontmatter as its
+home and lists that pipeline in pipelines; a page under Pipelines/ in a folder of any other name
+belongs to no pipeline and is a FRONTMATTER_MISMATCH that says so. A sibling the home does not
+link is already an ORPHAN_NOTE. No page is measured: the size of a home or of its Identity card
+is not a finding (#435 removed PIPELINE_HOME_LONG and IDENTITY_CARD_LONG, a budget that was never
+measured and that flagged pages with nothing left to move).
 
 Skill links (#430): an agent that arrives through the Work Map follows the links of the page it is
 on, so a skill no page links is read only by an agent that opens the skills index. A
@@ -134,16 +135,11 @@ FRONTMATTER_MESSAGES = {
 }
 
 
-# A pipeline home that has its folder of sibling pages is meant to be read whole at pickup (#427);
-# past this many words it is noted, so detail moves to the sibling pages. The Identity card limit is the one the
-# Doc-Pipeline-Home skill already states for the card.
-PIPELINE_HOME_WORDS = 1200
-IDENTITY_CARD_LINES = 25
+# The folder that holds a pipeline's sibling pages is its home's name plus this suffix (#435):
+# Pipelines/orders-load.md and Pipelines/orders-load_PAGES/. Without the suffix the folder and the
+# home had the same name, and one was easy to take for the other.
+PIPELINE_PAGES_SUFFIX = "_PAGES"
 PIPELINE_MESSAGES = {
-    "PIPELINE_HOME_LONG": "{n} words in a pipeline home, over the {limit}-word budget; move detail into its "
-                          "sibling pages (Doc-Pipeline-Home skill).",
-    "IDENTITY_CARD_LONG": "{n} non-empty lines in the Identity card, over {limit}; push detail into sections "
-                          "(Doc-Pipeline-Home skill).",
     "REPO_SKILL_UNLINKED": "This repo card does not link its repo skill; add a Skill row that links it.",
     "PIPELINE_SKILL_UNLINKED": "No pipeline page links this pipeline skill; add it to the Skills for this "
                                "pipeline list of each page it serves.",
@@ -614,8 +610,10 @@ class Observer:
                              (self.root / GHK / "Repo Workflows", "runbook")):
             if path.parent == folder:
                 return name
-        # A pipeline's folder (#427), Pipelines/<pipeline>/, holds the sibling pages of the home
-        # Pipelines/<pipeline>.md: every Markdown file in it, at any depth, is a part of that pipeline.
+        # A pipeline's folder (#427, #435), Pipelines/<pipeline>_PAGES/, holds the sibling pages of the
+        # home Pipelines/<pipeline>.md: every Markdown file in it, at any depth, is a part of that
+        # pipeline. A page in a folder of another name is still this kind, so that check_frontmatter
+        # can say its folder is misnamed instead of leaving it unread.
         if path.is_relative_to(self.map_dir / "Pipelines"):
             return "pipeline-part"
         return None
@@ -656,10 +654,18 @@ class Observer:
                 self.note("FRONTMATTER_MISMATCH", path, "repos does not list this repo card's own name.", 1)
             elif kind == "pipeline" and path.stem not in (properties.get("pipelines") or []):
                 self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list this pipeline page's own slug.", 1)
-            elif (kind == "pipeline-part" and path.relative_to(self.map_dir / "Pipelines").parts[0]
-                  not in (properties.get("pipelines") or [])):
-                # A sibling page belongs to its folder's pipeline, so views that filter by pipeline find it.
-                self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list the pipeline folder this page is in.", 1)
+            elif kind == "pipeline-part":
+                # A sibling page belongs to its folder's pipeline, so views that filter by pipeline
+                # find it. The pipeline is the folder's name without the _PAGES suffix (#435); a
+                # folder without the suffix names no pipeline, and the note says what to rename.
+                folder = path.relative_to(self.map_dir / "Pipelines").parts[0]
+                if not folder.endswith(PIPELINE_PAGES_SUFFIX) or folder == PIPELINE_PAGES_SUFFIX:
+                    self.note("FRONTMATTER_MISMATCH", path,
+                              "this page's folder under Pipelines/ is not named <pipeline>" + PIPELINE_PAGES_SUFFIX
+                              + "; rename the folder and the links into it.", 1)
+                elif folder[:-len(PIPELINE_PAGES_SUFFIX)] not in (properties.get("pipelines") or []):
+                    self.note("FRONTMATTER_MISMATCH", path,
+                              "pipelines does not list the pipeline whose folder this page is in.", 1)
         # A walkthrough is compared with its ticket's frontmatter, so it runs once every file is read.
         for path in sorted(self.documents):
             mine = found.get(path)
@@ -824,32 +830,6 @@ class Observer:
             if seen:
                 self.note("UNLINKED_FILE", path, FILE_MESSAGE.format(n=len(seen)), min(seen.values()))
 
-    def check_pipeline_pages(self):
-        """Note a pipeline home that has outgrown what an agent reads at pickup (#427). The words
-        of a home that has its folder of sibling pages are counted from the raw text after the
-        frontmatter; a page with no folder is not counted, because its long sections have nowhere
-        else to go until it is split. The Identity card is counted either way: every non-empty
-        line between its heading and the next section heading."""
-        for path in sorted(self.documents):
-            if self.kind(path) != "pipeline":
-                continue
-            body = without_frontmatter(self.raw.get(path, ""))
-            # Split means a sibling page exists: an empty folder of the same name has moved nothing.
-            if any(part.parent == path.with_suffix("") for part in self.documents):
-                words = len(body.split())
-                if words > PIPELINE_HOME_WORDS:
-                    self.note("PIPELINE_HOME_LONG", path,
-                              PIPELINE_MESSAGES["PIPELINE_HOME_LONG"].format(n=words, limit=PIPELINE_HOME_WORDS), 1)
-            card = re.search(r"^##[ \t]+Identity card[ \t#]*$", body, re.M)
-            if card:
-                following = re.search(r"^##[ \t]", body[card.end():], re.M)
-                section = body[card.end():card.end() + following.start()] if following else body[card.end():]
-                lines = sum(1 for line in section.split("\n") if line.strip())
-                if lines > IDENTITY_CARD_LINES:
-                    self.note("IDENTITY_CARD_LONG", path,
-                              PIPELINE_MESSAGES["IDENTITY_CARD_LONG"].format(n=lines, limit=IDENTITY_CARD_LINES),
-                              body.count("\n", 0, card.start()) + 1)
-
     def check_skill_links(self):
         """Note a repo or pipeline skill that the page routing to it does not link (#430). It runs
         after every link has been resolved, because it reads self.targets. A Repo-<name> skill is
@@ -931,7 +911,6 @@ class Observer:
         self.check_file_mentions()
         self.check_ticket_files()
         self.check_workbooks()
-        self.check_pipeline_pages()
         for path, text in sorted(self.documents.items()):
             self.edges[path] = set()
             for line, target, estate_relative in routes(text):

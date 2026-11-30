@@ -14,7 +14,7 @@ as_fixture() {
   AS_PY="${HARNESS_TEST_PYTHON:-python3}"
   AS_HELPER="${HARNESS_ANCHOR_STYLE:-$PWD/estate/_harness/scripts/anchor-style.py}"
   [ -f "$AS_HELPER" ] || { echo "BUG [anchor-style-present]: the helper is absent ($AS_HELPER)"; exit 1; }
-  printf '# Rules\n\n## Contents\n\n## 4.2 Durable Evidence Gate\n\ntext\n' > "$AS_ROOT/rules.md"
+  printf '# Rules\n\n## Contents\n\n## 4.2 Durable Evidence Gate\n\n## C#\n\ntext\n' > "$AS_ROOT/rules.md"
   # One link per rule: a numbered heading, a plain one, a renumbered link whose old number is gone,
   # an inline-code span and a fenced block that must both stay untouched.
   cat > "$AS_ROOT/pointer.md" <<'ASMD'
@@ -25,6 +25,7 @@ as_fixture() {
 - [renumbered](rules.md#7-durable-evidence-gate)
 - code: `[gate](rules.md#42-durable-evidence-gate)`
 - [`gate` in code](rules.md#contents)
+- [csharp](rules.md#c)
 
 ```text
 [gate](rules.md#42-durable-evidence-gate)
@@ -47,6 +48,9 @@ as_to_obsidian() {
   printf '%s\n' "$out" | grep -qF -- '- [renumbered](rules.md#4.2%20Durable%20Evidence%20Gate)' \
     || { echo "BUG [anchor-style-renumbered]: a link to a renumbered section was not followed by" \
            "its words:"; echo "$out"; exit 1; }
+  # A heading ending in "#" keeps it: "## C#" is C#, not C (#437).
+  printf '%s\n' "$out" | grep -qF -- '- [csharp](rules.md#C%23)' \
+    || { echo "BUG [anchor-style-closing-hash]: a heading ending in # lost it:"; echo "$out"; exit 1; }
   # A link whose label holds inline code is a real link and is converted (#437).
   printf '%s\n' "$out" | grep -qF -- '- [`gate` in code](rules.md#Contents)' \
     || { echo "BUG [anchor-style-code-label]: a link whose label holds inline code was not" \
@@ -79,7 +83,7 @@ as_round_trip() {
 as_check_style() {
   local out rc
   set +e; out=$("$AS_PY" "$AS_HELPER" --to obsidian --check "$AS_ROOT/pointer.md" 2>&1); rc=$?; set -e
-  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 4 link' \
+  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 5 link' \
     || { echo "BUG [anchor-style-check-style]: a GitHub-style file passed --to obsidian --check (rc=$rc):"; \
          echo "$out"; exit 1; }
   "$AS_PY" "$AS_HELPER" --to github --check "$AS_ROOT/pointer.md" >/dev/null \

@@ -91,7 +91,7 @@ Work/                                        [git root · local-only · whitelis
 │   ├── _index.md                           read-before triggers for reusable knowledge, tools and ways of working
 │   ├── AI Harness/                          the sheets + build/design notes · Last reviewed: dated
 │   ├── Work Map/                            THE HUB · associations, not lineage · _index.md starts empty and links every repo card, runbook and pipeline page as real work establishes them (CONSTITUTION §9.1–9.2)
-│   │   ├── Pipelines/                       one home page per pipeline (<pipeline>.md: identity card, how it works, change recipes, traps, ticket history) · its sibling pages in <pipeline>/ (dependency-chain, deploy-and-validate, observations)
+│   │   ├── Pipelines/                       one home page per pipeline (<pipeline>.md: identity card, how it works, change recipes, traps, ticket history) · its sibling pages in <pipeline>_PAGES/ (dependency-chain, deploy-and-validate, observations, and any other)
 │   │   └── Repos/                           one card per repo · routing: path, code-host repo, default branch, runbook, repo skill, pipelines hosted
 │   └── Skills/                              the worker tier's craft modules + Doc-* documentation targets · _index.md is BOTH the convention home and the availability index (read the index, then ONE SKILL.md)
 │

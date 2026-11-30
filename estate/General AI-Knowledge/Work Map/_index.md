@@ -34,8 +34,8 @@ facts; repo cards are routing.
 ### Page Shape
 
 - **Pipeline page** (`Pipelines/<stable-name>.md`, the home, with its sibling pages in the folder
-  `Pipelines/<stable-name>/`): the [Doc-Pipeline-Home](../Skills/Doc-Pipeline-Home/SKILL.md) skill holds
-  the templates, the sizes, the frontmatter and how to split a page written before the folder layout;
+  `Pipelines/<stable-name>_PAGES/`): the [Doc-Pipeline-Home](../Skills/Doc-Pipeline-Home/SKILL.md) skill holds
+  the templates, the frontmatter and how to split a page written before the folder layout;
   `doc-writer` creates and refreshes the pages with it. [Design workbooks](Mappings.md) is the generated
   list of every workbook and the page that names it; refresh it with
   `python3 _harness/scripts/mappings-index.py --write`.
@@ -64,7 +64,7 @@ python3 _harness/scripts/check-work-map.py
 python3 _harness/scripts/check-work-map.py --json
 ```
 
-It reports link, mapping and orphan gaps, a pipeline home over its size and a skill
+It reports link, mapping and orphan gaps and a skill
 its card or page does not link, not whether a fact is true. See the
 [Harness guide](../../General%20Human%20Knowledge/Harness%20Guide.md).
 

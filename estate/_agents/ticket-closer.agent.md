@@ -39,7 +39,7 @@ contradict it, never replace it.
   `AI-Knowledge/_index.md`; the names in `Agent-Prompts/` and `Agent-Output/`
   (open individual files only for the walkthrough); never bulk-read the Session Log.
 - Pipeline and repo pages: `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`
-  (its sibling pages are in the folder of the same name)
+  (its sibling pages are in the folder `<pipeline>_PAGES/` beside it)
   and `General AI-Knowledge/Work Map/Repos/<repo>.md`, routed from
   `General AI-Knowledge/Work Map/_index.md`.
 - Delivery runbooks: `General Human Knowledge/Repo Workflows/`, from its

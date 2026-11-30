@@ -42,7 +42,7 @@ Reuse citations the parent already supplied.
 	`General AI-Knowledge/Work Map/_index.md`. Follow matching repo workflows,
 	topic entries, and ticket pointers, not every entry. A pipeline's home is
 	`General AI-Knowledge/Work Map/Pipelines/<pipeline>.md` (read its Identity
-	card first; its sibling pages are in the folder of the same name, and its
+	card first; its sibling pages are in the folder `<pipeline>_PAGES/` beside it, and its
 	Ticket history's `Start here` line names the tickets to offer first); a
 	repo's card is `General AI-Knowledge/Work Map/Repos/<repo>.md`.
 3. For a candidate ticket, read only its header, Current State, and

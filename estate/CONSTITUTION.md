@@ -655,13 +655,15 @@ whose target has no such heading (`MISSING_ANCHOR`), one spelt only in the other
 (`ANCHOR_OTHER_STYLE`), and a line number inside a link target, `notes.md:12-20` or
 `#L7`, which opens nothing locally (`LINE_IN_LINK`): name the lines in the text
 instead. It reads the links of a ticket's `Agent-Prompts/` and `Agent-Output/` files
-too. A broken link in a file that is otherwise never edited (an issued prompt, an
+too. A broken link, which includes a section link in the other style (the estate's reader
+does not open it), in a file that is otherwise never edited (an issued prompt, an
 earlier output or review, a dated report) is repaired in its address only, a repair
 of form: no word of the file changes, and the ticket's next Session Log entry, or for
 a report the commit, names the files repaired. A section link in the other style inside an
 older Session Log entry is a problem of form: `--history` converts those too,
 and the repair is recorded as [§6](#6-session-logging-convention) says. Audits,
-retrospectives and other dated reports are never converted.
+retrospectives and other dated reports are never converted in bulk: a link the check
+reports in one is repaired on its own, in its address, as above.
 
 ---
 

@@ -158,9 +158,9 @@ dc_raw_text_tag() {
 }
 
 # line-start-tag — outside a fenced code block, no line of a *.md starts with "<" and the NAME OF
-# AN HTML BLOCK ELEMENT (#425). Markdown reads such a line (the name followed by a space, a tab, ">", "/" or the end of the
-# line) as the start of an HTML block, whatever
-# follows the name. The constitution shipped one: a placeholder list that began "<link | header",
+# AN HTML BLOCK ELEMENT (#425). Markdown reads such a line (the name followed by a space, a tab,
+# ">", "/" or the end of the line) as the start of an HTML block, whatever comes after that.
+# The constitution shipped one: a placeholder list that began "<link | header",
 # wrapped to the start of a line, and Obsidian's editor showed every heading, bold run and code
 # span below it as raw text. A placeholder whose first word is not an element name is left as
 # text by the editor (the template ticket's "<One line per planner iteration" renders normally,

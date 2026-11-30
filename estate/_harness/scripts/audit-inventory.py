@@ -311,11 +311,13 @@ SECTION_SHAPES = {
                       ("at most one sub-heading", lambda ls, cs: cs.count("sub") <= 1)]),
     "Scheduling and triggers": ({"bold-bullet", "continuation", "callout", "todo"},
                                 [("bold-labelled bullets", lambda ls, cs: "bold-bullet" in cs)]),
-    "Change recipes": ({"para", "bullet", "bold-bullet", "continuation", "table", "sub", "callout", "todo"},
+    # No prose here: the only paragraphs are the two labels the shape names, classed apart below.
+    "Change recipes": ({"label", "bullet", "bold-bullet", "continuation", "table", "sub", "callout", "todo"},
                        [("the Skills for this pipeline list", lambda ls, cs: any("Skills for this pipeline" in l for l in ls)),
                         ("a This pipeline's values table", lambda ls, cs: table_after(ls, "This pipeline's values"))]),
-    "Behaviour and traps": ({"bullet", "bold-bullet", "continuation", "callout", "todo"},
-                            [("bullets", lambda ls, cs: "bullet" in cs or "bold-bullet" in cs)]),
+    # Each trap is a bold-labelled bullet, `- **<trap>:** …`, so a plain bullet is off the shape.
+    "Behaviour and traps": ({"bold-bullet", "continuation", "callout", "todo"},
+                            [("bold-labelled bullets", lambda ls, cs: "bold-bullet" in cs)]),
     "Read before": ({"bullet", "bold-bullet", "continuation", "todo"},
                     [("bullets", lambda ls, cs: "bullet" in cs or "bold-bullet" in cs)]),
     # The Start here line is the one paragraph Ticket history holds (#431); it is classed apart.
@@ -362,6 +364,10 @@ def shape_issues(text: str) -> list[str]:
             kind = shape_class(line)
             if name.strip() == "Ticket history" and kind == "para" and re.match(r"^\**Start here\b", line):
                 kind = "start-here"
+            # Change recipes holds two label lines and no other paragraph.
+            if (name.strip() == "Change recipes" and kind == "para"
+                    and re.match(r"^\**(?:Skills for this pipeline:|This pipeline's values)", line)):
+                kind = "label"
             classes.append(kind)
         if not classes:
             continue

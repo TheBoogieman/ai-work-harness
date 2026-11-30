@@ -789,10 +789,10 @@ class WorkMapTests(unittest.TestCase):
     # LINE_IN_LINK) or without the agent files (the output's broken link is not seen).
     def test_section_links_line_numbers_and_agent_files(self):
         note, index = f"{GAK}/Topic/Note One.md", f"{GAK}/Topic/_index.md"
-        self.put(note, "# Note\n\n## Load steps\n\n## Notes\n\n## Notes\n\n## Decided; #150 closed\n\n"
+        self.put(note, "# Note\n\n## Load steps\n\n## Notes\n\n## Notes\n\n## Decided; #150 closed\n\n## C#\n\n"
                        "```\n## Fenced\n```\n")
         healthy = ("[Note](Note%20One.md#note) [a](Note%20One.md#Load%20steps) [b](Note%20One.md#load-steps) "
-                   "[c](Note%20One.md#notes-1) [d](Note%20One.md#Decided;%20%23150%20closed)\n")
+                   "[c](Note%20One.md#notes-1) [d](Note%20One.md#Decided;%20%23150%20closed) [h](Note%20One.md#C%23)\n")
         self.put(index, healthy)
         exit_code, report = self.run_check("--strict")
         self.assertEqual(exit_code, 0, report["findings"])

@@ -130,14 +130,19 @@ def convert(path: Path, style: str, cache: dict, write: bool, with_history: bool
         if fenced or FENCE_RE.match(line):
             out.append(line)
             continue
-        # Inline code spans are copied untouched; only the text between them is rewritten.
-        parts = re.split(r"(`[^`]*`)", line)
+        # Inline code spans are left untouched: a link written inside one is an example, not a link.
+        # A code span inside a link's LABEL ([`x`](file.md#y)) is not that: the link is real, and
+        # splitting the line on code spans hid it, so such links were never converted (#437). A
+        # match is skipped only when its "](" falls inside a code span.
+        spans = [(s.start(), s.end()) for s in re.finditer(r"`[^`]*`", line)]
+        parts = [line]
         for i, part in enumerate(parts):
-            if part.startswith("`"):
-                continue
 
             def rewrite(m: re.Match) -> str:
                 nonlocal changed
+                opener = m.start(1) + len(m.group(1)) - 2
+                if any(start <= opener < end for start, end in spans):
+                    return m.group(0)
                 head, lt, target, fragment, tail = m.groups()
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or fragment.startswith("^") \
                         or re.fullmatch(r"L\d+(-L\d+)?", fragment):

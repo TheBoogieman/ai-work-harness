@@ -164,7 +164,8 @@ PIPELINE_MESSAGES = {
 LINE_SUFFIX_RE = re.compile(r"\.[A-Za-z0-9]{1,6}:\d+(?:-\d+)?$")
 # A GitHub line fragment: L7, L7-L9 or L7-9.
 LINE_FRAGMENT_RE = re.compile(r"L\d+(?:-L?\d+)?")
-HEADING_LINE_RE = re.compile(r"^#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*$", re.M)
+# A closing run of "#" is stripped only after a space, as CommonMark reads it, so "## C#" is "C#".
+HEADING_LINE_RE = re.compile(r"^#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$", re.M)
 ANCHOR_MESSAGES = {
     "MISSING_ANCHOR": "The target file has no heading this section link names; point it at the heading, or at "
                       "the page the section moved to.",

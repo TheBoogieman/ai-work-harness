@@ -24,6 +24,7 @@ as_fixture() {
 - [contents](rules.md#contents)
 - [renumbered](rules.md#7-durable-evidence-gate)
 - code: `[gate](rules.md#42-durable-evidence-gate)`
+- [`gate` in code](rules.md#contents)
 
 ```text
 [gate](rules.md#42-durable-evidence-gate)
@@ -46,6 +47,10 @@ as_to_obsidian() {
   printf '%s\n' "$out" | grep -qF -- '- [renumbered](rules.md#4.2%20Durable%20Evidence%20Gate)' \
     || { echo "BUG [anchor-style-renumbered]: a link to a renumbered section was not followed by" \
            "its words:"; echo "$out"; exit 1; }
+  # A link whose label holds inline code is a real link and is converted (#437).
+  printf '%s\n' "$out" | grep -qF -- '- [`gate` in code](rules.md#Contents)' \
+    || { echo "BUG [anchor-style-code-label]: a link whose label holds inline code was not" \
+           "converted:"; echo "$out"; exit 1; }
   [ "$(printf '%s\n' "$out" | grep -cF 'rules.md#42-durable-evidence-gate')" -eq 2 ] \
     || { echo "BUG [anchor-style-code]: a link inside inline code or a fenced block was" \
            "rewritten:"; echo "$out"; exit 1; }
@@ -74,7 +79,7 @@ as_round_trip() {
 as_check_style() {
   local out rc
   set +e; out=$("$AS_PY" "$AS_HELPER" --to obsidian --check "$AS_ROOT/pointer.md" 2>&1); rc=$?; set -e
-  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 3 link' \
+  [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q '^OTHER-STYLE .*pointer.md: 4 link' \
     || { echo "BUG [anchor-style-check-style]: a GitHub-style file passed --to obsidian --check (rc=$rc):"; \
          echo "$out"; exit 1; }
   "$AS_PY" "$AS_HELPER" --to github --check "$AS_ROOT/pointer.md" >/dev/null \

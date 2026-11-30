@@ -94,6 +94,37 @@ si_index_lines_linked() {
   echo "  ok [skills-index-linked] — every skill line links its own SKILL.md after the name"
 }
 
+# A template's placeholders show in a reading view (#428). A placeholder written as bare
+# "<Branch naming and where to branch from.>" is read as an HTML tag by a Markdown reading view and
+# dropped, so the template's numbered steps showed as empty items exactly when someone opened it to
+# mint a skill. Every placeholder in a shipped *-TEMPLATE.md therefore sits inside a code span.
+# The check blanks fenced blocks and code spans (a span may wrap across a line), then looks for a
+# "<" followed by a letter in what is left.
+# REVERT-PROVABLE: take the backticks off one placeholder in a template and this reds naming it.
+si_template_placeholders() {
+  local f hit
+  for f in "$SKILLS_DIR"/*-TEMPLATE.md; do
+    [ -f "$f" ] || { echo "BUG [skills-template-placeholders]: no *-TEMPLATE.md at the Skills root"; exit 1; }
+    hit=$("${HARNESS_TEST_PYTHON:-python3}" - "$f" <<'PY'
+import re, sys
+sys.stdout.reconfigure(encoding="utf-8")  # the quoted line may hold a dash a Windows code page cannot print
+raw = open(sys.argv[1], encoding="utf-8").read()
+keep_lines = lambda match: re.sub(r"[^\n]", " ", match.group(0))
+text = re.sub(r"^(```|~~~).*?^\1[ \t]*$", keep_lines, raw, flags=re.M | re.S)
+text = re.sub(r"(`+)(?!`).*?(?<!`)\1(?!`)", keep_lines, text, flags=re.S)
+bare = re.search(r"<[A-Za-z]", text)
+if bare:
+    line = text.count("\n", 0, bare.start()) + 1
+    print(f"{line}: {raw.splitlines()[line - 1].strip()[:80]}")
+PY
+    ) || { echo "BUG [skills-template-placeholders]: could not read $f"; exit 1; }
+    [ -z "$hit" ] \
+      || { echo "BUG [skills-template-placeholders]: $f:$hit — a placeholder outside a code span;" \
+             "a reading view drops it as an HTML tag. Put it in backticks."; exit 1; }
+  done
+  echo "  ok [skills-template-placeholders] — every placeholder in a shipped template is in a code span"
+}
+
 case_skills_index() {
   si_setup
   si_folders_indexed
@@ -103,4 +134,5 @@ case_skills_index() {
     "SKILL.md carries the four frozen sections + availability line"
   si_index_lines_linked
   si_skill_map
+  si_template_placeholders
 }

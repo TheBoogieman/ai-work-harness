@@ -214,15 +214,15 @@ demo_case_names() {
 # shell that is running this script and runs nothing; every file that cannot load is named, and
 # the run ends with exit 1 on every platform.
 demo_load() {
-  local f unparsed=""
+  local f unparsed=0
   for f in "$DEMO_ROOT/dev/demo/tour.sh" "$(demo_cases_dir)"/*.case.sh; do
     [ -f "$f" ] || continue
-    "$BASH" -n "$f" || unparsed="$unparsed $f"
+    # Each file is named as it is found, so a checkout path with a space in it is printed whole.
+    "$BASH" -n "$f" \
+      || { echo "BUG [case-parse]: $f does not parse in this shell ($BASH_VERSION), so the demo cannot load it."; \
+           unparsed=1; }
   done
-  if [ -n "$unparsed" ]; then
-    for f in $unparsed; do
-      echo "BUG [case-parse]: $f does not parse in this shell ($BASH_VERSION), so the demo cannot load it."
-    done
+  if [ "$unparsed" = 1 ]; then
     echo "Nothing has run."
     exit 1
   fi

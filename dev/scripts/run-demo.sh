@@ -206,8 +206,20 @@ demo_case_names() {
 # units share one estate, one scratch ticket and one EXIT trap, and a subprocess would see none of
 # them. The shellcheck directive says the path is computed at run time; it silences no finding
 # about the sourced code, which is linted in its own right as a tracked *.sh.
+#
+# Every file is PARSED before it is sourced (#433). A case file this shell cannot parse used to end
+# the run with exit 0 on the bash 3.2 that macOS ships: the shell printed "unexpected EOF", stopped
+# reading, and the EXIT trap's own status became the run's. The macOS CI lane then reported green
+# without having run one unit. `bash -n` reads the file with the same shell and runs nothing, so a
+# file that cannot load is a named BUG and exit 1 on every platform.
 demo_load() {
   local f
+  for f in "$DEMO_ROOT/dev/demo/tour.sh" "$(demo_cases_dir)"/*.case.sh; do
+    [ -f "$f" ] || continue
+    bash -n "$f" \
+      || { echo "BUG [case-parse]: $f does not parse in this shell ($BASH_VERSION), so the demo" \
+             "cannot load it. Nothing has run."; exit 1; }
+  done
   # shellcheck source=/dev/null
   . "$DEMO_ROOT/dev/demo/tour.sh"
   for f in "$(demo_cases_dir)"/*.case.sh; do

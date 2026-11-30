@@ -695,65 +695,63 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(exit_code, 0, report["findings"])
         self.assertEqual(report["coverage"]["knowledge_files_linked"], 1)
 
-    # [work-map-pipeline-folder] (#427) A pipeline's home stays Pipelines/<p>.md and its sibling
-    # pages live in the folder Pipelines/<p>/ beside it. A healthy folder, with every sibling
-    # linked from the home and carrying the pipeline's frontmatter, has no finding. A sibling that
-    # does not list its folder in pipelines is a mismatch; one the home does not link is an orphan.
-    # A home with no folder is read as before. Red on a helper that knows only Pipelines/<p>.md:
-    # the siblings are then of no kind, so the count is short and the mismatch is never reported.
+    # [work-map-pipeline-folder] (#427, #435) A pipeline's home stays Pipelines/<p>.md and its sibling
+    # pages live in the folder Pipelines/<p>_PAGES/ beside it, any number of them under any names. A
+    # healthy folder, with every sibling linked from the home and listing the pipeline in its
+    # frontmatter, has no finding. A sibling that does not list its pipeline is a mismatch; one the
+    # home does not link is an orphan; a page in a folder without the suffix is a mismatch that
+    # says the folder is misnamed. A home with no folder is read as before. Red on a helper that
+    # takes the folder's whole name as the pipeline: every healthy sibling is then a mismatch.
     def test_pipeline_folder_home_and_siblings(self):
-        folder = f"{MAP}/Pipelines/orders-load"
+        home = f"{MAP}/Pipelines/orders-load.md"
+        folder = f"{MAP}/Pipelines/orders-load_PAGES"
         front = "---\nrepos: [orders]\npipelines: [orders-load]\n---\n"
         self.put(f"{MAP}/_index.md",
                  "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n[Old](Pipelines/billing.md)\n")
-        self.put(f"{folder}.md", front + "# Orders load\n\n## Identity card\n\n"
-                 "| More pages | [Chain](orders-load/dependency-chain.md) · [Deploy](orders-load/deploy-and-validate.md) |\n")
+        self.put(home, front + "# Orders load\n\n## Identity card\n\n"
+                 "| More pages | [Chain](orders-load_PAGES/dependency-chain.md) · "
+                 "[Deploy](orders-load_PAGES/deploy-and-validate.md) · [Backfill](orders-load_PAGES/backfill.md) |\n")
         self.put(f"{folder}/dependency-chain.md", front + "# Orders load: dependency chain\n")
         self.put(f"{folder}/deploy-and-validate.md", front + "# Orders load: deploy and validate\n")
+        # A page under a name of the estate's own choosing is a sibling like the usual three.
+        self.put(f"{folder}/backfill.md", front + "# Orders load: backfill\n")
         self.put(f"{MAP}/Pipelines/billing.md", "---\nrepos: [orders]\npipelines: [billing]\n---\n# Billing\n")
         self.put(f"{GAK}/Topic/Note One.md", "---\nrepos: []\npipelines: [orders-load, billing]\n---\n# Note\n")
         exit_code, report = self.run_check("--strict")
         self.assertEqual(exit_code, 0, report["findings"])
-        # Ticket, runbook and repo card, plus the home, its two siblings and the page with no folder.
-        self.assertEqual(report["coverage"]["frontmatter_expected"], 7)
+        # Ticket, runbook and repo card, plus the home, its three siblings and the page with no folder.
+        self.assertEqual(report["coverage"]["frontmatter_expected"], 8)
         self.put(f"{folder}/deploy-and-validate.md", "---\nrepos: [orders]\npipelines: []\n---\n# Deploy\n")
         self.put(f"{folder}/observations.md", front + "# Orders load: observations\n")
         # A page nested deeper in the folder is still a part of that pipeline, so it too must list
-        # the folder in pipelines. Red on a helper that reads only the folder's own files.
+        # the pipeline. Red on a helper that reads only the folder's own files.
         self.put(f"{folder}/archive/old.md", "---\nrepos: [orders]\npipelines: []\n---\n# Old\n")
+        # A folder named like the home, without the suffix, is the name #427 used. Its page lists
+        # the pipeline and is linked, and is still reported, because the folder names no pipeline.
+        self.put(f"{MAP}/Pipelines/orders-load/left-behind.md", front + "# Left behind\n")
+        self.put(home, front + "# Orders load\n\n[Chain](orders-load_PAGES/dependency-chain.md) "
+                 "[Deploy](orders-load_PAGES/deploy-and-validate.md) [Backfill](orders-load_PAGES/backfill.md) "
+                 "[Left](orders-load/left-behind.md)\n")
         _, report = self.run_check()
         self.assertEqual(self.findings_for(report, "FRONTMATTER_MISMATCH"),
-                         {f"{folder}/deploy-and-validate.md", f"{folder}/archive/old.md"})
+                         {f"{folder}/deploy-and-validate.md", f"{folder}/archive/old.md",
+                          f"{MAP}/Pipelines/orders-load/left-behind.md"})
         self.assertEqual(self.findings_for(report, "ORPHAN_NOTE"),
                          {f"{folder}/observations.md", f"{folder}/archive/old.md"})
 
-    # [work-map-pipeline-home-budget] (#427) A home that has its folder is meant to be read whole,
-    # so one over the word budget is noted; a page with no folder is not, because its long sections
-    # have no sibling to move to. An Identity card over 25 non-empty lines is noted either way.
-    # Red on a helper without check_pipeline_pages: neither code appears.
-    def test_pipeline_home_over_budget_and_long_identity_card(self):
-        front = "---\nrepos: [orders]\npipelines: [{}]\n---\n"
-        long_body = "# Page\n\n## How it works\n\n" + "word " * 1300 + "\n"
-        long_card = "# Page\n\n## Identity card\n\n" + "| row | value |\n" * 26 + "\n## How it works\n\nShort.\n"
-        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n"
-                                    "[Old](Pipelines/billing.md)\n")
-        self.put(f"{MAP}/Pipelines/orders-load/dependency-chain.md", front.format("orders-load") + "# Chain\n")
-        self.put(f"{MAP}/Pipelines/orders-load.md", front.format("orders-load") + long_body
-                 + "[Chain](orders-load/dependency-chain.md)\n")
-        self.put(f"{MAP}/Pipelines/billing.md", front.format("billing") + long_body + long_card.split("\n", 2)[2])
-        # An empty folder of the home's name has moved nothing, so billing is still a page not split.
-        # Red on a helper that takes the folder alone as the split.
-        (self.root / MAP / "Pipelines" / "billing").mkdir()
-        _, report = self.run_check()
-        self.assertEqual(self.findings_for(report, "PIPELINE_HOME_LONG"), {f"{MAP}/Pipelines/orders-load.md"})
-        self.assertEqual(self.findings_for(report, "IDENTITY_CARD_LONG"), {f"{MAP}/Pipelines/billing.md"})
-        self.put(f"{MAP}/Pipelines/orders-load.md", front.format("orders-load") + long_card
-                 + "[Chain](orders-load/dependency-chain.md)\n")
-        self.put(f"{MAP}/Pipelines/billing.md", front.format("billing") + "# Billing\n\n## Identity card\n\n"
-                 + "| row | value |\n" * 25 + "\n## How it works\n\nShort.\n")
-        _, report = self.run_check()
-        self.assertEqual(self.findings_for(report, "PIPELINE_HOME_LONG"), set())
-        self.assertEqual(self.findings_for(report, "IDENTITY_CARD_LONG"), {f"{MAP}/Pipelines/orders-load.md"})
+    # [work-map-pipeline-pages-not-measured] (#435) No pipeline page is measured: a home of 3,000
+    # words that has its folder, and an Identity card of 40 lines, are not findings. Red on a helper
+    # that still counts them (#427's PIPELINE_HOME_LONG and IDENTITY_CARD_LONG).
+    def test_pipeline_home_and_identity_card_are_not_measured(self):
+        front = "---\nrepos: [orders]\npipelines: [orders-load]\n---\n"
+        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n")
+        self.put(f"{MAP}/Pipelines/orders-load_PAGES/dependency-chain.md", front + "# Chain\n")
+        self.put(f"{MAP}/Pipelines/orders-load.md", front + "# Page\n\n## Identity card\n\n"
+                 + "| row | value |\n" * 40 + "\n## How it works\n\n" + "word " * 3000
+                 + "\n[Chain](orders-load_PAGES/dependency-chain.md)\n")
+        exit_code, report = self.run_check("--strict")
+        self.assertEqual(exit_code, 0, report["findings"])
+        self.assertEqual(report["findings"], [])
 
     # [work-map-skill-links] (#430) An agent that arrives through the Work Map follows the page's
     # own links, so a repo skill its repo card does not link, and a pipeline skill no pipeline page

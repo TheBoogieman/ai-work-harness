@@ -18,9 +18,10 @@ it; the files do.
   its tickets, runbooks and reusable notes. The map root links each page in its
   Repositories and Pipelines tables. A pipeline page is the one home of that
   pipeline's facts (CONSTITUTION §9.2); a repo card is routing only. The home,
-  `Pipelines/<pipeline>.md`, is kept short enough to read whole; its dependency
-  chain, its deploy and validate values and its dated run observations are
-  sibling pages in the folder `Pipelines/<pipeline>/`. A page written before that
+  `Pipelines/<pipeline>.md`, holds what the pipeline is; its dependency
+  chain, its deploy and validate values, its dated run observations and any
+  other page it needs are sibling pages in the folder `Pipelines/<pipeline>_PAGES/`.
+  No page has a size limit. A page written before that
   layout still works, and "Split the `<pipeline>` pipeline page" asks `doc-writer`
   to move its long sections into siblings with no fact changed.
 - The parent agent (the session you are talking to) updates the affected page
@@ -61,9 +62,8 @@ python3 _harness/scripts/check-work-map.py --strict   # exit 1 on findings; manu
 python3 _harness/scripts/check-work-map.py --history  # older-entry link notes per ticket, for an audit
 ```
 
-It also notes a pipeline home that has its folder and is over 1,200 words (`PIPELINE_HOME_LONG`), an
-Identity card over 25 non-empty lines (`IDENTITY_CARD_LONG`), a repo skill its repo card does not link
-(`REPO_SKILL_UNLINKED`) and a pipeline skill no pipeline page links (`PIPELINE_SKILL_UNLINKED`).
+It also notes a repo skill its repo card does not link (`REPO_SKILL_UNLINKED`) and a pipeline skill no
+pipeline page links (`PIPELINE_SKILL_UNLINKED`). It measures no page.
 
 Its notes also cover the `repos` / `pipelines` frontmatter (CONSTITUTION §9.2): a document of a kind that
 should carry `repos` but does not (`FRONTMATTER_MISSING`), a value with no repo card or pipeline page

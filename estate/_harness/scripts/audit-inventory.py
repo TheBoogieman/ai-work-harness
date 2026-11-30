@@ -19,7 +19,7 @@ observers do not:
              folder-map.md: kind, 'Last reviewed:' age, TODO count, size, broken
              #anchors in relative links, missing relative file targets in the
              root documents, missing pipeline-page sections (a pipeline home that has
-             a folder is read with the sibling pages in it, where those sections live), a
+             a <pipeline>_PAGES folder is read with every page in it, whatever its name), a
              Ticket history of more than three tickets with no Start here line, and
              duplicate first headings
   audits     the newest YYYYMMDD-estate-audit*.md report in General Human
@@ -63,9 +63,10 @@ LEGACY_DOC_RE = re.compile(r"(explainer-source|walkthrough-QA|implementation-wal
 LEDGER_RE = re.compile(r"^(\d{2})-.+\.md$")
 # Fixed pipeline-page sections the audit reports when absent; Dependency Chain added by #333.
 PIPELINE_SECTIONS = ["Identity card", "How it works", "Dependency Chain", "Deploy", "Validate", "Behaviour and traps", "Ticket history"]
-# Where a pipeline keeps the sections that left its home, in the folder named after it beside the
-# home (#427). The home's missing-section list is worked out over the home and these two files.
-PIPELINE_SIBLINGS = ["dependency-chain.md", "deploy-and-validate.md"]
+# Where a pipeline keeps the sections that left its home: the folder beside the home whose name is
+# the home's plus this suffix (#427, #435). The home's missing-section list is worked out over the
+# home and every page in that folder, so a section may sit in a page of any name.
+PIPELINE_PAGES_SUFFIX = "_PAGES"
 # A Ticket history longer than this needs a Start here line naming the tickets to read first (#431).
 START_HERE_OVER = 3
 ROOT_DOCS = ["AGENTS.md", "CONSTITUTION.md", "README.md", "folder-map.md"]
@@ -262,8 +263,8 @@ def doc_kind(rel: str) -> str:
     if rel in ROOT_DOCS:
         return "root"
     if "/Work Map/Pipelines/" in rel:
-        # Pipelines/<p>.md is the pipeline page, its home; a file in the folder Pipelines/<p>/ is
-        # one of its sibling pages (#427).
+        # Pipelines/<p>.md is the pipeline page, its home; a file in the folder Pipelines/<p>_PAGES/
+        # is one of its sibling pages (#427, #435).
         return "pipeline-page" if "/" not in rel.split("/Work Map/Pipelines/", 1)[1] else "pipeline-part"
     if "/Work Map/Repos/" in rel:
         return "repo-card"
@@ -303,11 +304,14 @@ def document_records(root: Path, today: dt.date, stale_days: int) -> list[dict]:
         headings = anchors_of(path, cache)
         missing, history_tickets, start_here = [], 0, False
         if kind == "pipeline-page":
-            # A home that has its folder keeps its Dependency Chain, Deploy and Validate sections in
-            # sibling pages there, so those are read with it; an absent sibling leaves its sections missing.
-            if path.with_suffix("").is_dir():
-                for name in PIPELINE_SIBLINGS:
-                    headings = headings | anchors_of(path.with_suffix("") / name, cache)
+            # A home that has its folder keeps its longer sections in sibling pages there, so every
+            # page of the folder is read with it (#435: no page name is required). A section that
+            # is in none of them is still missing. A symlinked page is skipped, as elsewhere.
+            pages = path.parent / (path.stem + PIPELINE_PAGES_SUFFIX)
+            if pages.is_dir() and not pages.is_symlink():
+                for page in sorted(pages.rglob("*.md")):
+                    if page.is_file() and not page.is_symlink():
+                        headings = headings | anchors_of(page, cache)
             missing = [s for s in PIPELINE_SECTIONS if slug(s) not in headings]
             history_tickets, start_here = ticket_history(text)
         records.append({

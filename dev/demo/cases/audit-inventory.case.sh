@@ -92,16 +92,16 @@ AIMD
   ai_base='# P\n\n## Identity card\n\n## How it works\n\n## Deploy\n\n## Validate\n\n## Behaviour and traps\n\n## Ticket history\n'
   printf "$ai_base" > "$ai_pipes/no-chain.md"
   printf "$ai_base"'\n## Dependency Chain\n' > "$ai_pipes/with-chain.md"
-  # A pipeline with a folder (#427): the home holds no Dependency Chain, Deploy or Validate
-  # section, because the sibling pages in the folder named after it do. "split" has both
-  # siblings; "half" lacks the chain page.
-  mkdir -p "$ai_pipes/split" "$ai_pipes/half"
+  # A pipeline with a folder (#427, #435): the home holds no Dependency Chain, Deploy or Validate
+  # section, because the sibling pages in its <pipeline>_PAGES folder do, under any page name.
+  # "split" keeps its chain in a page named lineage.md; "half" has no page that holds the chain.
+  mkdir -p "$ai_pipes/split_PAGES" "$ai_pipes/half_PAGES"
   local ai_home='# H\n\n## Identity card\n\n## How it works\n\n## Behaviour and traps\n\n## Ticket history\n'
   printf "$ai_home" > "$ai_pipes/split.md"
-  printf '# Split: dependency chain\n\n## Dependency Chain\n' > "$ai_pipes/split/dependency-chain.md"
-  printf '# Split: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/split/deploy-and-validate.md"
+  printf '# Split: dependency chain\n\n## Dependency Chain\n' > "$ai_pipes/split_PAGES/lineage.md"
+  printf '# Split: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/split_PAGES/deploy-and-validate.md"
   printf "$ai_home" > "$ai_pipes/half.md"
-  printf '# Half: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/half/deploy-and-validate.md"
+  printf '# Half: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/half_PAGES/deploy-and-validate.md"
   # Ticket history (#431): four tickets and no Start here line is reported; the same four under a
   # Start here line, and three tickets without one, are not.
   local ai_four='- [A-1](a.md) — one\n- [A-2](b.md) — two\n- [A-3](c.md) — three\n- [A-4](d.md) — four\n'
@@ -182,11 +182,11 @@ check("inventory-dependency-chain-present", with_chain == [],
 split = docs.get(pipes + "split.md", {})
 half = docs.get(pipes + "half.md", {})
 check("inventory-pipeline-folder", split.get("kind") == "pipeline-page" and split.get("missing_pipeline_sections") == [],
-      "a pipeline home whose sibling pages hold the other sections was reported as missing them (%r)"
+      "a pipeline home whose sibling pages hold the other sections, one under a name of its own, was reported as missing them (%r)"
       % split.get("missing_pipeline_sections"))
 check("inventory-pipeline-folder-missing", half.get("missing_pipeline_sections") == ["Dependency Chain"],
-      "a pipeline folder without its dependency-chain page was not reported (%r)" % half.get("missing_pipeline_sections"))
-check("inventory-pipeline-part", docs.get(pipes + "split/dependency-chain.md", {}).get("kind") == "pipeline-part",
+      "a pipeline folder with no page holding the Dependency Chain was not reported (%r)" % half.get("missing_pipeline_sections"))
+check("inventory-pipeline-part", docs.get(pipes + "split_PAGES/lineage.md", {}).get("kind") == "pipeline-part",
       "a sibling page in a pipeline folder was not read as a part of that pipeline")
 check("inventory-start-here", docs.get(pipes + "history-plain.md", {}).get("needs_start_here") is True,
       "a Ticket history of four tickets with no Start here line was not reported")

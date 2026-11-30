@@ -721,7 +721,7 @@ Conventions:
 - The markdown file mirrors the folder name and should stand alone: what was done, why, the exact commands, and a worked **Example** section.
 - **Never commit secrets** (access keys, tokens). Use placeholders and reference the discovery commands instead.
 - **Frontmatter (optional):** a topic about specific repos or pipelines may open with `repos` / `pipelines` lists ([§9.2](#92-pipeline-and-repo-pages)); they are checked when present and kept when a note is promoted.
-- **Exceptions with their own homes:** a repo is one card under `Work Map/Repos/`, and a pipeline is a home page under `Work Map/Pipelines/` with its sibling pages in a folder of the same name ([§9.2](#92-pipeline-and-repo-pages)); craft and documentation targets are `Skills/` modules ([§19](#19-skills-convention)).
+- **Exceptions with their own homes:** a repo is one card under `Work Map/Repos/`, and a pipeline is a home page under `Work Map/Pipelines/` with its sibling pages in the folder `<pipeline>_PAGES/` beside it ([§9.2](#92-pipeline-and-repo-pages)); craft and documentation targets are `Skills/` modules ([§19](#19-skills-convention)).
 
 ---
 
@@ -787,8 +787,8 @@ through its link, never its bare filename), whether each initialized ticket is
 reachable from a map entity page, whether its retained files are reachable from its
 ticket file and its header links the rules (§6.1), orphaned general notes and other
 knowledge-tree files, the `repos` / `pipelines` frontmatter,
-a pipeline page's `workbooks` list against `Mappings/` (§9.2, §10), a pipeline
-home over its size or with a long Identity card, and a repo or pipeline skill
+a pipeline page's `workbooks` list against `Mappings/` (§9.2, §10), a sibling
+page in a folder not named `<pipeline>_PAGES`, and a repo or pipeline skill
 its card or page does not link (§9.2). It
 reads only the Markdown syntax it supports (its
 docstring lists the limits); it does not establish that a fact is true, lineage,
@@ -818,12 +818,14 @@ beside it:
   destination; trigger or tenant configuration; design workbook in `Mappings/`;
   delivery runbook; its sibling pages). Fixed sections follow: How it works ·
   Scheduling and triggers · Change recipes · Behaviour and traps · Read before ·
-  Ticket history. The home is kept to about 800 to 1,200 words so it can be read
-  whole. What grows lives in the folder `Work Map/Pipelines/<pipeline>/`, one
-  sibling page each, linked from the Identity card: `dependency-chain.md` (the
-  **Dependency Chain**), `deploy-and-validate.md` (Deploy and Validate, UAT and
-  PROD) and `observations.md` (dated run facts, newest first, added to and never
-  rewritten). The **Dependency Chain**
+  Ticket history. What grows lives in the folder
+  `Work Map/Pipelines/<pipeline>_PAGES/`, one sibling page per question an agent
+  arrives with, each linked from the Identity card. The usual three are
+  `dependency-chain.md` (the **Dependency Chain**), `deploy-and-validate.md`
+  (Deploy and Validate, UAT and PROD) and `observations.md` (dated run facts,
+  newest first, added to and never rewritten); a pipeline may have more, under
+  names of its own. The split is for finding the page that answers the question
+  at hand: no page has a size to meet, and none is measured. The **Dependency Chain**
   lists every upstream hop that must finish before the pipeline's own trigger fires —
   runtime, what it waits on, what it produces, dated PROD and UAT timing and the
   read-only check that proves it — linking hops another page owns. PROD is the
@@ -862,7 +864,7 @@ beside it:
   `.md`); a value is never a path or a wiki-link. A ticket's `repos` equals the
   `GitHub/<repo>` entries of its header **Repos** list; a walkthrough carries at
   least its ticket's repos; a repo card lists itself; a pipeline page lists the
-  repos that host it and its own name in `pipelines` (a sibling page in its folder
+  repos that host it and its own name in `pipelines` (a sibling page in its `_PAGES` folder
   carries the same two lists), and may add a third list,
   `workbooks`, naming each design workbook it is built from by its file name in
   `Mappings/` ([§10](#10-design-workbooks-in-mappings)); a runbook lists the repo it

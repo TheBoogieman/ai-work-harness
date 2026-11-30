@@ -2,7 +2,7 @@
 
 ## WHEN TO USE
 Creating or refreshing a pipeline's pages in the Work Map: its home, `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`,
-and the sibling pages in the folder `Pipelines/<pipeline>/` beside it. Documenting where a pipeline lives, its
+and the sibling pages in the folder `Pipelines/<pipeline>_PAGES/` beside it. Documenting where a pipeline lives, its
 schedule, DAG / data-pipeline / cluster names, tables it populates, egress destination, configuration, the
 upstream dependency chain, and how to deploy and validate it in UAT and PROD. Triggers: pipeline doc, pipeline
 home, pipeline page, document pipeline, refresh pipeline page, identity card, dependency chain, why didn't it
@@ -11,18 +11,23 @@ run, run observation, split a pipeline page, after a ticket changes a pipeline, 
 ## CRAFT GUIDANCE
 **Kind:** living reference, edited in place; git history is the record. **Destination:** the home is named by
 the pipeline's exact runtime name in kebab-case (e.g. `Pipelines/orders-daily-load.md`) and its sibling pages
-sit in the folder of the same name (`Pipelines/orders-daily-load/`). Register a new home in `Work Map/_index.md`
+sit in the folder of that name plus `_PAGES` (`Pipelines/orders-daily-load_PAGES/`). Register a new home in `Work Map/_index.md`
 (Pipelines table) and link it from each hosting repo card in `Work Map/Repos/`. Tickets and other pages link the
 home; a link to a section that lives in a sibling page points at that sibling.
 
-**Which page holds what.** The home is short enough to read whole; what grows goes in a sibling.
+**Which page holds what.** The pages are split by the question an agent arrives with, so it opens the one
+that answers it. No page has a size to meet and none is measured: a home is as long as the pipeline's own facts.
 
-| File | Holds | Size |
+| File | Holds | The question it answers |
 |---|---|---|
-| `<pipeline>.md` (the home) | Frontmatter, Identity card, an optional diagram, How it works, Scheduling and triggers, Change recipes, Behaviour and traps, Read before, Ticket history | 800 to 1,200 words; `check-work-map.py` notes a home over 1,200 |
-| `<pipeline>/dependency-chain.md` | The Dependency Chain: hop table, hop notes, UAT differences and each hop's check | as long as the chain |
-| `<pipeline>/deploy-and-validate.md` | Deploy and Validate, UAT and PROD: this pipeline's values for the runbook's steps, and its validation queries | as long as the values |
-| `<pipeline>/observations.md` | Dated run facts (timings, last-seen runs, counts), newest first, added to and never rewritten | grows; created with the first observation |
+| `<pipeline>.md` (the home) | Frontmatter, Identity card, an optional diagram, How it works, Scheduling and triggers, Change recipes, Behaviour and traps, Read before, Ticket history | What is this pipeline, where does it run, what must I know before changing it |
+| `<pipeline>_PAGES/dependency-chain.md` | The Dependency Chain: hop table, hop notes, UAT differences and each hop's check | What feeds it, and why did it not run |
+| `<pipeline>_PAGES/deploy-and-validate.md` | Deploy and Validate, UAT and PROD: this pipeline's values for the runbook's steps, and its validation queries | How do I deploy it and prove it worked |
+| `<pipeline>_PAGES/observations.md` | Dated run facts (timings, last-seen runs, counts), newest first, added to and never rewritten; created with the first observation | What did earlier runs show |
+
+These three are the usual siblings, not the only ones. A pipeline may keep another page in its folder, under a
+name of its own, when a question keeps coming up that none of them answers (a backfill procedure, a tenant's
+configuration). Give it the sibling frontmatter and link it from the `More pages` row.
 
 **Home template (keep the headings verbatim so agents can open one section at a time):**
 
@@ -55,7 +60,7 @@ Aliases: `<runtime name>`, `<names seen in tickets>`. Read the Identity card fir
 | Configuration (event handlers, tenant vars) | | |
 | Design workbook | [<file>.xlsx](<relative link into Mappings/>), sheets <...> (both) | |
 | Delivery runbook | [<repo> workflow](<relative link>) | |
-| More pages | [Dependency chain](<pipeline>/dependency-chain.md) · [Deploy and validate](<pipeline>/deploy-and-validate.md) · [Observations](<pipeline>/observations.md) (both) | |
+| More pages | [Dependency chain](<pipeline>_PAGES/dependency-chain.md) · [Deploy and validate](<pipeline>_PAGES/deploy-and-validate.md) · [Observations](<pipeline>_PAGES/observations.md) (both) | |
 
 Sources: <path:line, ticket, or command + date>
 
@@ -143,8 +148,8 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   with a sibling pipeline.
 - Mutable runtime facts (schedules, last run, deployed version) carry their observation date. A dated run fact
   that no section owns goes in `observations.md`, not into the home.
-- Keep the home inside its size. When it passes 1,200 words, move detail to the sibling that owns it, generic
-  how-to to the skill or runbook it repeats, and review history to `git log`. Behaviour and traps holds what is
+- A fact has one owner. Detail belongs to the sibling that owns it, generic how-to to the skill or runbook it
+  repeats (link it, do not copy it), and review history to `git log`. Behaviour and traps holds what is
   particular to this pipeline; a trap every pipeline in the repository shares belongs to the repo skill.
 - Ticket history: a list, one line per ticket, newest last, `[<ID>](<relative link to the primary record>) — <final
   outcome in one line>`; link the walkthrough when one exists.
@@ -154,8 +159,7 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   An agent follows at most three tickets (CONSTITUTION §9), so this line decides which. Set it when creating or
   refreshing the page, and reconsider it whenever a ticket on the page closes. `audit-inventory.py` reports a
   page with more than three tickets and no such line.
-- Keep the Identity card to 25 non-empty lines at most; push detail into sections. `check-work-map.py` notes a
-  longer card.
+- The Identity card holds what an agent needs to place the pipeline; detail goes into sections.
 - Link each runtime name, table and dashboard to its page in the scheduler, catalog or console as a masked
   link (`[orders_daily DAG](<address>)`) when you found its address in command output or the page itself
   (CONSTITUTION §6.1 Links); otherwise write the name plainly. Never a bare or guessed address.
@@ -202,7 +206,7 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
 **Splitting a page that has no folder yet.** A home written before the folder layout holds every section in
 one file. It is still read as a pipeline page, so split one page at a time, on the operator's word, with no
 fact changed:
-1. Create `Pipelines/<pipeline>/`. The home stays where it is, so no ticket or page that links it changes.
+1. Create `Pipelines/<pipeline>_PAGES/`. The home stays where it is, so no ticket or page that links it changes.
 2. Move the Dependency Chain section, whole, into `dependency-chain.md`; the Deploy and Validate sections into
    `deploy-and-validate.md`; dated run facts that sit in other sections into `observations.md`. Give each
    sibling its frontmatter, title and the line that links the home. A relative link inside a moved section
@@ -213,8 +217,14 @@ fact changed:
    (`git config harness.linkstyle`: `<pipeline>.md#Dependency%20Chain` or `<pipeline>.md#dependency-chain`,
    and the same for Deploy, Validate and their sub-headings), and point each at the sibling. A link inside an older Session Log entry
    is a repair of form (CONSTITUTION §6).
-5. Show the operator the home's word count before and after, then run `check-work-map.py` and
-   `audit-inventory.py`: no missing section, no orphan sibling, no home over its size.
+5. Run `check-work-map.py` and `audit-inventory.py`: no missing section, no orphan sibling.
+
+**A folder named `Pipelines/<pipeline>/`** is the name used before the `_PAGES` suffix. Its pages are reported
+as a `FRONTMATTER_MISMATCH` that says the folder is misnamed. Rename it with `git mv` to `<pipeline>_PAGES/`
+and rewrite every link into it, across the home, the sibling pages, tickets, skills, notes and indexes. Links
+are relative, so the same page is written differently from each folder, and a space is `%20`; a sibling's link
+back to its home does not change. A link inside an older Session Log entry is a repair of form (CONSTITUTION §6).
+Then run `check-work-map.py`, and search the estate for the old folder path: nothing should still link it.
 
 **Sources to mine, in order (stop when the fact is settled):** the existing pages; the repo card and runbook;
 linked tickets' header, Current State and Changes Made (not Session Logs); ticket `AI-Knowledge/_index.md`
@@ -237,7 +247,7 @@ Resolve and approve remote targets before use (CONSTITUTION §2):
 - The scheduler's CLI or UI — DAG ids and schedules (read-only; human SSO).
 - The trigger's or scheduler's run and task logs — which dependency a run waited on and when it passed (read-only).
 - `python3 _harness/scripts/mappings-index.py --write` — refresh the Work Map's workbook index after the `workbooks` list changes.
-- `python3 _harness/scripts/check-work-map.py` — confirm links after writing; it also notes a home over its size, a long Identity card and an unlinked skill.
+- `python3 _harness/scripts/check-work-map.py` — confirm links after writing; it also notes an unlinked skill and a sibling page in a misnamed folder.
 - `python3 _harness/scripts/audit-inventory.py` — missing sections across the home and its siblings, and a Ticket history that needs a Start here line.
 
 Last reviewed: 2026-11-30

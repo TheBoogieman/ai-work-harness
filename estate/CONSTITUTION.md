@@ -538,9 +538,10 @@ that is broken or shown as a bare address, a pull request named by number
 without its link, a malformed entry header (its form
 only; the time it carries is kept, except a future-dated one the helper refuses,
 which is corrected as that refusal says), broken formatting, a typo in prose. A
-link is never added inside an entry's title, which stays as written: the title is
-the heading other files link to by its text, and a link inside it breaks those
-links ([§6.1](#61-record-ownership-and-brevity)). A
+link is never added inside an older entry's title, and its words are not changed: the
+title is the heading other files link to by its text, and a change inside it breaks
+those links ([§6.1](#61-record-ownership-and-brevity)). A malformed header is still
+repaired in its form only, as above. A
 typo inside an identifier, a number, a command or quoted output is a fact, not a
 typo. After a repair, the agent appends
 one short entry through the helper that names it, `Line N repaired:
@@ -626,8 +627,8 @@ by number without its link, is repaired ([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
 writer. Those in older Session Log entries are one note with counts, listed per
-ticket by `--history`. `check-work-map.py` does not read an older entry's title, and the
-title stays as written: it is the heading other files link to by its text, and a link
+ticket by `--history`. `check-work-map.py` does not read an older entry's title, and no link
+is added inside it: it is the heading other files link to by its text, and a link
 inside it would break those links. It also notes a ticket file that names one of its own files, or a file
 under `Tickets/` or `Mappings/`, by path without linking it (`UNLINKED_FILE`,
 warning-only), and a ticket whose retained files are not all reachable through actual

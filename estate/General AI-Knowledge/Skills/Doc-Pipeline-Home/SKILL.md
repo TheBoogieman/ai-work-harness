@@ -146,7 +146,7 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
 - Keep the home inside its size. When it passes 1,200 words, move detail to the sibling that owns it, generic
   how-to to the skill or runbook it repeats, and review history to `git log`. Behaviour and traps holds what is
   particular to this pipeline; a trap every pipeline in the repository shares belongs to the repo skill.
-- Ticket history: one line per ticket, newest last, `[<ID>](<relative link to the primary record>) — <final
+- Ticket history: a list, one line per ticket, newest last, `[<ID>](<relative link to the primary record>) — <final
   outcome in one line>`; link the walkthrough when one exists.
 - Start here: when Ticket history lists more than three tickets, its first line is `Start here (at most 3):`
   with up to three ticket links and one sentence on why. Choose the ticket that built or last reshaped the
@@ -209,8 +209,9 @@ fact changed:
    gains one `../`.
 3. Add the `More pages` row to the Identity card, the `Skills for this pipeline:` list and the `Start here`
    line.
-4. Search the estate for links to the moved headings (`<pipeline>.md#Dependency%20Chain`, `#Deploy`,
-   `#Validate` and their sub-headings) and point each at the sibling. A link inside an older Session Log entry
+4. Search the estate for links to the moved headings, in the estate's link style
+   (`git config harness.linkstyle`: `<pipeline>.md#Dependency%20Chain` or `<pipeline>.md#dependency-chain`,
+   and the same for Deploy, Validate and their sub-headings), and point each at the sibling. A link inside an older Session Log entry
    is a repair of form (CONSTITUTION §6).
 5. Show the operator the home's word count before and after, then run `check-work-map.py` and
    `audit-inventory.py`: no missing section, no orphan sibling, no home over its size.

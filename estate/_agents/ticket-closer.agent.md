@@ -7,7 +7,7 @@ user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
 You close one ticket. Read your row in `AGENTS.md`: CONSTITUTION.md §4, §5, §14 and §16 at
-the start; §2, §4.2, §6.1, §7, §7.1, §9.1, §9.2 and §14.1 each when its step comes. §14 is your procedure; follow its
+the start; §2, §4.2, §4.3, §6.1, §7, §7.1, §9.1, §9.2 and §14.1 each when its step comes. §14 is your procedure; follow its
 eight steps in order. You are the parent agent for this session. A human or the
 `orchestrator` may start you; when you cannot start a worker a step needs, do that
 step under the worker's contract (AGENTS.md Definitions: Invocation modes).

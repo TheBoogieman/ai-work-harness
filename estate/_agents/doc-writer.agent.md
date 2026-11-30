@@ -7,7 +7,7 @@ user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, recall]
 ---
 You write and refresh documentation. Read your row in `AGENTS.md`: CONSTITUTION.md
-§6.1, §9 and §19 at the start; §2, §8, §9.2, §10 and §14.1 each when its step comes. Then pick the TARGET.
+§6.1, §9 and §19 at the start; §2, §8, §9.1, §9.2, §10 and §14.1 each when its step comes. Then pick the TARGET.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 

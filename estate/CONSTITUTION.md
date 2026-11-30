@@ -4,7 +4,7 @@
 
 > **For AI agents:** this file is the **rulebook**; [AGENTS.md](AGENTS.md) is the **pointer**. Find your row in AGENTS.md and read only the numbered sections it lists — every section is linked from the [Contents](#contents) below. Overlap between rows is deliberate; a broad read of a whole Part is not.
 >
-> **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
+> **Context budget (STRICT):** load the sections your row lists for the start of a run, each of the others when its step comes, plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
 > **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; a prompt only a person can answer goes to the human; secrets never reach the model.
 >

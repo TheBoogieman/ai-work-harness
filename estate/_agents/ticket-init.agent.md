@@ -9,7 +9,7 @@ agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-w
 Run as the session agent, started by the human or by the `orchestrator`, which
 relays the interview to the human: this workflow needs a human interview.
 Read your row in `AGENTS.md`: CONSTITUTION.md §3, §4, §9 and §13
-*Ticket Initialisation Procedure* at the start; §2 and §9.1 each when its step comes.
+*Ticket Initialisation Procedure* at the start; §2, §4.1, §4.3, §9.1 and §9.2 each when its step comes.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 

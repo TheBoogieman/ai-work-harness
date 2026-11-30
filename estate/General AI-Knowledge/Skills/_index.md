@@ -17,7 +17,7 @@
 [SQL-Writing module](SQL-Writing/SKILL.md) | [i-have-adhd module](i-have-adhd/SKILL.md) | [Estate-Levelling module](Estate-Levelling/SKILL.md) | [Skill map](SKILL-MAP.md) | [Skill template](SKILL-TEMPLATE.md) | [Repo skill template](REPO-SKILL-TEMPLATE.md) | [Pipeline skill template](PIPELINE-SKILL-TEMPLATE.md) | Documentation targets: [Doc-Pipeline-Home](Doc-Pipeline-Home/SKILL.md) · [Doc-Ticket-Walkthrough](Doc-Ticket-Walkthrough/SKILL.md) · [Doc-Repo-Workflow](Doc-Repo-Workflow/SKILL.md) · [Doc-Knowledge-Topic](Doc-Knowledge-Topic/SKILL.md) · [Doc-AI-Knowledge-Note](Doc-AI-Knowledge-Note/SKILL.md) · [Doc-PR-Description](Doc-PR-Description/SKILL.md) · [Doc-Readme](Doc-Readme/SKILL.md) · [Doc-Tracker-Update](Doc-Tracker-Update/SKILL.md)
 
 # CONVENTION (the rules live HERE, with the skills; the constitution only points):
-#  - INDEX-FIRST DISCOVERY: match your task against the skill lines below and read ONLY the one
+#  - INDEX-FIRST DISCOVERY: match your task against the skill lines above and read ONLY the one
 #    matching SKILL.md. Never crawl the tree — this is the context-budget doctrine applied to skills.
 #  - One folder per skill under Skills/, each holding one SKILL.md, carrying exactly four FROZEN
 #    sections in this order: WHEN TO USE / CRAFT GUIDANCE / NAMED TOOLS / Last reviewed: YYYY-MM-DD.

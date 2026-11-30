@@ -67,17 +67,24 @@ sp_validator_fix_line() {
 #    each numbered heading a row lists for the start (the heading alone, down to the next numbered
 #    heading, which is what AGENTS.md says a number means). It counts what the documents DIRECT,
 #    not what a model chooses to read, so it gives the same answer on every run.
-#    The budgets: AGENTS.md itself, the planner row and the default-session row (the two task
-#    kinds that were measured), and a ceiling for every other row.
-#    REVERT-PROVABLE: move a section from a row's third column back into its second and this reds.
-SP_BUDGET_AGENTS=2800 SP_BUDGET_PLANNER=1800 SP_BUDGET_DEFAULT=800 SP_BUDGET_ROW=4000
+#    The budgets: AGENTS.md itself; a ceiling on every row's start sections; and the two task
+#    kinds that were measured, each with the shipped indexes its task opens added to its row's
+#    start sections: the General AI-Knowledge and Work Map indexes for the default session, and
+#    those two plus the Skills index for the planner. The shipped indexes are the empty templates,
+#    so this holds their fixed text, not the entries an estate adds.
+#    REVERT-PROVABLE: move the section-2 link of the default-session row from its third column
+#    back into its second and this reds.
+SP_BUDGET_AGENTS=2800 SP_BUDGET_PLANNER=3200 SP_BUDGET_DEFAULT=1400 SP_BUDGET_ROW=4000
+SP_GAK="estate/General AI-Knowledge"
 sp_start_budget() {
   local out
   out=$("${HARNESS_TEST_PYTHON:-python3}" - "$SP_CON" AGENTS.md \
-        "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" <<'PY'
+        "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" \
+        "$SP_GAK/_index.md" "$SP_GAK/Work Map/_index.md" "$SP_GAK/Skills/_index.md" <<'PY'
 import re, sys
 constitution, agents = (open(path, encoding="utf-8").read() for path in sys.argv[1:3])
 budget_agents, budget_planner, budget_default, budget_row = map(int, sys.argv[3:7])
+knowledge_index, map_index, skills_index = (len(open(path, encoding="utf-8").read().split()) for path in sys.argv[7:10])
 # Words under each numbered heading. A heading inside a code fence (the ticket template, the
 # entry examples) is text of the section it sits in, not a heading.
 words, current, fenced = {}, None, False
@@ -102,9 +109,14 @@ for row in agents.split("\n"):
         continue
     rows += 1
     start = sum(words.get(number, 0) for number in re.findall(r"\[(\d+(?:\.\d+)?)\]\(CONSTITUTION", cells[1]))
-    limit = budget_planner if cells[0] == "`planner`" else budget_default if cells[0].startswith("Default session") else budget_row
-    if start > limit:
-        problems.append(f"{cells[0]} is sent to {start} words of the constitution at the start, over its budget of {limit}")
+    if start > budget_row:
+        problems.append(f"{cells[0]} is sent to {start} words of the constitution at the start, over the ceiling of {budget_row}")
+    # The two measured task kinds: the row's start sections plus the indexes that task opens.
+    for agent, indexes, limit in (("`planner`", knowledge_index + map_index + skills_index, budget_planner),
+                                  ("Default session (no custom agent)", knowledge_index + map_index, budget_default)):
+        if cells[0] == agent and start + indexes > limit:
+            problems.append(f"{agent} is sent to {start + indexes} words at the start (its sections and the "
+                            f"indexes its task opens), over its budget of {limit}")
 if rows < 10:
     problems.append(f"only {rows} reading-list rows with a start column were found in AGENTS.md")
 print("\n".join(problems))

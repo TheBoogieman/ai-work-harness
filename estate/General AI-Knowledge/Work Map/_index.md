@@ -34,19 +34,11 @@ facts; repo cards are routing.
 ### Page Shape
 
 - **Pipeline page** (`Pipelines/<stable-name>.md`, the home, with its sibling pages in the folder
-  `Pipelines/<stable-name>/`): the home holds an Identity card, How it works, Scheduling and triggers,
-  Change recipes, Behaviour and traps, Read before and Ticket history, in 800 to 1,200 words. The folder
-  holds `dependency-chain.md`, `deploy-and-validate.md` and `observations.md`, each linked from the
-  Identity card. Every section ends with a `Sources:` line. `doc-writer` creates and refreshes the pages
-  with the [Doc-Pipeline-Home](../Skills/Doc-Pipeline-Home/SKILL.md) skill, which holds the templates and
-  how to split a page written before the folder layout. The home's frontmatter lists the hosting repos in
-  `repos`, its own file name in `pipelines`, and the design workbooks it is built from in `workbooks`
-  (file names in `Mappings/`); a sibling carries the same `repos` and `pipelines`.
-  [Design workbooks](Mappings.md) is the generated list of every workbook and the
-  page that names it; refresh it with `python3 _harness/scripts/mappings-index.py --write`.
-- **Skills on a pipeline page:** Change recipes opens with `Skills for this pipeline:`, one linked line per
-  `Pipeline-*` or `Repo-*` skill that applies. Ticket history opens with a `Start here (at most 3):` line
-  once it lists more than three tickets.
+  `Pipelines/<stable-name>/`): the [Doc-Pipeline-Home](../Skills/Doc-Pipeline-Home/SKILL.md) skill holds
+  the templates, the sizes, the frontmatter and how to split a page written before the folder layout;
+  `doc-writer` creates and refreshes the pages with it. [Design workbooks](Mappings.md) is the generated
+  list of every workbook and the page that names it; refresh it with
+  `python3 _harness/scripts/mappings-index.py --write`.
 - **Repo card** (`Repos/<repo>.md`): local path, code-host repo, default branch,
   its delivery runbook, a `Skill` line linking its `Repo-<repo>` skill
   (`[Repo-<repo>](../../Skills/Repo-<repo>/SKILL.md)`) when the estate has one, the pipelines it hosts,

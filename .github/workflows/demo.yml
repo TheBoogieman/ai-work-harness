@@ -60,7 +60,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # DOCUMENTATION CHECK — four detectors, and this step is where they run (#281).
+      # DOCUMENTATION CHECK — five detectors, and this step is where they run (#281).
       #
       # IT IS DELIBERATELY NOT BEHIND THE SCOPE STEP BELOW. Its whole subject is documentation,
       # so gating it on "can this change move the demo's verdict" would switch it off for exactly
@@ -83,7 +83,7 @@ jobs:
       # omission is deliberate: this line used to carry one measured when the suite ran twenty-one
       # detectors and it now runs four, so a replacement number would go stale the next time the
       # set moves. What stays true is the comparison, not any second count.
-      - name: Documentation check (four detectors, #281)
+      - name: Documentation check (five detectors, #281, #421)
         if: matrix.os == 'ubuntu-latest'
         run: bash dev/scripts/docs-check.sh
 

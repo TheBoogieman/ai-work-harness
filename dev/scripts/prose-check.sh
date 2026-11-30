@@ -2,8 +2,9 @@
 # prose-check.sh — the FAST LANE for a change that touches only prose (#413): agent contracts, the
 # constitution, guides, skills, this repository's own documents. One command, well under a minute
 # on every platform, that runs exactly the checks such a change can break:
-#   1. dev/scripts/docs-check.sh     — the four documentation detectors (broken link, unclosed
-#                                      fence, carriage return, dead pointer);
+#   1. dev/scripts/docs-check.sh     — the five documentation detectors (broken link, unclosed
+#                                      fence, carriage return, dead pointer, the HTML style
+#                                      or script element as a tag);
 #   2. the agent-invocability case   — every contract's frontmatter, its agents list, its effort
 #                                      line and the reading list that names it;
 #   3. the section-pointers case     — every cited §-number has its constitution heading.

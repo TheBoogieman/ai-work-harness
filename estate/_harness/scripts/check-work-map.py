@@ -53,7 +53,9 @@ long history would print hundreds of lines at every session start, so by default
 they are ONE note for the whole estate with counts (OLDER_ENTRY_LINKS). --history
 prints them per ticket instead (BARE_URL_OLDER, UNLINKED_PR_OLDER), which is what
 an audit works from. A path named without a link in an older entry is still not
-reported: an entry that named a file in passing needs no link added.
+reported: an entry that named a file in passing needs no link added. The TITLE
+line of an older entry is not read either (#421): it is the heading other files
+link to by its text, so a link put inside it would break those section links.
 
 Estate files (#384): a ticket file that names an existing file by its path without
 linking it (UNLINKED_FILE) is one NOTE per ticket with a count. A path is a token
@@ -324,6 +326,14 @@ def history_only(text: str) -> str:
     if span is None:
         return blank(text)
     return blank(text[:span[0]]) + text[span[0]:span[1]] + blank(text[span[1]:])
+
+
+def entry_titles_blanked(text: str) -> str:
+    """Blank the title line of every Session Log entry. An entry's title is the heading that
+    walkthroughs and notes link to by its text, so a link put inside it breaks those section
+    links: a pull request number or an address in an OLDER entry's title cannot be repaired,
+    and reporting it would ask for exactly that (#421)."""
+    return re.sub(r"^## \d{14} - .*$", lambda title: blank(title.group(0)), text, flags=re.M)
 
 
 def plain_item(text: str) -> str:
@@ -672,7 +682,7 @@ class Observer:
         """Note bare web addresses and unlinked PR numbers (#368): one NOTE per file and pattern,
         at the first occurrence's line, with a count. Frozen earlier audits are history and skipped.
         The same patterns in older Session Log entries are one estate-wide note, or one per ticket
-        and pattern with --history (#410)."""
+        and pattern with --history (#410); their title lines are not read (#421)."""
         older_totals = {"BARE_URL": 0, "UNLINKED_PR": 0}
         older_files = 0
         for path in sorted(self.documents):
@@ -692,7 +702,7 @@ class Observer:
             # it happens to carry.
             if path not in self.tickets:
                 continue
-            older = without_links(history_only(body))
+            older = without_links(entry_titles_blanked(history_only(body)))
             found = False
             for code, pattern in (("BARE_URL", BARE_URL_RE), ("UNLINKED_PR", UNLINKED_PR_RE)):
                 hits = list(pattern.finditer(older))

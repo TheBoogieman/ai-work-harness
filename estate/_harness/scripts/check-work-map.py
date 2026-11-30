@@ -30,7 +30,8 @@ Frontmatter: a leading YAML block (Obsidian properties) is read in the plain
 subset Obsidian writes, block or flow lists. repos (repo card file names) is
 expected on ticket primaries, walkthroughs, repo cards, pipeline pages and Repo
 Workflows runbooks; pipelines (pipeline page slugs) is optional except on a
-pipeline page, which lists its own slug. workbooks (file names in Mappings/) is
+pipeline page, which lists its own slug (a sibling page in a pipeline folder lists the folder's
+name). workbooks (file names in Mappings/) is
 optional and read on pipeline pages only (#385): a value that names no file there
 is MISSING_WORKBOOK, and the workbooks no page names are one UNLINKED_WORKBOOK
 note with a count. Nothing in Mappings/ is ever opened. Every value must name an existing Work
@@ -79,6 +80,23 @@ AGENTS.md and CONSTITUTION.md (the template's agent pointer line) is an UNLINKED
 next entry adds the line. A non-Markdown file in either knowledge tree (an image, a script, a
 licence) that no note the root indexes reach links is an ORPHAN_FILE note, as an unreached note is
 an ORPHAN_NOTE; only its name is read.
+
+Pipeline folders (#427): a pipeline's home stays Work Map/Pipelines/<pipeline>.md, the path every
+ticket and page already links, and its longer sections live in sibling pages in a folder of the
+same name beside it (Pipelines/<pipeline>/dependency-chain.md, deploy-and-validate.md,
+observations.md). A home with no folder is a page not split yet and is read as before, so an
+estate splits one page at a time. A sibling page carries the same frontmatter as its home and
+lists the folder's name in pipelines. A home that has its folder and still runs over
+PIPELINE_HOME_WORDS words is a PIPELINE_HOME_LONG note: the folder exists so the home stays short
+enough to read whole. An Identity card of more than IDENTITY_CARD_LINES non-empty lines is an
+IDENTITY_CARD_LONG note with or without a folder. A sibling the home does not link is already an
+ORPHAN_NOTE.
+
+Skill links (#430): an agent that arrives through the Work Map follows the links of the page it is
+on, so a skill no page links is read only by an agent that opens the skills index. A
+Skills/Repo-<name>/SKILL.md that Work Map/Repos/<name>.md does not link is a REPO_SKILL_UNLINKED
+note on the card; a Skills/Pipeline-*/SKILL.md that no pipeline page links is a
+PIPELINE_SKILL_UNLINKED note on the skill. Only links are read, never the skill's text.
 """
 
 from __future__ import annotations
@@ -113,6 +131,22 @@ FRONTMATTER_MESSAGES = {
     "MISSING_WORKBOOK": "A workbooks value names no file in Mappings/.",
     "UNLINKED_WORKBOOK": "{n} workbook(s) in Mappings/ that no pipeline page names in its workbooks list; "
                          "mappings-index.py lists them.",
+}
+
+
+# A pipeline home that has its folder of sibling pages is meant to be read whole at pickup (#427);
+# past this many words it is noted, so detail moves to the sibling pages. The Identity card limit is the one the
+# Doc-Pipeline-Home skill already states for the card.
+PIPELINE_HOME_WORDS = 1200
+IDENTITY_CARD_LINES = 25
+PIPELINE_MESSAGES = {
+    "PIPELINE_HOME_LONG": "{n} words in a pipeline home, over the {limit}-word budget; move detail into its "
+                          "sibling pages (Doc-Pipeline-Home skill).",
+    "IDENTITY_CARD_LONG": "{n} non-empty lines in the Identity card, over {limit}; push detail into sections "
+                          "(Doc-Pipeline-Home skill).",
+    "REPO_SKILL_UNLINKED": "This repo card does not link its repo skill; add a Skill row that links it.",
+    "PIPELINE_SKILL_UNLINKED": "No pipeline page links this pipeline skill; add it to the Skills for this "
+                               "pipeline list of each page it serves.",
 }
 
 
@@ -580,6 +614,10 @@ class Observer:
                              (self.root / GHK / "Repo Workflows", "runbook")):
             if path.parent == folder:
                 return name
+        # A pipeline's folder (#427), Pipelines/<pipeline>/, holds the sibling pages of the home
+        # Pipelines/<pipeline>.md: every Markdown file in it is a part of that pipeline.
+        if path.parent.parent == self.map_dir / "Pipelines":
+            return "pipeline-part"
         return None
 
     def check_frontmatter(self):
@@ -618,6 +656,9 @@ class Observer:
                 self.note("FRONTMATTER_MISMATCH", path, "repos does not list this repo card's own name.", 1)
             elif kind == "pipeline" and path.stem not in (properties.get("pipelines") or []):
                 self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list this pipeline page's own slug.", 1)
+            elif kind == "pipeline-part" and path.parent.name not in (properties.get("pipelines") or []):
+                # A sibling page belongs to its folder's pipeline, so views that filter by pipeline find it.
+                self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list the pipeline folder this page is in.", 1)
         # A walkthrough is compared with its ticket's frontmatter, so it runs once every file is read.
         for path in sorted(self.documents):
             mine = found.get(path)
@@ -782,6 +823,50 @@ class Observer:
             if seen:
                 self.note("UNLINKED_FILE", path, FILE_MESSAGE.format(n=len(seen)), min(seen.values()))
 
+    def check_pipeline_pages(self):
+        """Note a pipeline home that has outgrown what an agent reads at pickup (#427). The words
+        of a home that has its folder of sibling pages are counted from the raw text after the
+        frontmatter; a page with no folder is not counted, because its long sections have nowhere
+        else to go until it is split. The Identity card is counted either way: every non-empty
+        line between its heading and the next section heading."""
+        for path in sorted(self.documents):
+            if self.kind(path) != "pipeline":
+                continue
+            body = without_frontmatter(self.raw.get(path, ""))
+            if path.with_suffix("").is_dir():
+                words = len(body.split())
+                if words > PIPELINE_HOME_WORDS:
+                    self.note("PIPELINE_HOME_LONG", path,
+                              PIPELINE_MESSAGES["PIPELINE_HOME_LONG"].format(n=words, limit=PIPELINE_HOME_WORDS), 1)
+            card = re.search(r"^##[ \t]+Identity card[ \t#]*$", body, re.M)
+            if card:
+                following = re.search(r"^##[ \t]", body[card.end():], re.M)
+                section = body[card.end():card.end() + following.start()] if following else body[card.end():]
+                lines = sum(1 for line in section.split("\n") if line.strip())
+                if lines > IDENTITY_CARD_LINES:
+                    self.note("IDENTITY_CARD_LONG", path,
+                              PIPELINE_MESSAGES["IDENTITY_CARD_LONG"].format(n=lines, limit=IDENTITY_CARD_LINES),
+                              body.count("\n", 0, card.start()) + 1)
+
+    def check_skill_links(self):
+        """Note a repo or pipeline skill that the page routing to it does not link (#430). It runs
+        after every link has been resolved, because it reads self.targets. A Repo-<name> skill is
+        matched to the repo card of the same name and nothing is said when there is no such card.
+        A Pipeline-* skill serves any number of pages, so it is noted only when none links it."""
+        skills = self.root / GAK / "Skills"
+        pipeline_pages = [path for path in self.documents if self.kind(path) in ("pipeline", "pipeline-part")]
+        for folder in self.entries(skills) if skills.is_dir() else []:
+            skill = folder / "SKILL.md"
+            if folder.is_symlink() or not skill.is_file():
+                continue
+            if folder.name.startswith("Repo-"):
+                card = self.map_dir / "Repos" / (folder.name[len("Repo-"):] + ".md")
+                if card in self.documents and skill.resolve() not in self.targets.get(card, set()):
+                    self.note("REPO_SKILL_UNLINKED", card, PIPELINE_MESSAGES["REPO_SKILL_UNLINKED"], 1, skill)
+            elif folder.name.startswith("Pipeline-"):
+                if not any(skill.resolve() in self.targets.get(page, set()) for page in pipeline_pages):
+                    self.note("PIPELINE_SKILL_UNLINKED", skill, PIPELINE_MESSAGES["PIPELINE_SKILL_UNLINKED"], 1)
+
     def knowledge_assets(self) -> list[Path]:
         """Every non-Markdown file in both knowledge trees, without following symlinks, skipping
         the excluded folders, hidden names and .gitkeep/.DS_Store housekeeping."""
@@ -841,12 +926,15 @@ class Observer:
         self.check_file_mentions()
         self.check_ticket_files()
         self.check_workbooks()
+        self.check_pipeline_pages()
         for path, text in sorted(self.documents.items()):
             self.edges[path] = set()
             for line, target, estate_relative in routes(text):
                 resolved = self.resolve(path, line, target, estate_relative)
                 if resolved is not None:
                     self.edges[path].add(resolved)
+        # The skill-link check reads the link targets the loop above has just resolved.
+        self.check_skill_links()
         roots = {self.root / name / "_index.md" for name in (GAK, GHK)}
         for index in sorted(roots - self.documents.keys()):
             self.note("MISSING_INDEX", index, "General root index unavailable; coverage is incomplete.")

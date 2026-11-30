@@ -18,8 +18,10 @@ observers do not:
              Knowledge, plus the root AGENTS.md, CONSTITUTION.md, README.md and
              folder-map.md: kind, 'Last reviewed:' age, TODO count, size, broken
              #anchors in relative links, missing relative file targets in the
-             root documents, missing pipeline-page sections, and duplicate first
-             headings
+             root documents, missing pipeline-page sections (a pipeline home that has
+             a folder is read with the sibling pages in it, where those sections live), a
+             Ticket history of more than three tickets with no Start here line, and
+             duplicate first headings
   audits     the newest YYYYMMDD-estate-audit*.md report in General Human
              Knowledge/Audits/ and the
              Work commit it recorded ("Work commit audited: <sha>"), plus the files
@@ -61,6 +63,11 @@ LEGACY_DOC_RE = re.compile(r"(explainer-source|walkthrough-QA|implementation-wal
 LEDGER_RE = re.compile(r"^(\d{2})-.+\.md$")
 # Fixed pipeline-page sections the audit reports when absent; Dependency Chain added by #333.
 PIPELINE_SECTIONS = ["Identity card", "How it works", "Dependency Chain", "Deploy", "Validate", "Behaviour and traps", "Ticket history"]
+# Where a pipeline keeps the sections that left its home, in the folder named after it beside the
+# home (#427). The home's missing-section list is worked out over the home and these two files.
+PIPELINE_SIBLINGS = ["dependency-chain.md", "deploy-and-validate.md"]
+# A Ticket history longer than this needs a Start here line naming the tickets to read first (#431).
+START_HERE_OVER = 3
 ROOT_DOCS = ["AGENTS.md", "CONSTITUTION.md", "README.md", "folder-map.md"]
 SKIP_DIRS = {"Logs", "Dump", ".git", "_retired", ".ipynb_checkpoints"}
 
@@ -238,11 +245,26 @@ def ticket_record(folder: Path, today: dt.date, pipeline_links: dict[str, list[s
     }
 
 
+def ticket_history(text: str) -> tuple[int, bool]:
+    """How many tickets a page's Ticket history lists, and whether it opens with a Start here
+    line (#431). A ticket is one list item that begins with a link; the section ends at the next
+    heading of the same level. Only the page's own text is read."""
+    section = re.search(r"^##[ \t]+Ticket history[ \t#]*$(.*?)(?=^##[ \t]|\Z)", text, re.M | re.S)
+    if not section:
+        return 0, False
+    body = section.group(1)
+    tickets = len(re.findall(r"^[ \t]*[-*][ \t]+\[", body, re.M))
+    start = bool(re.search(r"^[ \t]*(?:[-*>][ \t]+)?\**Start here\b", body, re.M))
+    return tickets, start
+
+
 def doc_kind(rel: str) -> str:
     if rel in ROOT_DOCS:
         return "root"
     if "/Work Map/Pipelines/" in rel:
-        return "pipeline-page"
+        # Pipelines/<p>.md is the pipeline page, its home; a file in the folder Pipelines/<p>/ is
+        # one of its sibling pages (#427).
+        return "pipeline-page" if "/" not in rel.split("/Work Map/Pipelines/", 1)[1] else "pipeline-part"
     if "/Work Map/Repos/" in rel:
         return "repo-card"
     if "/Work Map/" in rel:
@@ -279,9 +301,15 @@ def document_records(root: Path, today: dt.date, stale_days: int) -> list[dict]:
         if title:
             titles.setdefault(title.lower(), []).append(rel)
         headings = anchors_of(path, cache)
-        missing = []
+        missing, history_tickets, start_here = [], 0, False
         if kind == "pipeline-page":
+            # A home that has its folder keeps its Dependency Chain, Deploy and Validate sections in
+            # sibling pages there, so those are read with it; an absent sibling leaves its sections missing.
+            if path.with_suffix("").is_dir():
+                for name in PIPELINE_SIBLINGS:
+                    headings = headings | anchors_of(path.with_suffix("") / name, cache)
             missing = [s for s in PIPELINE_SECTIONS if slug(s) not in headings]
+            history_tickets, start_here = ticket_history(text)
         records.append({
             "path": rel,
             "kind": kind,
@@ -294,6 +322,8 @@ def document_records(root: Path, today: dt.date, stale_days: int) -> list[dict]:
             "broken_anchors": broken_anchors(path, root, cache),
             "broken_links": broken_file_links(path) if kind == "root" else [],
             "missing_pipeline_sections": missing,
+            "ticket_history_tickets": history_tickets,
+            "needs_start_here": history_tickets > START_HERE_OVER and not start_here,
         })
     duplicates = {t: paths for t, paths in titles.items() if len(paths) > 1}
     for record in records:
@@ -350,11 +380,13 @@ def main() -> int:
     # Which Work Map pipeline pages mention each ticket folder (pages link tickets by path).
     pipeline_links: dict[str, list[str]] = {}
     folders = sorted(p for p in (root / "Tickets").iterdir() if p.is_dir())
-    for page in sorted((root / "General AI-Knowledge" / "Work Map" / "Pipelines").glob("*.md")):
+    # Sibling pages in a pipeline's folder count too (#427), each named by its path under Pipelines/.
+    pipelines_dir = root / "General AI-Knowledge" / "Work Map" / "Pipelines"
+    for page in sorted(list(pipelines_dir.glob("*.md")) + list(pipelines_dir.glob("*/*.md"))):
         text = page.read_text(encoding="utf-8", errors="replace")
         for folder in folders:
             if folder.name in text:
-                pipeline_links.setdefault(folder.name, []).append(page.name)
+                pipeline_links.setdefault(folder.name, []).append(page.relative_to(pipelines_dir).as_posix())
     tickets = []
     for folder in folders:
         if folder.name.startswith("9999") or not (folder / f"{folder.name}.md").is_file():
@@ -397,6 +429,9 @@ def main() -> int:
             print(f"  NOTE broken link(s) in {d['path']}: " + "; ".join(d["broken_links"][:5]))
         if d["missing_pipeline_sections"]:
             print(f"  NOTE pipeline page {d['path']} lacks: {', '.join(d['missing_pipeline_sections'])}")
+        if d["needs_start_here"]:
+            print(f"  NOTE pipeline page {d['path']} lists {d['ticket_history_tickets']} tickets and has no "
+                  f"'Start here' line naming the three to read first")
         if d["duplicate_title_with"]:
             print(f"  NOTE duplicate title '{d['title']}': {d['path']} = {', '.join(d['duplicate_title_with'])}")
     audits = inventory["audits"]

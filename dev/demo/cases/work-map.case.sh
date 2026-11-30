@@ -695,6 +695,81 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(exit_code, 0, report["findings"])
         self.assertEqual(report["coverage"]["knowledge_files_linked"], 1)
 
+    # [work-map-pipeline-folder] (#427) A pipeline's home stays Pipelines/<p>.md and its sibling
+    # pages live in the folder Pipelines/<p>/ beside it. A healthy folder, with every sibling
+    # linked from the home and carrying the pipeline's frontmatter, has no finding. A sibling that
+    # does not list its folder in pipelines is a mismatch; one the home does not link is an orphan.
+    # A home with no folder is read as before. Red on a helper that knows only Pipelines/<p>.md:
+    # the siblings are then of no kind, so the count is short and the mismatch is never reported.
+    def test_pipeline_folder_home_and_siblings(self):
+        folder = f"{MAP}/Pipelines/orders-load"
+        front = "---\nrepos: [orders]\npipelines: [orders-load]\n---\n"
+        self.put(f"{MAP}/_index.md",
+                 "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n[Old](Pipelines/billing.md)\n")
+        self.put(f"{folder}.md", front + "# Orders load\n\n## Identity card\n\n"
+                 "| More pages | [Chain](orders-load/dependency-chain.md) · [Deploy](orders-load/deploy-and-validate.md) |\n")
+        self.put(f"{folder}/dependency-chain.md", front + "# Orders load: dependency chain\n")
+        self.put(f"{folder}/deploy-and-validate.md", front + "# Orders load: deploy and validate\n")
+        self.put(f"{MAP}/Pipelines/billing.md", "---\nrepos: [orders]\npipelines: [billing]\n---\n# Billing\n")
+        self.put(f"{GAK}/Topic/Note One.md", "---\nrepos: []\npipelines: [orders-load, billing]\n---\n# Note\n")
+        exit_code, report = self.run_check("--strict")
+        self.assertEqual(exit_code, 0, report["findings"])
+        # Ticket, runbook and repo card, plus the home, its two siblings and the page with no folder.
+        self.assertEqual(report["coverage"]["frontmatter_expected"], 7)
+        self.put(f"{folder}/deploy-and-validate.md", "---\nrepos: [orders]\npipelines: []\n---\n# Deploy\n")
+        self.put(f"{folder}/observations.md", front + "# Orders load: observations\n")
+        _, report = self.run_check()
+        self.assertEqual(self.findings_for(report, "FRONTMATTER_MISMATCH"), {f"{folder}/deploy-and-validate.md"})
+        self.assertEqual(self.findings_for(report, "ORPHAN_NOTE"), {f"{folder}/observations.md"})
+
+    # [work-map-pipeline-home-budget] (#427) A home that has its folder is meant to be read whole,
+    # so one over the word budget is noted; a page with no folder is not, because its long sections
+    # have no sibling to move to. An Identity card over 25 non-empty lines is noted either way.
+    # Red on a helper without check_pipeline_pages: neither code appears.
+    def test_pipeline_home_over_budget_and_long_identity_card(self):
+        front = "---\nrepos: [orders]\npipelines: [{}]\n---\n"
+        long_body = "# Page\n\n## How it works\n\n" + "word " * 1300 + "\n"
+        long_card = "# Page\n\n## Identity card\n\n" + "| row | value |\n" * 26 + "\n## How it works\n\nShort.\n"
+        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n"
+                                    "[Old](Pipelines/billing.md)\n")
+        self.put(f"{MAP}/Pipelines/orders-load/dependency-chain.md", front.format("orders-load") + "# Chain\n")
+        self.put(f"{MAP}/Pipelines/orders-load.md", front.format("orders-load") + long_body
+                 + "[Chain](orders-load/dependency-chain.md)\n")
+        self.put(f"{MAP}/Pipelines/billing.md", front.format("billing") + long_body + long_card.split("\n", 2)[2])
+        _, report = self.run_check()
+        self.assertEqual(self.findings_for(report, "PIPELINE_HOME_LONG"), {f"{MAP}/Pipelines/orders-load.md"})
+        self.assertEqual(self.findings_for(report, "IDENTITY_CARD_LONG"), {f"{MAP}/Pipelines/billing.md"})
+        self.put(f"{MAP}/Pipelines/orders-load.md", front.format("orders-load") + long_card
+                 + "[Chain](orders-load/dependency-chain.md)\n")
+        self.put(f"{MAP}/Pipelines/billing.md", front.format("billing") + "# Billing\n\n## Identity card\n\n"
+                 + "| row | value |\n" * 25 + "\n## How it works\n\nShort.\n")
+        _, report = self.run_check()
+        self.assertEqual(self.findings_for(report, "PIPELINE_HOME_LONG"), set())
+        self.assertEqual(self.findings_for(report, "IDENTITY_CARD_LONG"), {f"{MAP}/Pipelines/orders-load.md"})
+
+    # [work-map-skill-links] (#430) An agent that arrives through the Work Map follows the page's
+    # own links, so a repo skill its repo card does not link, and a pipeline skill no pipeline page
+    # links, are each noted; with the links, neither is. A repo skill with no repo card of that name
+    # says nothing. Red on a helper without check_skill_links: neither code appears.
+    def test_card_and_page_link_their_skills(self):
+        card, page = f"{MAP}/Repos/orders.md", f"{MAP}/Pipelines/orders-load.md"
+        repo_skill, pipe_skill = f"{GAK}/Skills/Repo-orders/SKILL.md", f"{GAK}/Skills/Pipeline-add-column/SKILL.md"
+        self.put(f"{GAK}/_index.md", "[Map](Work%20Map/_index.md)\n[Skills](Skills/_index.md)\n")
+        self.put(f"{GAK}/Skills/_index.md", "[Repo](Repo-orders/SKILL.md)\n[Column](Pipeline-add-column/SKILL.md)\n"
+                                            "[Ghost](Repo-ghost/SKILL.md)\n")
+        for skill in (repo_skill, pipe_skill, f"{GAK}/Skills/Repo-ghost/SKILL.md"):
+            self.put(skill, "# Skill\n")
+        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n")
+        self.put(page, "---\nrepos: [orders]\npipelines: [orders-load]\n---\n# Orders load\n")
+        _, report = self.run_check()
+        self.assertEqual(self.findings_for(report, "REPO_SKILL_UNLINKED"), {card}, report["findings"])
+        self.assertEqual(self.findings_for(report, "PIPELINE_SKILL_UNLINKED"), {pipe_skill})
+        self.put(card, FM_ORDERS + CARD_BODY + "[Repo-orders](../../Skills/Repo-orders/SKILL.md)\n")
+        self.put(page, "---\nrepos: [orders]\npipelines: [orders-load]\n---\n# Orders load\n\n## Change recipes\n\n"
+                       "Skills for this pipeline:\n- [Pipeline-add-column](../../Skills/Pipeline-add-column/SKILL.md)\n")
+        exit_code, report = self.run_check("--strict")
+        self.assertEqual(exit_code, 0, report["findings"])
+
 unittest.main(verbosity=2)
 PY
 }

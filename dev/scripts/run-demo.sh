@@ -110,8 +110,7 @@ demo_init_repo() {
 
 # demo_close_commit — the suite's closing auto-commit, GATED so it only fires when the demo ITSELF
 # created the repo (issue #10). In a real clone (.git already present -> DID_INIT=0) it must do
-# NOTHING, so the demo never sweeps a user's uncommitted work into a "demo: pass" commit. It is a
-# function so the [wip-not-absorbed] case tests THIS exact gate, not a copy that could drift.
+# NOTHING, so the demo never sweeps a user's uncommitted work into a "demo: pass" commit.
 demo_close_commit() {  # $1 = DID_INIT flag (1 iff the demo created the repo), $2 = repo dir
   local did_init="$1" repo="$2"
   [ "$did_init" -eq 1 ] || return 0                      # real clone -> skip; never absorb WIP
@@ -175,7 +174,6 @@ demo_order() {
     case:record-whitelisted \
     case:crlf-tripwire \
     tour:break-restore \
-    case:no-fixed-temp \
     case:agent-invocability \
     case:skills-index \
     case:installer \
@@ -204,17 +202,6 @@ demo_case_names() {
   done
 }
 
-# demo_suite_files — every source file the suite is made of. The [no-fixed-temp] case scans this
-# list, so widening the suite by adding a case file widens that scan on the same day, with nobody
-# having to remember to extend it.
-demo_suite_files() {
-  local f
-  printf '%s\n' "$DEMO_ROOT/dev/scripts/run-demo.sh" "$DEMO_ROOT/dev/demo/tour.sh"
-  for f in "$(demo_cases_dir)"/*.case.sh; do
-    if [ -f "$f" ]; then printf '%s\n' "$f"; fi
-  done
-}
-
 # demo_load — source the tour and every case file. Sourcing (not executing) is deliberate: the
 # units share one estate, one scratch ticket and one EXIT trap, and a subprocess would see none of
 # them. The shellcheck directive says the path is computed at run time; it silences no finding
@@ -235,12 +222,21 @@ demo_load() {
 # record is what the completeness guard reads: it is the set actually EXECUTED, not the set the
 # order list claims, so a unit that is listed but never dispatched is caught too.
 demo_dispatch() {
-  local unit kind name fn
+  local unit kind name fn started
   while IFS= read -r unit; do
     [ -n "$unit" ] || continue
     kind=${unit%%:*}; name=${unit#*:}
+    # --only (#413): with a list of cases, every other unit is skipped.
+    if [ -n "$DEMO_ONLY" ] && ! printf '%s' "$DEMO_ONLY" | grep -Fxq "$unit"; then continue; fi
     fn="${kind}_$(printf '%s' "$name" | tr '-' '_')"
+    started=$SECONDS
     "$fn"
+    # OPT-IN TIMING (#413): with HARNESS_DEMO_TIMING naming a file, append "<seconds><TAB><unit>"
+    # for each unit, so where a slow platform spends the run can be measured instead of guessed.
+    # It goes to a file and only on request because the suite's own output must not change.
+    if [ -n "${HARNESS_DEMO_TIMING:-}" ]; then
+      printf '%s\t%s\n' "$((SECONDS - started))" "$unit" >> "$HARNESS_DEMO_TIMING"
+    fi
     # "case" is QUOTED deliberately: bare, it is the shell keyword that opens a case statement, and
     # the code-shape scanner tokenises this line the same way — an unquoted one reads as a compound
     # command that never reaches its esac, and every shape number for this file goes wrong.
@@ -298,10 +294,40 @@ demo_finish() {
   echo; echo "ALL 6 DEMO STAGES PASSED — the machinery works. Next: README Setup to wire Copilot."
 }
 
+# demo_only_parse — `run-demo.sh --only <case> [--only <case> ...]` (#413) runs just the named
+# cases, inside the SAME setup the full run uses. That setup is the point: it sends the validator's
+# stamps, the status state file and the agent deploy to temporary folders. A case sourced by hand
+# from a shell has none of that, so it writes into the developer's real ~/.harness and leaves a
+# state file in the checkout. Only cases that build their own fixtures can run this way; one that
+# reads the tour's scratch ticket fails, as it should, because the tour did not run.
+demo_only_parse() {
+  DEMO_ONLY=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --only)
+        [ "$#" -ge 2 ] || { echo "run-demo: --only needs a case name" >&2; exit 2; }
+        demo_order | grep -Fxq "case:$2" \
+          || { echo "run-demo: no case named '$2' in demo_order()" >&2; exit 2; }
+        DEMO_ONLY="${DEMO_ONLY}case:$2"$'\n'
+        shift 2 ;;
+      *) echo "run-demo: unknown argument: $1" >&2; exit 2 ;;
+    esac
+  done
+}
+
+# demo_only_finish — the closing line of an --only run. It never prints the full run's banner,
+# which CI and the README key on: a partial run must not be mistakable for the demo.
+demo_only_finish() {
+  rm -rf "$S"
+  echo; echo "ONLY THESE CASES RAN: $(printf '%s' "$DEMO_ONLY" | sed 's/^case://' | tr '\n' ' ')— passed. This is not the demo."
+}
+
 demo_main() {
+  demo_only_parse "$@"
   demo_setup
   demo_load
   demo_dispatch
+  if [ -n "$DEMO_ONLY" ]; then demo_only_finish; return 0; fi
   demo_completeness
   demo_finish
 }

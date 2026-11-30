@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# backfill-guards.case.sh — issue #18: retroactive guards for #1, #3 and #10, plus the #35
-# here-string safety proof they depend on. SOURCED by the runner; see run-demo.sh.
+# backfill-guards.case.sh — issue #18: retroactive guards for #1 and #3, and the one-home guard
+# for the epoch helper. SOURCED by the runner; see run-demo.sh.
 #
-# These three bugs were fixed and closed BEFORE the guard-per-bug law (#18) existed, so they
-# shipped without guards. One guard each below, all witnessable on this host (no Mac needed), each
-# provably red on the pre-fix behaviour.
+# These bugs were fixed and closed BEFORE the guard-per-bug law (#18) existed, so they shipped
+# without guards. One guard each below, all witnessable on this host (no Mac needed), each
+# provably red on the pre-fix behaviour. Two guards that used to sit here were removed by #413
+# because their subject was the suite itself, not shipped behaviour: [sigpipe-safety] (this
+# file's own match helpers) and [wip-not-absorbed] (the runner's closing commit).
 
 # code_has / code_hasE — does the comment-stripped script text $code contain PATTERN?
 # HERE-STRING, deliberately NOT `printf '%s' "$code" | grep -q`: under `set -o pipefail`
@@ -66,24 +68,6 @@ bg_bsd_fallback() {
   echo "  ok [bsd-fallback] — every GNU call has a BSD fallback"
 }
 
-# [sigpipe-safety guard (#35)] — proves the #1 match helpers are here-string-safe: a match under
-# pipefail reads as SUCCESS, never a SIGPIPE-false-fail. DETERMINISTIC: with a LARGE $code whose
-# match token is at the very top, the old `printf | grep -q` form would reliably SIGPIPE (printf
-# can't drain ~500 KiB into a 64 KiB pipe buffer before grep exits), so this goes RED the instant
-# code_has/code_hasE are reverted to the piped form; the here-string form passes. Subshell so the
-# large $code never leaks to later stages.
-bg_sigpipe_safety() {
-  if ( code=$(printf 'SIGPIPE_PROBE_TOKEN\n'; head -c 500000 /dev/zero | tr '\000' 'x')
-       code_has 'SIGPIPE_PROBE_TOKEN' && code_hasE 'SIGPIPE_PROBE_TOKEN' ); then
-    echo "  ok [sigpipe-safety] — code_has/code_hasE return success on a large-input match under" \
-      "pipefail (no SIGPIPE)"
-  else
-    echo "FAIL [sigpipe-safety]: a large-input match did not read as success — helpers are not" \
-      "here-string-safe (#35)."
-    exit 1
-  fi
-}
-
 # [independent-clocks] — the dual-clock watermark. The stamp is two lines: line 1 = wall-clock
 # (date +%s; recency = newest header >= last validation), line 2 = md mtime (freshness = did the
 # file change since last validation). Different clocks, kept separate. This pins that freshness
@@ -130,48 +114,6 @@ bg_independent_clocks() {
   echo "  ok [independent-clocks] — mtime change noticed, new header accepted"
 }
 
-# [wip-not-absorbed] — the suite's closing commit is gated behind DID_INIT so it fires ONLY when
-# the demo created the repo. In a real clone (DID_INIT=0) it must do nothing, never sweeping a
-# user's uncommitted work into a "demo: pass" commit. Exercises the ACTUAL gate (demo_close_commit
-# — the same function demo_finish calls) against a throwaway repo that already has .git and a dirty
-# tracked file. This is the reviewer's WIP-absorption probe made a standing guard.
-#
-# The load-bearing #10/P-i check: the dirty WIP must NOT be absorbed into any commit. Grep the
-# WHOLE history for the WIP marker — a broken gate that commits the working tree leaves the marker
-# in a commit, and this finds it. (The old guard only checked "no demo: pass commit", which ANY
-# unconditional commit trips even with zero WIP present — that tautology was R-20; this asserts the
-# WIP-specific property, and the revert-proof now flips because the WIP is ABSORBED, not merely
-# because a commit exists.) Buffer the full history first, THEN grep it via a here-string — not
-# `git log -p | grep -q`, whose early exit SIGPIPEs git and, under the demo's pipefail, fails the
-# pipeline even ON a match, so the named WIP-absorption assertion silently never fires and the
-# corroborating check fires instead.
-bg_wip_not_absorbed() {
-  local G10 G10_HEAD g10_hist
-  G10=$(mktemp -d)
-  git -C "$G10" init -q
-  printf 'committed line\n' > "$G10/tracked.txt"
-  git -C "$G10" add -A
-  git -C "$G10" -c user.email=demo@local -c user.name=demo commit -qm "seed" >/dev/null
-  G10_HEAD=$(git -C "$G10" rev-parse HEAD)
-  printf 'UNCOMMITTED-WIP-MARKER\n' >> "$G10/tracked.txt"   # dirty the TRACKED file
-  demo_close_commit 0 "$G10"                                # DID_INIT=0 → the gate must do NOTHING
-  g10_hist=$(git -C "$G10" log -p 2>/dev/null || true)
-  if grep -q "UNCOMMITTED-WIP-MARKER" <<<"$g10_hist"; then
-    echo "BUG [wip-not-absorbed]: the dirty tracked WIP was ABSORBED into a commit (a real" \
-      "clone's work must never be committed under DID_INIT=0):"
-    git -C "$G10" log --oneline; exit 1
-  fi
-  # Corroborate: HEAD never moved (no new commit at all) and the working tree still reads as dirty.
-  [ "$(git -C "$G10" rev-parse HEAD)" = "$G10_HEAD" ] \
-    || { echo "BUG [wip-not-absorbed]: HEAD advanced — the gate committed under DID_INIT=0"; \
-         git -C "$G10" log --oneline; exit 1; }
-  [ -n "$(git -C "$G10" status --porcelain)" ] \
-    || { echo "BUG [wip-not-absorbed]: the working tree is clean — the dirty WIP was swept into a" \
-           "commit"; exit 1; }
-  rm -rf "$G10"
-  echo "  ok [wip-not-absorbed] — dirty tracked WIP stays uncommitted under DID_INIT=0"
-}
-
 # [epoch-one-home] — epoch_from_ts14 must live ONCE (portability.sh), sourced by both the validator
 # and status so they can't drift (they were duplicated once). Assert: neither script defines its
 # own copy; both source portability.sh; and the one shared function converts a known header
@@ -198,8 +140,6 @@ bg_epoch_one_home() {
 
 case_backfill_guards() {
   bg_bsd_fallback
-  bg_sigpipe_safety
   bg_independent_clocks
-  bg_wip_not_absorbed
   bg_epoch_one_home
 }

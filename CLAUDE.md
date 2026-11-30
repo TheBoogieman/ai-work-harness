@@ -44,6 +44,28 @@ Doctrine you must never violate when changing this code:
   guard, never the demo — the demo is where that guard is SHOWN failing. That
   list is not repeated here, and this loop is not repeated in README; README
   points at this file.
+- A change that touches ONLY prose (agent contracts, the constitution, guides, skills,
+  this file) has a fast lane: `bash dev/scripts/prose-check.sh`. It runs the four
+  documentation detectors, the contract frontmatter guards and the section-pointer
+  check, the same case files the demo runs, in well under a minute. It never
+  stands in for the demo on a machinery change.
+- What the full demo costs on Windows, measured so nobody has to guess (#413). One
+  Windows Git Bash seat, 2026-11-30, with `HARNESS_DEMO_TIMING=<file>` (the runner
+  then appends the seconds each unit took): 1,101 seconds in all, against two to
+  five minutes on the Linux and macOS CI lanes. The `installer` case alone took 595
+  seconds, because it runs about thirty full installs and every one starts hundreds
+  of short processes, which is what Git Bash on Windows is slow at. Next were
+  `ticket-init` (97), `ticket-recognition` (46), `status-consolidation` (39) and
+  `worked-example` (37). So on Windows the full demo is CI's lane: for a machinery
+  change, run the case of the family you changed with
+  `bash dev/scripts/run-demo.sh --only <case>` (a case that builds its own
+  fixtures; never source a case file by hand, which skips the runner's setup and
+  writes state into the checkout and into your real `~/.harness`), push the
+  branch, and read the two CI lanes, which run the whole suite. That is how "run
+  the demo" and "the demo passes" in the bullets around this one are met on a
+  Windows seat; on Linux and macOS, run it locally as they say. Run the full demo
+  on Windows only when the failure you are chasing can only happen there. The
+  suite is not reshaped around this cost.
 - Branch workflow — never commit to `main` directly (a direct push is rejected). Per
   change: branch from the issue (`NN-slug`), commit (behaviour and docs in SEPARATE
   commits), run the demo, then push the BRANCH (branch pushes are safe; `main` is
@@ -194,8 +216,9 @@ remain the STANDING fully-tested lanes via CI (the demo runs on ubuntu-latest +
 macos-latest on every push to `main`, and on a pull request whose changes could
 move its verdict — `.github/workflows/demo.yml` decides which), so a machinery
 change is proven on both before it merges. THE WINDOWS WITNESS JOB IS GONE (#281):
-the Windows lane is now verified only by a hand-run on this seat, which is the
-documented development lane anyway. WSL is used ONLY as
+the Windows lane is now verified only by a hand-run on this seat, made when a
+change's failure can only happen on Windows (the cost of that run is under "Working
+on this harness"). WSL is used ONLY as
 ephemeral verification (fresh clone → run → discard), never a standing copy;
 plain PowerShell runs git only, not the bash machinery.
 Write portably — no GNU-only flags without a BSD/macOS fallback. Verify on the
@@ -278,5 +301,7 @@ the issue board is clear and the project is self-contained.
   where every named guard lives. A new guard goes in the case file for its family (or
   a new one), and a NEW case file must be added to `demo_order()` in the runner;
   the runner's `[case-completeness]` check reds by name if it is not.
+- dev/scripts/prose-check.sh — the fast lane for a prose-only change (#413): the
+  documentation detectors plus the two cases that read contracts and section pointers.
 - dev/scripts/docs-check.sh — the four documentation detectors (#281). CI runs it as a
   step in the demo job's Linux leg, unconditionally; a red fails that lane.

@@ -148,7 +148,7 @@ Check each named tool exists before relying on it; if it is absent, degrade grac
 - `bash estate/install.sh --upgrade --dry-run <estate>` — the plan; without `--dry-run`, the upgrade.
 - `git merge-file --diff3 -L mine -L base -L upstream <merged> <base> <new>` — the three-way merge.
 - `git ls-tree -r <commit>` with `git hash-object <file>` — byte comparison for proving the base.
-- `python3 _harness/scripts/anchor-style.py --to <style> [--check] <files>` — section-link style.
+- `python3 _harness/scripts/anchor-style.py --to <link-style> [--check] <files>` — section-link style.
 - `bash _harness/scripts/deploy-agents.sh` — deploy contracts; prints `LEFTOVER:` lines.
 - `bash _harness/scripts/check-ticket-log.sh`, `bash _harness/scripts/harness-status.sh`,
   `python3 _harness/scripts/check-work-map.py` — the proof.

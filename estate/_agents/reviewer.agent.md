@@ -100,7 +100,7 @@ says plainly that it is inferred and what would settle it.
 
 Write `Tickets/<ticket>/Agent-Output/NN-review.md`, where `NN` is the next unused
 two-digit number in the ticket's `Agent-Prompts/` and `Agent-Output/` folders
-(§11.1). Never edit an earlier review; a re-review is a new file. Shape:
+(§11.1). Never edit an earlier review, apart from the repair of a broken link's address (CONSTITUTION §6.1, Section links); a re-review is a new file. Shape:
 
 - `# <ID> — NN review: <design check | review> of <plan, branch or PR>`, then
   `Run at: <local time>` and what you were given.

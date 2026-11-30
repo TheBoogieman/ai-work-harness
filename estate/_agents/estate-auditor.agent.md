@@ -62,12 +62,12 @@ finding:
 
 | Bucket | Typical finding | Owner of the fix |
 |---|---|---|
-| Links | broken link or `#anchor`, orphan note, unmapped ticket, missing index line | you |
+| Links | broken link or `#anchor` (`check-work-map.py` `MISSING_ANCHOR`, `ANCHOR_OTHER_STYLE`, `LINE_IN_LINK`, in agent files too), orphan note, unmapped ticket, missing index line | you |
 | External links | `check-work-map.py` `BARE_URL` / `UNLINKED_PR`: a bare address or an unlinked PR number (§6.1 Links); `OLDER_ENTRY_LINKS`: the same in older Session Log entries, listed per ticket by `check-work-map.py --history` | you for documents; a ticket `.md` through `ticket-scribe`, with the address from the record or `gh pr view --json url`, never a guess. In an older Session Log entry, a broken link, a bare address or an unlinked PR number is repaired with its repair entry (§6), and no link goes inside an entry's title; what the entry says is never changed |
 | Ticket files | `check-work-map.py` `UNLINKED_TICKET_FILE`: retained ticket files the ticket file cannot reach; `UNLINKED_RULES`: a header with no link to `AGENTS.md` and `CONSTITUTION.md`; `ORPHAN_FILE`: a knowledge-tree file no note links; a knowledge-index entry or tombstone with no link (§6.1 Links, §7). Report the coverage it prints; a link is navigation, never evidence that a file was read or used | the user runs `_harness/scripts/backfill-ticket-files.sh` (`--dry-run` first); a hand fix to an index line is yours |
 | Ticket header | stale PR state, missing Context link, missing walkthrough link | you |
 | Frontmatter | `check-work-map.py` `FRONTMATTER_*`, `UNKNOWN_REPO`, `UNKNOWN_PIPELINE`: no `repos`, a value with no page, a ticket whose `repos` differs from its Repos list (§9.2) | you for walkthroughs, repo cards, pipeline pages and runbooks; a ticket `.md` through `ticket-scribe`, which the user or orchestrator runs per ticket (each change needs its own Session Log entry). Values come from the record (header Repos list, a page's own file name), never a guess |
-| Pipeline page shape | `check-work-map.py` `REPO_SKILL_UNLINKED`, `PIPELINE_SKILL_UNLINKED`; `audit-inventory.py` missing pipeline sections and `needs_start_here` (§9.2) | `doc-writer` (Doc-Pipeline-Home skill: refresh, or split a page into its sibling pages); you for a `Skill` line on a repo card |
+| Pipeline page shape | `check-work-map.py` `REPO_SKILL_UNLINKED`, `PIPELINE_SKILL_UNLINKED`; `audit-inventory.py` missing pipeline sections, `needs_start_here` and `section_shape_issues` (§9.2) | `doc-writer` (Doc-Pipeline-Home skill: refresh, or split a page into its sibling pages); you for a `Skill` line on a repo card |
 | Close-out | merged/deployed but Current State not closed | the user runs `ticket-closer` |
 | Stale fact | `Last reviewed` past its age, a contradicted or `TODO` fact | `doc-writer` (check, then refresh) |
 | Duplicate owner | two documents owning one fact | `doc-writer` (merge + "Moved →" stub) |

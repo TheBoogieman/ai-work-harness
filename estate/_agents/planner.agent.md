@@ -239,7 +239,8 @@ Name the review file in the milestone's `ticket-scribe` hand-off with its verdic
   (§6.1 Links). Nothing else needs a hand-off: the entry helper links prompts,
   outputs and reviews under Iterations and every other retained file under Ticket
   files by itself (§6).
-- Never rewrite a prompt or an output. A problem of form in an older Session Log
+- Never rewrite a prompt or an output; a broken link in one is repaired in its address
+  only (CONSTITUTION §6.1, Section links). A problem of form in an older Session Log
   entry follows CONSTITUTION §6, *Repairing an older entry*: propose it, and it is
   made through `ticket-scribe` on the operator's word.
 

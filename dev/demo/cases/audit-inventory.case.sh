@@ -111,6 +111,17 @@ AIMD
   # The same four tickets written as a table are counted too.
   local ai_table='| Ticket | Outcome |\n|---|---|\n| [A-1](a.md) | one |\n| [A-2](b.md) | two |\n| [A-3](c.md) | three |\n| [A-4](d.md) | four |\n'
   printf "$ai_base"'\n'"$ai_table"'\n## Dependency Chain\n' > "$ai_pipes/history-table.md"
+  # Section shapes (#437): "shaped" writes every home section in its one shape, with Sources as the
+  # collapsed callout, and so does its sibling; "drifted" writes How it works as bullets, Scheduling
+  # as a paragraph and Sources as a plain line, and its sibling's Sources callout is not collapsed.
+  mkdir -p "$ai_pipes/shaped_PAGES" "$ai_pipes/drifted_PAGES"
+  local ai_src='> [!quote]- Sources\n> - `jobs/load.py:12`, read 2026-01-01.\n'
+  printf '# S\n\n## Identity card\n\n| Item | UAT | PROD |\n|---|---|---|\n| Runtime | `load` | `load` |\n\n'"$ai_src"'\n## How it works\n\nIt loads orders for billing.\n\n1. **Read:** reads the day'"'"'s files.\n2. **Load:** writes the table.\n\n**Where each step runs**\n\n| Step | Runs | Repo and path | Writes |\n|---|---|---|---|\n| Read | `load` | `jobs/load.py` | — |\n\n'"$ai_src"'\n## Scheduling and triggers\n\n- **Schedule:** daily at 06:00.\n  It waits for the files.\n\n'"$ai_src"'\n## Change recipes\n\nSkills for this pipeline:\n- [Pipeline-add-column](../../Skills/x/SKILL.md): adding a column.\n\n**This pipeline'"'"'s values**\n\n| Change | Item | Value |\n|---|---|---|\n| Test locally | command | `make test` |\n\n'"$ai_src"'\n## Behaviour and traps\n\n- **Late files:** the run waits.\n\n'"$ai_src"'\n## Read before\n\n- [Runbook](r.md)\n\n## Ticket history\n\n- [A-1](a.md) — built it.\n' \
+    > "$ai_pipes/shaped.md"
+  printf '# S: chain\n\n## Dependency Chain\n\n| Hop |\n|---|\n| 1 |\n\n'"$ai_src" > "$ai_pipes/shaped_PAGES/dependency-chain.md"
+  printf '# D\n\n## How it works\n\n- reads files\n- writes the table\n\nSources: `jobs/load.py`\n\n## Scheduling and triggers\n\nIt runs daily at 06:00.\n\n## Change recipes\n\nSkills for this pipeline:\n- [S](s.md): a skill.\n\nTo add a column, edit the model and rerun.\n\n## Behaviour and traps\n\n- the run waits for late files\n' \
+    > "$ai_pipes/drifted.md"
+  printf '# D: chain\n\n## Dependency Chain\n\n> [!quote] Sources\n> - a log\n' > "$ai_pipes/drifted_PAGES/dependency-chain.md"
   AI_BEFORE=$(ai_manifest)
 }
 
@@ -196,6 +207,22 @@ check("inventory-start-here-present",
       docs.get(pipes + "history-start.md", {}).get("needs_start_here") is False
       and docs.get(pipes + "with-chain.md", {}).get("needs_start_here") is False,
       "a Ticket history with a Start here line, or with three tickets or fewer, was reported")
+shaped = docs.get(pipes + "shaped.md", {}).get("section_shape_issues")
+shaped_part = docs.get(pipes + "shaped_PAGES/dependency-chain.md", {}).get("section_shape_issues")
+check("inventory-section-shapes-kept", shaped == [] and shaped_part == [],
+      "a home with every section in its shape, or its sibling, was reported off its shape (%r, %r)" % (shaped, shaped_part))
+drifted = docs.get(pipes + "drifted.md", {}).get("section_shape_issues") or []
+drifted_part = docs.get(pipes + "drifted_PAGES/dependency-chain.md", {}).get("section_shape_issues") or []
+check("inventory-section-shapes",
+      any(i.startswith("How it works: holds a plain bullet") for i in drifted)
+      and any(i.startswith("Scheduling and triggers: holds a paragraph") for i in drifted)
+      # Prose in Change recipes and a plain bullet in Behaviour and traps are off their shape too.
+      and any(i.startswith("Change recipes: holds a paragraph") for i in drifted)
+      and any(i.startswith("Behaviour and traps: holds a plain bullet") for i in drifted)
+      and any("plain Sources: line" in i for i in drifted)
+      and any("not collapsed" in i for i in drifted_part),
+      "a home section off its shape, or Sources not in the collapsed callout, was not reported (%r, %r)"
+      % (drifted, drifted_part))
 if bad:
     print("\n".join(bad))
 sys.exit(1 if bad else 0)
@@ -209,7 +236,7 @@ AIPY
     "not evidence, shared walkthrough counted (missing one not), root dead link listed, only" \
     "estate-audit reports date the audit, pipeline page without Dependency Chain reported," \
     "pipeline folder read with its sibling pages, long Ticket history without Start here reported," \
-    "nothing written"
+    "home sections off their shape and Sources not collapsed reported, nothing written"
 }
 
 case_audit_inventory() {

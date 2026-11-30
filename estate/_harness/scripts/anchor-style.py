@@ -26,7 +26,9 @@ Older Session Log entries are left alone by default (#397): in a file with a "##
 section, every entry but the newest is copied as it is and not reported, so a ticket file can be
 passed whole. --history includes them (#406): converting a section link in an older entry is a
 repair of its form, which the caller records with a repair entry (CONSTITUTION §6). Never pass
-other dated or append-only records (audits, retrospectives): the script edits what it is given.
+other dated or append-only records (audits, retrospectives) in bulk: the script edits what it is
+given. A single link check-work-map.py reports in one is repaired on its own, in its address only
+(CONSTITUTION §6.1, Section links; #437).
 
 Obsidian decodes a link the way decodeURI does, so an encoded reserved character (%2C for a
 comma, %3A for a colon, %26, %3F ...) never matches the heading again. An Obsidian fragment
@@ -46,7 +48,10 @@ from urllib.parse import unquote
 
 LINK_RE = re.compile(r"(?<!!)(\[[^\]]*\]\()(<?)([^)\s>#]*)#([^)\s>]+)(>?\))")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
+# A closing run of "#" is stripped only after a space, as CommonMark reads it and check-work-map.py
+# does, so "## C#" is the heading "C#" (#437). Stripping every trailing "#" turned a correct #C%23
+# link into #C, which the map check then reported as a link in the other style.
+HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)(?:\s+#+)?\s*$")
 # Folders a directory argument never descends into: bulk and generated files, the code checkouts
 # an estate keeps under GitHub/, and the dated reports that are never rewritten (#406). A file
 # named on the command line is always read, whatever folder it sits in.
@@ -130,14 +135,19 @@ def convert(path: Path, style: str, cache: dict, write: bool, with_history: bool
         if fenced or FENCE_RE.match(line):
             out.append(line)
             continue
-        # Inline code spans are copied untouched; only the text between them is rewritten.
-        parts = re.split(r"(`[^`]*`)", line)
+        # Inline code spans are left untouched: a link written inside one is an example, not a link.
+        # A code span inside a link's LABEL ([`x`](file.md#y)) is not that: the link is real, and
+        # splitting the line on code spans hid it, so such links were never converted (#437). A
+        # match is skipped only when its "](" falls inside a code span.
+        spans = [(s.start(), s.end()) for s in re.finditer(r"`[^`]*`", line)]
+        parts = [line]
         for i, part in enumerate(parts):
-            if part.startswith("`"):
-                continue
 
             def rewrite(m: re.Match) -> str:
                 nonlocal changed
+                opener = m.start(1) + len(m.group(1)) - 2
+                if any(start <= opener < end for start, end in spans):
+                    return m.group(0)
                 head, lt, target, fragment, tail = m.groups()
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or fragment.startswith("^") \
                         or re.fullmatch(r"L\d+(-L\d+)?", fragment):

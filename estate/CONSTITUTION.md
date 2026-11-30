@@ -85,7 +85,7 @@ Ticket folders live **outside** the VS Code multi-repo workspace (`GitHub/<your>
 
 `General Human Knowledge/` mirrors `General AI-Knowledge/` the other way round: GAK is what the machinery **reads**, GHK is what it **writes for you** — human-facing outputs (`Retrospectives/` from the `retrospective` agent, `Audits/` from `estate-auditor`, `Repo Workflows/` and the `Harness Guide.md`). Two rules govern it:
 
-- **HISTORY IS APPEND-ONLY; REFERENCES ARE LIVING.** Dated deliverables, including `Retrospectives/` and `Audits/` (estate audits, §15), are timestamped and never rewritten once frozen: an audit report freezes when its audit session ends, and a retrospective stays open for the user's in-place edits and cuts until they agree to close it. A later retrospective or audit is a new file; only `Audits/_index.md` and `Retrospectives/_index.md` are living. `Repo Workflows/`, `Harness Guide.md`, `General AI-Knowledge/Work Map/` and the discovery `_index.md` files are living references: correct them in place when their sources change, and note substantive runbook corrections in their index. New folders are append-only unless explicitly declared living here. Agents may read human-facing runbooks; the audience label is not an access restriction.
+- **HISTORY IS APPEND-ONLY; REFERENCES ARE LIVING.** Dated deliverables, including `Retrospectives/` and `Audits/` (estate audits, §15), are timestamped and never rewritten once frozen (a broken link in one is repaired in its address only, [§6.1](#61-record-ownership-and-brevity) Section links): an audit report freezes when its audit session ends, and a retrospective stays open for the user's in-place edits and cuts until they agree to close it. A later retrospective or audit is a new file; only `Audits/_index.md` and `Retrospectives/_index.md` are living. `Repo Workflows/`, `Harness Guide.md`, `General AI-Knowledge/Work Map/` and the discovery `_index.md` files are living references: correct them in place when their sources change, and note substantive runbook corrections in their index. New folders are append-only unless explicitly declared living here. Agents may read human-facing runbooks; the audience label is not an access restriction.
 - **INSIDE THE WHITELIST.** These artifacts **are** record — a review deliverable is worth keeping and versioning — so the folder is re-included above and its contents are tracked and auto-committed like any other record, never treated as disposable scratch.
 
 ---
@@ -650,10 +650,20 @@ an agent finds the section by searching for the heading and Obsidian jumps to it
 `github` uses the slug (`#42-durable-evidence-gate`), which GitHub and VS Code
 resolve. The installer and the upgrade lay files down in the recorded style.
 `anchor-style.py --to <link-style> --check <files>` says whether files are in it, and
-without `--check` converts them. A section link in the other style inside an
+without `--check` converts them. `check-work-map.py` notes, warning-only, a section link
+whose target has no such heading (`MISSING_ANCHOR`), one spelt only in the other style
+(`ANCHOR_OTHER_STYLE`), and a line number inside a link target, `notes.md:12-20` or
+`#L7`, which opens nothing locally (`LINE_IN_LINK`): name the lines in the text
+instead. It reads the links of a ticket's `Agent-Prompts/` and `Agent-Output/` files
+too. A broken link, which includes a section link in the other style (the estate's reader
+does not open it), in a file that is otherwise never edited (an issued prompt, an
+earlier output or review, a dated report) is repaired in its address only, a repair
+of form: no word of the file changes, and the ticket's next Session Log entry, or for
+a report the commit, names the files repaired. A section link in the other style inside an
 older Session Log entry is a problem of form: `--history` converts those too,
 and the repair is recorded as [§6](#6-session-logging-convention) says. Audits,
-retrospectives and other dated reports are never converted.
+retrospectives and other dated reports are never converted in bulk: a link the check
+reports in one is repaired on its own, in its address, as above.
 
 ---
 
@@ -886,8 +896,9 @@ beside it:
   file, which would change a ticket without a Session Log entry. `check-work-map.py`
   reports a missing, unknown, mismatched or malformed block as a NOTE, so files
   written before this rule stay valid until a backfill (§15).
-- **Provenance.** Each section ends with a `Sources:` line (path:line, ticket, or
-  command and date). Unknowns stay `TODO (unverified)` with the command that would
+- **Provenance.** Each section ends with its sources (path:line, ticket, or
+  command and date) in the collapsed `> [!quote]- Sources` callout the skill below defines, except
+  the sections whose links are their sources, which the skill names. Unknowns stay `TODO (unverified)` with the command that would
   verify them; a dated observation says so. `doc-writer` creates and refreshes pages
   with the [Doc-Pipeline-Home](General%20AI-Knowledge/Skills/Doc-Pipeline-Home/SKILL.md)
   skill.
@@ -981,7 +992,8 @@ agent unless the operator names one.
   `Tickets/<ticket>/Agent-Output/NN-<slug>.md` (implementer) — the same
   `NN-<slug>.md` name in both folders. Bulky output: `Tickets/<ticket>/Logs/NN-<topic>.txt`.
 - `NN` is two digits, sequential per ticket, never reused. A rework or follow-up
-  takes the next number; an issued prompt is never edited or overwritten.
+  takes the next number; an issued prompt is never edited or overwritten, apart from
+  the repair of a broken link's address ([§6.1](#61-record-ownership-and-brevity), Section links).
 - A review is `Tickets/<ticket>/Agent-Output/NN-review.md`: it takes the next
   unused number and has no prompt file of its own ([§11.4](#114-the-review-gate)).
 - Both folders are tracked records: no credentials, tokens or raw authentication

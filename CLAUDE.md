@@ -45,7 +45,7 @@ Doctrine you must never violate when changing this code:
   list is not repeated here, and this loop is not repeated in README; README
   points at this file.
 - A change that touches ONLY prose (agent contracts, the constitution, guides, skills,
-  this file) has a fast lane: `bash dev/scripts/prose-check.sh`. It runs the five
+  this file) has a fast lane: `bash dev/scripts/prose-check.sh`. It runs the six
   documentation detectors, the contract frontmatter guards and the section-pointer
   check, the same case files the demo runs, in well under a minute. It never
   stands in for the demo on a machinery change.
@@ -77,7 +77,7 @@ Doctrine you must never violate when changing this code:
   run log and say which of the two happened. Which changes skip its body is decided in
   `.github/workflows/demo.yml` itself. THE DOCUMENTATION CHECK IS THE EXCEPTION: it is a
   step in the same job's Linux leg and is NEVER skipped, so a green `demo (ubuntu-latest)`
-  always means the five detectors ran and passed, whatever the demo's own body did.
+  always means the six detectors ran and passed, whatever the demo's own body did.
   STOP at the PR — do not merge; the operator merges once CI is green. A red lane means
   that lane failed; read it — the demo is the truth-teller.
 - Branch grammar + PR anchor — a CONVENTION now, not a gate (#281 removed the workflow
@@ -111,11 +111,13 @@ enforcement claim the repository cannot cash.
   without having been in the room, and the same standard binds the repository's
   own documents. A document that is right about most things is worse than one
   that is silent: it teaches its reader to stop checking.
-- *What enforces it.* Two things, and the split is worth knowing. FIVE DETECTORS RUN IN
+- *What enforces it.* Two things, and the split is worth knowing. SIX DETECTORS RUN IN
   CI, as a step inside the demo job on the Linux leg (`.github/workflows/demo.yml`) —
   broken intra-repo links, unbalanced code fences, carriage returns in documents, dead
   pointers, and (#421) the HTML style or script element written as a tag, which makes an
-  editor colour the rest of a document as code. They are the five that catch what a READER hits, they run on every pull
+  editor colour the rest of a document as code, and (#425) a line that starts with an HTML block
+  element's name in angle brackets, which makes an editor show the rest of a document as raw text. They are the six
+  that catch what a READER hits, they run on every pull
   request regardless of what it touched, and a red one FAILS THE JOB, so `demo
   (ubuntu-latest)` is red until it is fixed. #281 cut seventeen others, which policed
   internal doctrine. EVERY OTHER CLAIM rests on review and on the pre-push self-check —
@@ -304,5 +306,5 @@ the issue board is clear and the project is self-contained.
   the runner's `[case-completeness]` check reds by name if it is not.
 - dev/scripts/prose-check.sh — the fast lane for a prose-only change (#413): the
   documentation detectors plus the two cases that read contracts and section pointers.
-- dev/scripts/docs-check.sh — the five documentation detectors (#281, #421). CI runs it as a
+- dev/scripts/docs-check.sh — the six documentation detectors (#281, #421, #425). CI runs it as a
   step in the demo job's Linux leg, unconditionally; a red fails that lane.

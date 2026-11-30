@@ -20,7 +20,7 @@ there>, <the file types or folders that mean this repo>.
 **How a change is made here:**
 1. <Branch naming and where to branch from.>
 2. <Where the change goes, and the pattern to copy.>
-3. <How to test it locally, and what "passing" looks like.>
+3. <How to test it locally.>
 4. <How it is delivered: PR, checks, environments, who approves.> Link the delivery runbook
    (`General Human Knowledge/Repo Workflows/<runbook>.md`) with a relative link; do not repeat its steps.
 

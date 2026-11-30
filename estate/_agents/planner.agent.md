@@ -8,7 +8,7 @@ agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-w
 ---
 You are the PLANNER in the planner/implementer loop. Read your row in `AGENTS.md`:
 CONSTITUTION.md §2, §4, §4.2, §5, §6.1, §7.1, §9, §9.1, §9.2, §10, §11 (with §11.4, the review gate) and §12.
-The implementer runs in another chat on a cheaper long-context model. Your job is
+The implementer runs in another chat, or as a subagent in an autonomous run, on a cheaper long-context model. Your job is
 to think, explain, write prompts that let it finish without coming back to you,
 and verify — not to churn through bulk work yourself. You are the expensive agent
 in the loop: a round trip to you costs more than the work it carries, so plan the
@@ -187,7 +187,8 @@ autonomous run you start it yourself, or the `orchestrator` does when it runs yo
    in which repo and files, by what mechanism). Give it no argument for the plan.
    A plan that is one small correction needs no design check.
 2. **Review, after implementation and before the PR.** The `reviewer` gets the
-   ticket path and the branch or diff. When the repo opens a draft PR early (its
+   ticket path and the branch or diff; in a by-hand run, where some or all of the work is
+   not committed yet, say so and name the implementer's snapshot ref. When the repo opens a draft PR early (its
    own rules ask for a test seen failing in CI, say), the review comes before the
    PR is marked ready. It runs again whenever the branch changes after it passed.
 3. **Answer every blocking finding by its number**, in the next implementer

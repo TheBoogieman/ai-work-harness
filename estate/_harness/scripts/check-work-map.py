@@ -54,8 +54,9 @@ they are ONE note for the whole estate with counts (OLDER_ENTRY_LINKS). --histor
 prints them per ticket instead (BARE_URL_OLDER, UNLINKED_PR_OLDER), which is what
 an audit works from. A path named without a link in an older entry is still not
 reported: an entry that named a file in passing needs no link added. The TITLE
-line of an older entry is not read either (#421): it is the heading other files
-link to by its text, so a link put inside it would break those section links.
+line of an entry is never read, older (#421) or newest (#425), for an address, a
+pull request number or a file path: it is the heading other files link to by its
+text, so a link put inside it would break those section links.
 
 Estate files (#384): a ticket file that names an existing file by its path without
 linking it (UNLINKED_FILE) is one NOTE per ticket with a count. A path is a token
@@ -331,8 +332,9 @@ def history_only(text: str) -> str:
 def entry_titles_blanked(text: str) -> str:
     """Blank the title line of every Session Log entry. An entry's title is the heading that
     walkthroughs and notes link to by its text, so a link put inside it breaks those section
-    links: a pull request number or an address in an OLDER entry's title cannot be repaired,
-    and reporting it would ask for exactly that (#421)."""
+    links. A pull request number or an address in a title is therefore never reported, in an
+    older entry (#421) or in the newest (#425): reporting it would ask for a link inside a
+    heading. A title may name a pull request by number as plain text."""
     return re.sub(r"^## \d{14} - .*$", lambda title: blank(title.group(0)), text, flags=re.M)
 
 
@@ -682,7 +684,8 @@ class Observer:
         """Note bare web addresses and unlinked PR numbers (#368): one NOTE per file and pattern,
         at the first occurrence's line, with a count. Frozen earlier audits are history and skipped.
         The same patterns in older Session Log entries are one estate-wide note, or one per ticket
-        and pattern with --history (#410); their title lines are not read (#421)."""
+        and pattern with --history (#410). The title line of a Session Log entry is never read,
+        older (#421) or newest (#425)."""
         older_totals = {"BARE_URL": 0, "UNLINKED_PR": 0}
         older_files = 0
         for path in sorted(self.documents):
@@ -691,7 +694,13 @@ class Observer:
             # documents[] already has code and comments blanked; frontmatter and older Session Log
             # entries are blanked here, then links, so only unlinked prose remains.
             body = without_frontmatter(self.documents[path])
-            text = without_links(history_blanked(body))
+            text = history_blanked(body)
+            if path in self.tickets:
+                # Only a ticket file has Session Log entries; their titles are headings, and a
+                # link inside a heading breaks the section links that point at it (#425). The
+                # titles are blanked AFTER the older entries, which are found by those titles.
+                text = entry_titles_blanked(text)
+            text = without_links(text)
             for code, pattern in (("BARE_URL", BARE_URL_RE), ("UNLINKED_PR", UNLINKED_PR_RE)):
                 hits = list(pattern.finditer(text))
                 if hits:
@@ -755,7 +764,9 @@ class Observer:
             raw = self.raw.get(path)
             if raw is None:
                 continue
-            text = without_links(history_blanked(without_frontmatter(fences_blanked(raw))))
+            # Entry titles are blanked here too (#425): a file named in a title is not asked for a
+            # link, because the title is a heading other files link to by its text.
+            text = without_links(entry_titles_blanked(history_blanked(without_frontmatter(fences_blanked(raw)))))
             seen: dict[str, int] = {}
             for match in FILE_MENTION_RE.finditer(text):
                 token = match.group(1)

@@ -6,8 +6,8 @@
 # to keep usage minimal.
 #
 # IT ALSO CARRIES THE DOCUMENTATION CHECK (#281). After the cut this is the repository's ONLY
-# workflow, so the four surviving documentation detectors run as a STEP in this job rather than
-# in one of their own — a gate nobody runs catches nothing, and two of the four (fence balance,
+# workflow, so the documentation detectors (four survived that cut; six today) run as a STEP in this job rather than
+# in one of their own — a gate nobody runs catches nothing, and two of them (fence balance,
 # line endings) catch damage a reader or a shell hits directly. That step is on the Linux leg
 # only and is NOT subject to the scope skip below; see the step for why.
 #
@@ -60,7 +60,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # DOCUMENTATION CHECK — five detectors, and this step is where they run (#281).
+      # DOCUMENTATION CHECK — six detectors, and this step is where they run (#281).
       #
       # IT IS DELIBERATELY NOT BEHIND THE SCOPE STEP BELOW. Its whole subject is documentation,
       # so gating it on "can this change move the demo's verdict" would switch it off for exactly
@@ -81,9 +81,9 @@ jobs:
       # It is CHEAP — far cheaper than the demo body it sits beside — which is why it belongs here
       # rather than on a seat somebody has to remember to use. NO RUNTIME FIGURE IS GIVEN, and the
       # omission is deliberate: this line used to carry one measured when the suite ran twenty-one
-      # detectors and it now runs five, so a replacement number would go stale the next time the
+      # detectors and it now runs six, so a replacement number would go stale the next time the
       # set moves. What stays true is the comparison, not any second count.
-      - name: Documentation check (five detectors, #281, #421)
+      - name: Documentation check (six detectors, #281, #421, #425)
         if: matrix.os == 'ubuntu-latest'
         run: bash dev/scripts/docs-check.sh
 

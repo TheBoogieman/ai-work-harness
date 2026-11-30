@@ -518,19 +518,31 @@ class WorkMapTests(unittest.TestCase):
 
     # [work-map-older-titles] (#421) An older entry's title is the heading other files link to by
     # its text, so a pull request number or an address in it cannot be given a link without
-    # breaking those section links. The older-entry reading skips title lines; the newest entry's
-    # title is still read, while nothing links to it yet. Red on a helper that reads older titles:
-    # OLDER_ENTRY_LINKS appears for a log whose only unlinked references are in an older title.
+    # breaking those section links. The older-entry reading skips title lines. Red on a helper that
+    # reads older titles: OLDER_ENTRY_LINKS appears for a log whose only unlinked references are in
+    # an older title.
+    # (#425) The newest entry's title is not read either: reporting a number there asks for a link
+    # inside a heading, which is the same fault one entry later. Red on a helper that reads the
+    # newest title: UNLINKED_PR appears for a log whose only unlinked reference is in that title.
     def test_older_entry_title_is_not_counted(self):
         log = ("\n## Session Log\n## 20260101120000 - PR #1 merged, see https://old.invalid\n"
                "- Merged [PR #1](https://old.invalid/pr/1).\n"
-               "## 20260102120000 - PR #2 opened\n- Opened [PR #2](https://new.invalid/pr/2).\n")
+               "## 20260102120000 - PR #2 opened at https://new.invalid, see Agent-Output/01-load.md\n"
+               "- Opened [PR #2](https://new.invalid/pr/2).\n")
+        self.put("Tickets/custom-case/Agent-Output/01-load.md", "# output\n")
         self.put(TICKET, FM_ORDERS + TICKET_BODY + log)
         _, report = self.run_check()
         self.assertNotIn("OLDER_ENTRY_LINKS", self.codes(report))
+        # A file named in the newest title is not asked for a link either.
+        self.assertNotIn("UNLINKED_FILE", self.codes(report))
         _, listed = self.run_check("--history")
         self.assertEqual([c for c in self.codes(listed) if c.endswith("_OLDER")], [])
-        # The newest entry's title is still read like the rest of the file.
+        # The newest entry's title is not read either; its body still is.
+        self.assertNotIn("UNLINKED_PR", self.codes(report))
+        self.assertNotIn("BARE_URL", self.codes(report))
+        self.put(TICKET, FM_ORDERS + TICKET_BODY + log.replace(
+            "- Opened [PR #2](https://new.invalid/pr/2).", "- Opened PR #2."))
+        _, report = self.run_check()
         self.assertIn("UNLINKED_PR", self.codes(report))
 
     # [work-map-external-links] (#368) A web address left in prose and a pull request named by

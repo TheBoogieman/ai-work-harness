@@ -396,16 +396,16 @@ whose body closes it (`Fixes #NN`). **One workflow gates every merge**
 
 - **The acceptance demo on Linux *and* macOS** — required on both because the
   GNU/BSD split is real and the demo is the only thing that exercises it.
-- **Five documentation detectors** — broken links, unbalanced code fences,
-  carriage returns, dead pointers, and the HTML style or script element written
-  as a tag — which run as a step in the Linux lane on
+- **Six documentation detectors** — broken links, unbalanced code fences,
+  carriage returns, dead pointers, the HTML style or script element written as a
+  tag, and a line that starts with an HTML block element's name in angle brackets — which run as a step in the Linux lane on
   every pull request and fail it when one reds.
 
 Four separate gates used to sit beside the demo: documentation, governance,
 shell lint and a Windows witness. They were removed (#281) — a checking layer
 built to make an implementer paranoid has no job once the findings come from
 using the product; the four detectors worth keeping moved into the lane that
-was already running, and a fifth joined them later (#421).
+was already running, and two more joined them later (#421, #425).
 
 Branch naming and issue anchoring are still the convention
 (`NN-lowercase-kebab`), now kept by review rather than by a script.

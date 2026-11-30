@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# docs-check.sh — the documentation integrity check. FIVE DETECTORS, and they are the five that
+# docs-check.sh — the documentation integrity check. SIX DETECTORS, and they are the six that
 # catch something a READER hits: a broken intra-repo link, an unclosed code fence, a carriage
-# return in a document that ships LF-only, a pointer to a file that no longer exists, and (#421)
-# the HTML style or script element written as a tag, which makes an editor colour the rest of
-# the document as code.
+# return in a document that ships LF-only, a pointer to a file that no longer exists, (#421) the
+# HTML style or script element written as a tag, which makes an editor colour the rest of the
+# document as code, and (#425) a line that starts with the name of an HTML block element in
+# angle brackets, which makes an editor show the rest of the document as raw text.
 #
 # IT USED TO CARRY TWENTY-ONE (#281). The other seventeen policed internal project doctrine —
 # vocabulary rules, identifier grammar, one-home registries, decision-record shape, diagram
 # currency notes — none of which a person outside this project ever reads, and all of which cost
 # an implementer more attention than the defects they caught were worth. The four kept then are
-# kept AS A SET, and the fifth joined them for the same reason: each guards a different way a document breaks for its reader, and none of them
+# kept AS A SET, and the fifth and sixth joined them for the same reason: each guards a different way a document breaks for its reader, and none of them
 # implies any of the others.
 #
 # DEV infrastructure: it never ships to a user estate, and no PRODUCT script references it. Pure
@@ -45,7 +46,7 @@ dc_fail() {
 # to /dev/null feeding an emptiness test makes "the tool broke" and "there was nothing" the same
 # value. None of the three is distinguishable from a subject that is genuinely clean.
 #
-# All four surviving detectors scan the same set — every tracked *.md — so ONE helper makes the
+# All the detectors scan the same set — every tracked *.md — so ONE helper makes the
 # assertion for all of them. It still takes the caller's TAG: a red raised by a sibling that reads
 # the same set is that sibling reporting, and each detector has to answer for its own blindness.
 # dc_present — the SET form for a scan set built from the git index. A COUNT IN A MESSAGE IS NOT AN
@@ -93,7 +94,7 @@ dc_present() {
 # never reds on the network. Written for GNU grep (the dev seat is Cygwin); it is not run on
 # macOS/BSD, which is the demo's territory.
 
-# dc_md_files — the markdown scan set the three doc-integrity detectors below share, in ONE home so
+# dc_md_files — the markdown scan set the doc-integrity detectors below share, in ONE home so
 # the set each asserts present is exactly the set each then reads (#269).
 dc_md_files() { git ls-files '*.md'; }
 
@@ -153,6 +154,37 @@ dc_raw_text_tag() {
       "$f:${hit%%:*} names the HTML style or script element as a tag — an editor colours the rest" \
       "of the file as code; rename the placeholder (for example <link-style>, <script-file>) or" \
       "write the element's name without the angle brackets."
+  done < <(dc_md_files)
+}
+
+# line-start-tag — outside a fenced code block, no line of a *.md starts with "<" and the NAME OF
+# AN HTML BLOCK ELEMENT (#425). Markdown reads such a line (the name followed by a space, a tab,
+# ">", "/" or the end of the line) as the start of an HTML block, whatever comes after that.
+# The constitution shipped one: a placeholder list that began "<link | header",
+# wrapped to the start of a line, and Obsidian's editor showed every heading, bold run and code
+# span below it as raw text. A placeholder whose first word is not an element name is left as
+# text by the editor (the template ticket's "<One line per planner iteration" renders normally,
+# seen on two estates), so it is not matched; neither is a comment line, which starts with "<!".
+# The names are CommonMark's HTML-block start conditions 1 and 6.
+DC_BLOCK_TAGS='pre|script|style|textarea|address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul'
+dc_line_start_tag() {
+  local f hit
+  # THE MARKDOWN SET IS ASSERTED PRESENT (#269), as in the detectors above.
+  dc_present line-start-tag < <(dc_md_files)
+  while IFS= read -r f; do
+    [ -f "$f" ] || continue          # already reported BY NAME above
+    # awk tracks the fences so a line inside a code block, where it is shown as written, is left
+    # alone. The line is lower-cased first because element names match in any case. It prints
+    # the number of the first offending line and stops.
+    hit=$(awk -v tags="$DC_BLOCK_TAGS" '
+            /^[ \t]*(```|~~~)/ { fence = !fence; next }
+            !fence && tolower($0) ~ ("^ ? ? ?</?(" tags ")([ \t>/]|$)") { print NR; exit }' \
+          "$f" 2>/dev/null) || true
+    [ -n "$hit" ] || continue
+    dc_fail line-start-tag \
+      "$f:$hit starts with \"<\" and an HTML element name outside a code block — Markdown reads" \
+      "it as an HTML block and an editor may show the rest of the file as raw text; rewrap the" \
+      "sentence so the line starts with something else."
   done < <(dc_md_files)
 }
 
@@ -281,17 +313,18 @@ dc_dead_pointer() {
 # dc_main — the detectors, in the order their output has to appear. This list IS the running order;
 # nothing else in the file decides it.
 #
-# NONE OF THE FIVE PRINTS AN OK-LINE, and the closing message says so rather than pointing a reader
+# NONE OF THE SIX PRINTS AN OK-LINE, and the closing message says so rather than pointing a reader
 # at success lines that do not exist. Silence here means every document scanned clean; the failures
 # are what have to be readable, and they are.
 dc_main() {
   dc_fence_balance
   dc_doc_crlf
   dc_raw_text_tag
+  dc_line_start_tag
   dc_link_targets
   dc_dead_pointer
   [ "$fail" -eq 0 ] || { echo "docs-check: FAILED — each line above names its fix."; exit 1; }
-  echo "docs-check: all 5 detectors pass (fence-balance, doc-crlf, raw-text-tag, link-target, dead-pointer)."
+  echo "docs-check: all 6 detectors pass (fence-balance, doc-crlf, raw-text-tag, line-start-tag, link-target, dead-pointer)."
 }
 
 dc_main

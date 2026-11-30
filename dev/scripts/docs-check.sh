@@ -46,7 +46,7 @@ dc_fail() {
 # to /dev/null feeding an emptiness test makes "the tool broke" and "there was nothing" the same
 # value. None of the three is distinguishable from a subject that is genuinely clean.
 #
-# All four surviving detectors scan the same set — every tracked *.md — so ONE helper makes the
+# All the detectors scan the same set — every tracked *.md — so ONE helper makes the
 # assertion for all of them. It still takes the caller's TAG: a red raised by a sibling that reads
 # the same set is that sibling reporting, and each detector has to answer for its own blindness.
 # dc_present — the SET form for a scan set built from the git index. A COUNT IN A MESSAGE IS NOT AN
@@ -94,7 +94,7 @@ dc_present() {
 # never reds on the network. Written for GNU grep (the dev seat is Cygwin); it is not run on
 # macOS/BSD, which is the demo's territory.
 
-# dc_md_files — the markdown scan set the three doc-integrity detectors below share, in ONE home so
+# dc_md_files — the markdown scan set the doc-integrity detectors below share, in ONE home so
 # the set each asserts present is exactly the set each then reads (#269).
 dc_md_files() { git ls-files '*.md'; }
 

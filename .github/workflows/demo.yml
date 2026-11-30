@@ -6,8 +6,8 @@
 # to keep usage minimal.
 #
 # IT ALSO CARRIES THE DOCUMENTATION CHECK (#281). After the cut this is the repository's ONLY
-# workflow, so the four surviving documentation detectors run as a STEP in this job rather than
-# in one of their own — a gate nobody runs catches nothing, and two of the four (fence balance,
+# workflow, so the documentation detectors (four survived that cut; six today) run as a STEP in this job rather than
+# in one of their own — a gate nobody runs catches nothing, and two of them (fence balance,
 # line endings) catch damage a reader or a shell hits directly. That step is on the Linux leg
 # only and is NOT subject to the scope skip below; see the step for why.
 #

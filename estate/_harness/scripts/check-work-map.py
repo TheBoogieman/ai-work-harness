@@ -54,8 +54,9 @@ they are ONE note for the whole estate with counts (OLDER_ENTRY_LINKS). --histor
 prints them per ticket instead (BARE_URL_OLDER, UNLINKED_PR_OLDER), which is what
 an audit works from. A path named without a link in an older entry is still not
 reported: an entry that named a file in passing needs no link added. The TITLE
-line of an older entry is not read either (#421): it is the heading other files
-link to by its text, so a link put inside it would break those section links.
+line of an entry is never read, older (#421) or newest (#425), for an address, a
+pull request number or a file path: it is the heading other files link to by its
+text, so a link put inside it would break those section links.
 
 Estate files (#384): a ticket file that names an existing file by its path without
 linking it (UNLINKED_FILE) is one NOTE per ticket with a count. A path is a token
@@ -763,7 +764,9 @@ class Observer:
             raw = self.raw.get(path)
             if raw is None:
                 continue
-            text = without_links(history_blanked(without_frontmatter(fences_blanked(raw))))
+            # Entry titles are blanked here too (#425): a file named in a title is not asked for a
+            # link, because the title is a heading other files link to by its text.
+            text = without_links(entry_titles_blanked(history_blanked(without_frontmatter(fences_blanked(raw)))))
             seen: dict[str, int] = {}
             for match in FILE_MENTION_RE.finditer(text):
                 token = match.group(1)

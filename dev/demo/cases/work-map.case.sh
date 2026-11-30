@@ -527,10 +527,14 @@ class WorkMapTests(unittest.TestCase):
     def test_older_entry_title_is_not_counted(self):
         log = ("\n## Session Log\n## 20260101120000 - PR #1 merged, see https://old.invalid\n"
                "- Merged [PR #1](https://old.invalid/pr/1).\n"
-               "## 20260102120000 - PR #2 opened\n- Opened [PR #2](https://new.invalid/pr/2).\n")
+               "## 20260102120000 - PR #2 opened at https://new.invalid, see Agent-Output/01-load.md\n"
+               "- Opened [PR #2](https://new.invalid/pr/2).\n")
+        self.put("Tickets/custom-case/Agent-Output/01-load.md", "# output\n")
         self.put(TICKET, FM_ORDERS + TICKET_BODY + log)
         _, report = self.run_check()
         self.assertNotIn("OLDER_ENTRY_LINKS", self.codes(report))
+        # A file named in the newest title is not asked for a link either.
+        self.assertNotIn("UNLINKED_FILE", self.codes(report))
         _, listed = self.run_check("--history")
         self.assertEqual([c for c in self.codes(listed) if c.endswith("_OLDER")], [])
         # The newest entry's title is not read either; its body still is.

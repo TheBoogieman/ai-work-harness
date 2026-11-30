@@ -120,8 +120,8 @@ at every upgrade (name another interpreter with `HARNESS_PYTHON`). Without it a 
 laid down in GitHub style; an upgrade stops without changing anything when the estate's style
 is Obsidian, or is not recorded yet (say `HARNESS_LINK_STYLE=github` if that estate's links
 are GitHub slugs). To change style later, set
-`git config harness.linkstyle <style>` and run
-`python3 _harness/scripts/anchor-style.py --to <style>` over your living documents.
+`git config harness.linkstyle <link-style>` and run
+`python3 _harness/scripts/anchor-style.py --to <link-style>` over your living documents.
 If you read the estate in Obsidian, also turn on **Settings → Editor → Strict line
 breaks**: the shipped files are wrapped at a fixed width, and without that setting
 Obsidian shows a line break at every wrap. After an install or an upgrade,
@@ -280,7 +280,7 @@ Re-running `install.sh` serves three different intents, each with its own home:
   earlier version reads the style from your `AGENTS.md` and `CONSTITUTION.md` and records it
   (`git config harness.linkstyle`). Nothing you already have is converted. If the estate
   had become mixed, the upgrade asks which style to keep; afterwards
-  `python3 _harness/scripts/anchor-style.py --to <style> --check AGENTS.md CONSTITUTION.md
+  `python3 _harness/scripts/anchor-style.py --to <link-style> --check AGENTS.md CONSTITUTION.md
   README.md _agents "General AI-Knowledge" "General Human Knowledge" Tickets` lists the files
   still in the other style, and the same command without `--check` converts them. Given a
   folder, the script skips code checkouts under `GitHub/` and the `Audits/` and

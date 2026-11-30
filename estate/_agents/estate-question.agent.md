@@ -71,7 +71,7 @@ commands (every flag explained in one clause).
 a catalog asset link, or a command with the observed output line), estate files as relative
 links and anything outside as masked links (`[PR #951](<address>)`, CONSTITUTION §6.1 Links),
 each labelled
-**VERIFIED <date>** (you checked it now) or **RECORDED** (quoted from a note or ticket).
+**`VERIFIED <date>`** (you checked it now) or **RECORDED** (quoted from a note or ticket).
 
 **Not checked** — what you did not or could not verify, and why.
 

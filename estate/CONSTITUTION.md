@@ -641,7 +641,7 @@ the default, uses the heading as written (`#4.2%20Durable%20Evidence%20Gate`), s
 an agent finds the section by searching for the heading and Obsidian jumps to it.
 `github` uses the slug (`#42-durable-evidence-gate`), which GitHub and VS Code
 resolve. The installer and the upgrade lay files down in the recorded style.
-`anchor-style.py --to <style> --check <files>` says whether files are in it, and
+`anchor-style.py --to <link-style> --check <files>` says whether files are in it, and
 without `--check` converts them. A section link in the other style inside an
 older Session Log entry is a problem of form: `--history` converts those too,
 and the repair is recorded as [§6](#6-session-logging-convention) says. Audits,
@@ -1189,7 +1189,7 @@ deployed to PROD or
 the work has otherwise concluded. Every step is also the by-hand fallback.
 
 1. **Take the user's status.** Record the user's stated final status (for example
-   "deployed to PROD on <date>; PR merged") and what "done" means for this ticket.
+   `deployed to PROD on <date>; PR merged`) and what "done" means for this ticket.
    Read the header, Current State, Changes Made, `AI-Knowledge/_index.md` and the
    `Agent-Prompts/` / `Agent-Output/` file names; open individual files only as the
    walkthrough needs them.

@@ -98,7 +98,7 @@ is ready to merge, unless the operator says to skip the review.
   did not ask for. Where the repository has CI on its PRs, that is the test
   lane. Wait on it through the host's PR
   notifications; never poll with sleep loops, and relay no prompt that waits
-  on CI. Each implementer prompt stops at its push or PR; when you are told a
+  on CI. In an autonomous run each implementer prompt stops at its push or PR; when you are told a
   run finished, read its result once.
 - Where the repository's rules ask for a test seen failing first, follow
   them: the test goes to a draft PR and is watched red, then the fix follows.

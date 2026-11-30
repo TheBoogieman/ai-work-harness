@@ -28,7 +28,7 @@ traps, checked against).
 - **What a change owes in tests** is its own short section, because agents read it to decide whether to write
   a test (CONSTITUTION §11.2): which checks run (CI lanes, a local suite and the command that starts it),
   whether a fix or a feature is expected to bring a new test, and what passing looks like. Record the
-  repository's own rule, quoted from its contributor file or CI configuration with the source named; never
+  repository's own rule, quoted from its contributor file or CI configuration with the source named, or a rule the operator already wrote in this runbook, which stays; never
   suggest one. When the repository states none, write that in one line: `This repository states no testing
   rule.` Never leave the section out or blank.
 - A merged duplicate note leaves a one-line "Moved →" stub only where a dated record still links it.

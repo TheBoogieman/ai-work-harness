@@ -27,7 +27,7 @@
 # lived inside it MOVED OUT to dev/scripts/docs-check.sh, and the suite carries ZERO
 # documentation knowledge — doc state can never red the product demo. That separation is
 # unchanged; what changed in #281 is the other side of it. docs-check.sh became a standalone
-# tool with four detectors (five since #421), run as a STEP on the Linux leg of .github/workflows/demo.yml — the
+# tool with four detectors (six since #425), run as a STEP on the Linux leg of .github/workflows/demo.yml — the
 # repository's only workflow, and the one THIS suite is the rest of. Between them they are the
 # whole merge gate: if both are green, nothing else is standing behind them.
 #

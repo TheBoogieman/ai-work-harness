@@ -272,8 +272,8 @@ Re-running `install.sh` serves three different intents, each with its own home:
   index entry does not link its note. The same entries give an older ticket's header the
   template's pointer line linking `AGENTS.md` and `CONSTITUTION.md`. Then run
   `python3 _harness/scripts/mappings-index.py --write` once (its links now keep commas and
-  ampersands raw, which Obsidian needs), `python3 _harness/scripts/parse-workbook.py --relink
-  <extract folder>` for each extract under a ticket's `Dump/workbooks/` made before this
+  ampersands raw, which Obsidian needs),
+  `python3 _harness/scripts/parse-workbook.py --relink <extract folder>` for each extract under a ticket's `Dump/workbooks/` made before this
   upgrade. It needs `python3`.
 
   **After an upgrade that records the section-link style**: the first upgrade from an

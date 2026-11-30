@@ -108,7 +108,8 @@ Write identifiers and query results as they were observed, without redacting
 
 Every PR, branch, run, tracker issue or comment, or wiki page you write is a
 masked link (CONSTITUTION §6.1 Links): `[PR #951](<address>)` in the header and
-the entry alike, never a bare address. Use the address the parent gives, or look
+the entry alike, never a bare address. Never inside an entry's title: the title names
+it in plain text (`PR 951 merged`) and the link goes in a bullet (CONSTITUTION §6). Use the address the parent gives, or look
 it up (`gh pr view <n> --json url`); a name whose address cannot be found is
 written plainly.
 

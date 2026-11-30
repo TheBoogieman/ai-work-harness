@@ -257,7 +257,7 @@ The resulting folder:
 Tickets/
 └── 202605A-PROJ-65474/
     ├── 202605A-PROJ-65474.md    ← primary ticket log file (source of truth)
-    ├── PROJ-65474-walkthrough.md ← human-facing handover, written by ticket-closer at close-out (§14.1)
+    ├── PROJ-65474-walkthrough.md ← human-facing handover, written by ticket-closer at close-out when asked for (§14.1)
     ├── AI-Knowledge/           ← AI agent memory .md files for this ticket (indexed + compacted, see §7)
     ├── Agent-Prompts/          ← planner → implementer prompts: NN-<slug>.md (§11.1)
     ├── Agent-Output/           ← implementer results: NN-<slug>.md, same name as its prompt (§11.1); reviewer verdicts: NN-review.md (§11.4)
@@ -537,16 +537,18 @@ proposes, and makes it in place on their word (AGENTS.md rule 8). A problem of f
 that is broken or shown as a bare address, a pull request named by number
 without its link, a malformed entry header (its form
 only; the time it carries is kept, except a future-dated one the helper refuses,
-which is corrected as that refusal says), broken formatting, a typo in prose. A
-link is never added inside an older entry's title, and its words are not changed: the
-title is the heading other files link to by its text, and a change inside it breaks
-those links ([§6.1](#61-record-ownership-and-brevity)). A malformed header is still
-repaired in its form only, as above. A
+which is corrected as that refusal says), broken formatting, a typo in prose. No
+link goes inside an entry's title, in a new entry or an older one: the title is the
+heading other files link to by its text, and a link inside it breaks those links
+([§6.1](#61-record-ownership-and-brevity)). A title names a pull request by its number
+as plain text, and the link goes in a bullet; `append-session-entry.sh` refuses a
+description that holds a link. The words of an older entry's title are not changed
+either. A malformed header is still repaired in its form only, as above. A
 typo inside an identifier, a number, a command or quoted output is a fact, not a
 typo. After a repair, the agent appends
-one short entry through the helper that names it, `Line N repaired:
-<link | header | formatting | typo>, by <what was done>`, one bullet per line
-repaired. That entry is also what keeps the ticket valid: a ticket file that
+one short entry through the helper that names it,
+`Line N repaired: <link | header | formatting | typo>, by <what was done>`,
+one bullet per line repaired. That entry is also what keeps the ticket valid: a ticket file that
 changes without a new entry fails the validator ([§16](#16-session-states-and-operational-rules)).
 What an entry says happened is never changed: not a fact, a number, an outcome
 or a sentence reworded for clarity. A wrong fact is corrected by a new entry that
@@ -581,7 +583,7 @@ one line.
 | Checks | Selected evidence for a durable claim or decision | Default 0; normally at most 2 capsules per task | Iteration history, duplicate CI evidence |
 | AI-Knowledge | Finding, evidence link, use-when trigger and consequence for a hidden fact costly to rediscover | Default 0; normally at most 1 topic update per task | Session narrative, check results, facts already owned by code or a runbook |
 | Agent-Prompts / Agent-Output | Iteration ledger: what the planner asked, what the implementer did and observed | One pair per iteration | Durable conclusions (the planner carries them into the record) |
-| Walkthrough | Human-facing close-out explanation of the whole ticket | One file, written at close-out | Machine logs, unexplained hashes, raw transcripts |
+| Walkthrough | Human-facing close-out explanation of the whole ticket | One file, written at close-out when the operator asks | Machine logs, unexplained hashes, raw transcripts |
 | Pipeline / repo pages | Sole owner of pipeline-specific facts; one-line ticket history | Identity card plus fixed sections (§9.2) | Ticket chronology, delivery mechanics owned by Repo Workflows |
 | General indexes / Work Map hub | Links and one-line retrieval cues | One line per entry | Duplicated facts or histories |
 | Logs | Bulky temporary command output | As needed; git-ignored | Durable conclusions |
@@ -627,9 +629,9 @@ by number without its link, is repaired ([§6](#6-session-logging-convention)).
 `check-work-map.py` notes bare addresses and unlinked PR numbers (warning-only; a
 PR's address is one `gh pr view` away); everything else external rests on the
 writer. Those in older Session Log entries are one note with counts, listed per
-ticket by `--history`. `check-work-map.py` does not read an older entry's title, and no link
-is added inside it: it is the heading other files link to by its text, and a link
-inside it would break those links. It also notes a ticket file that names one of its own files, or a file
+ticket by `--history`. `check-work-map.py` does not read the title of any entry, and no link
+goes inside one ([§6](#6-session-logging-convention)): a title is the heading other files
+link to by its text, and a link inside it would break those links. It also notes a ticket file that names one of its own files, or a file
 under `Tickets/` or `Mappings/`, by path without linking it (`UNLINKED_FILE`,
 warning-only), and a ticket whose retained files are not all reachable through actual
 links from its ticket file, directly or through the knowledge index it links
@@ -921,7 +923,7 @@ version for each task; an agent never silently picks "the latest".
 
 ## 11. Planner and Implementer Loop
 
-Delivery runs as two agents in two chats, with a third that checks them.
+Delivery runs as two agents, in two chats when the run is by hand, with a third that checks them.
 
 | Role | Agent | Job |
 |---|---|---|
@@ -1063,12 +1065,14 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
   the finished change before the PR (before it is marked ready, where the repo
   opens a draft early), and again whenever the branch changes after a pass.
 - **What it is given.** The ticket (header, Scope, acceptance criteria) and the plan
-  or the diff. Never the planner's reasoning.
+  or the diff. Never the planner's reasoning. Work a by-hand run has not committed yet is
+  read from the working tree (`git diff HEAD` and the new files) or from the snapshot ref
+  the implementer's output names.
 - **What it checks.** Whether the change is in the right repo and uses the simplest
   mechanism that does the job; whether the build matches what the specification
   promised; the data it produces; what it may break downstream; complexity and
   duplicated helpers; configuration and hardcoded parameters; whether the tests
-  could fail. It runs what it needs and lists the commands with their results.
+  the repository's own rules ask for are there and could fail. It runs what it needs and lists the commands with their results.
 - **What it writes.** Only `Agent-Output/NN-review.md` ([§11.1](#111-prompt-and-output-files)):
   a verdict (PASS, PASS WITH IMPROVEMENTS or BLOCKED), numbered blocking findings
   with the required action, and improvements marked non-blocking. It changes no

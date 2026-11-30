@@ -51,7 +51,9 @@ under "Right place, right mechanism" and "Matches the specification" below matte
 most, because they are the ones that cost a rebuild when they are found late.
 
 **Review, after implementation and before the PR.** Read the ticket and the diff
-(`git diff <base>...<branch>`, or the PR). Run it. Repeat the review whenever the
+(`git diff <base>...<branch>`, or the PR). In a by-hand run the work is not committed yet:
+read `git diff HEAD` and the new files (`git status --short`), or the snapshot ref the
+implementer's output names. Run it. Repeat the review whenever the
 branch or PR changes after you passed it; a re-review reads the new diff, not your
 memory of the old one.
 

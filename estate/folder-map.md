@@ -77,7 +77,7 @@ Work/                                        [git root · local-only · whitelis
 │   ├── README.md                            thin pointer (the map lives at the Work root)
 │   └── YYYYMM<seq>-<BOARD>-<num>/            one per ticket (recommended name; template: 999912Z-PROJ-99999)
 │       ├── YYYYMM<seq>-<BOARD>-<num>.md       source of truth ← ticket-scribe (log entry via append-session-entry.sh + state, one step)
-│       ├── <BOARD>-<num>-walkthrough.md       ← ticket-closer via doc-writer · one human-facing walkthrough at close-out (CONSTITUTION §14.1)
+│       ├── <BOARD>-<num>-walkthrough.md       ← ticket-closer via doc-writer · one human-facing walkthrough at close-out, when asked for (CONSTITUTION §14.1)
 │       ├── Agent-Prompts/NN-<slug>.md         ← planner · one prompt per implementer run (CONSTITUTION §11.1) [tracked]
 │       ├── Agent-Output/NN-<slug>.md          ← implementer · its handback for the matching prompt [tracked]
 │       ├── AI-Knowledge/                    ← knowledge-keeper (capture) │ curator (compact)

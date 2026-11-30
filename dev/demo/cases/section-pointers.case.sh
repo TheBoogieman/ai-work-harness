@@ -60,8 +60,66 @@ sp_validator_fix_line() {
   echo "  ok [section-pointers-validator] — the validator's fix line names CONSTITUTION §5"
 }
 
+# 4. What an agent is told to read before it starts stays small (#429). AGENTS.md is loaded whole
+#    by every agent, and its reading list sends each one to constitution sections "at the start
+#    of a run"; a cold-start measurement found that reading was over half of what an agent read on
+#    a task. This counts, from the two shipped files, the words of AGENTS.md and the words under
+#    each numbered heading a row lists for the start (the heading alone, down to the next numbered
+#    heading, which is what AGENTS.md says a number means). It counts what the documents DIRECT,
+#    not what a model chooses to read, so it gives the same answer on every run.
+#    The budgets: AGENTS.md itself, the planner row and the default-session row (the two task
+#    kinds that were measured), and a ceiling for every other row.
+#    REVERT-PROVABLE: move a section from a row's third column back into its second and this reds.
+SP_BUDGET_AGENTS=2800 SP_BUDGET_PLANNER=1800 SP_BUDGET_DEFAULT=800 SP_BUDGET_ROW=4000
+sp_start_budget() {
+  local out
+  out=$("${HARNESS_TEST_PYTHON:-python3}" - "$SP_CON" AGENTS.md \
+        "$SP_BUDGET_AGENTS" "$SP_BUDGET_PLANNER" "$SP_BUDGET_DEFAULT" "$SP_BUDGET_ROW" <<'PY'
+import re, sys
+constitution, agents = (open(path, encoding="utf-8").read() for path in sys.argv[1:3])
+budget_agents, budget_planner, budget_default, budget_row = map(int, sys.argv[3:7])
+# Words under each numbered heading. A heading inside a code fence (the ticket template, the
+# entry examples) is text of the section it sits in, not a heading.
+words, current, fenced = {}, None, False
+for line in constitution.split("\n"):
+    if re.match(r"\s*(```|~~~)", line):
+        fenced = not fenced
+    numbered = None if fenced else re.match(r"#{2,3} (\d+(?:\.\d+)?)\.? ", line)
+    if numbered:
+        current = numbered.group(1)
+        words[current] = 0
+    elif not fenced and re.match(r"#{1,2} ", line):
+        current = None
+    if current:
+        words[current] += len(line.split())
+problems, rows = [], 0
+total = len(agents.split())
+if total > budget_agents:
+    problems.append(f"AGENTS.md is {total} words, over its budget of {budget_agents}")
+for row in agents.split("\n"):
+    cells = [cell.strip() for cell in row.strip().strip("|").split(" | ")]
+    if not row.startswith("| ") or len(cells) != 5 or "](CONSTITUTION.md#" not in cells[1]:
+        continue
+    rows += 1
+    start = sum(words.get(number, 0) for number in re.findall(r"\[(\d+(?:\.\d+)?)\]\(CONSTITUTION", cells[1]))
+    limit = budget_planner if cells[0] == "`planner`" else budget_default if cells[0].startswith("Default session") else budget_row
+    if start > limit:
+        problems.append(f"{cells[0]} is sent to {start} words of the constitution at the start, over its budget of {limit}")
+if rows < 10:
+    problems.append(f"only {rows} reading-list rows with a start column were found in AGENTS.md")
+print("\n".join(problems))
+PY
+  ) || { echo "BUG [section-pointers-start-budget]: the count could not be made"; exit 1; }
+  [ -z "$out" ] \
+    || { echo "BUG [section-pointers-start-budget]: what an agent reads before it starts has grown:"; \
+         printf '  %s\n' "$out"; \
+         echo "  Move a section to the row's 'When its step comes' column, or shorten the text."; exit 1; }
+  echo "  ok [section-pointers-start-budget] — AGENTS.md and every row's start sections are within budget"
+}
+
 case_section_pointers() {
   sp_numbers_resolve
   sp_retired_names
   sp_validator_fix_line
+  sp_start_budget
 }

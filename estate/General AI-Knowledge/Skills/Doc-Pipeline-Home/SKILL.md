@@ -1,19 +1,30 @@
 # Doc-Pipeline-Home — SKILL.md
 
 ## WHEN TO USE
-Creating or refreshing a pipeline's home page under `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`
-(one file per pipeline, no folders): documenting where a pipeline lives, its schedule, DAG / data-pipeline /
-cluster names, tables it populates, egress destination, configuration, the upstream dependency chain, and how
-to deploy and validate it in UAT and PROD. Triggers: pipeline doc, pipeline home, pipeline page, document
-pipeline, refresh pipeline page, identity card, dependency chain, why didn't it run, after a ticket changes a
-pipeline, close-out refresh, audit refresh.
+Creating or refreshing a pipeline's pages in the Work Map: its home, `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`,
+and the sibling pages in the folder `Pipelines/<pipeline>/` beside it. Documenting where a pipeline lives, its
+schedule, DAG / data-pipeline / cluster names, tables it populates, egress destination, configuration, the
+upstream dependency chain, and how to deploy and validate it in UAT and PROD. Triggers: pipeline doc, pipeline
+home, pipeline page, document pipeline, refresh pipeline page, identity card, dependency chain, why didn't it
+run, run observation, split a pipeline page, after a ticket changes a pipeline, close-out refresh, audit refresh.
 
 ## CRAFT GUIDANCE
-**Kind:** living reference, edited in place; git history is the record. **Destination:** the page named by the
-pipeline's exact runtime name in kebab-case (e.g. `Pipelines/orders-daily-load.md`); register a new page
-in `Work Map/_index.md` (Pipelines table) and link it from each hosting repo card in `Work Map/Repos/`.
+**Kind:** living reference, edited in place; git history is the record. **Destination:** the home is named by
+the pipeline's exact runtime name in kebab-case (e.g. `Pipelines/orders-daily-load.md`) and its sibling pages
+sit in the folder of the same name (`Pipelines/orders-daily-load/`). Register a new home in `Work Map/_index.md`
+(Pipelines table) and link it from each hosting repo card in `Work Map/Repos/`. Tickets and other pages link the
+home; a link to a section that lives in a sibling page points at that sibling.
 
-**Template (keep the headings verbatim so agents can open one section at a time):**
+**Which page holds what.** The home is short enough to read whole; what grows goes in a sibling.
+
+| File | Holds | Size |
+|---|---|---|
+| `<pipeline>.md` (the home) | Frontmatter, Identity card, an optional diagram, How it works, Scheduling and triggers, Change recipes, Behaviour and traps, Read before, Ticket history | 800 to 1,200 words; `check-work-map.py` notes a home over 1,200 |
+| `<pipeline>/dependency-chain.md` | The Dependency Chain: hop table, hop notes, UAT differences and each hop's check | as long as the chain |
+| `<pipeline>/deploy-and-validate.md` | Deploy and Validate, UAT and PROD: this pipeline's values for the runbook's steps, and its validation queries | as long as the values |
+| `<pipeline>/observations.md` | Dated run facts (timings, last-seen runs, counts), newest first, added to and never rewritten | grows; created with the first observation |
+
+**Home template (keep the headings verbatim so agents can open one section at a time):**
 
 ```markdown
 ---
@@ -44,11 +55,42 @@ Aliases: `<runtime name>`, `<names seen in tickets>`. Read the Identity card fir
 | Configuration (event handlers, tenant vars) | | |
 | Design workbook | [<file>.xlsx](<relative link into Mappings/>), sheets <...> (both) | |
 | Delivery runbook | [<repo> workflow](<relative link>) | |
+| More pages | [Dependency chain](<pipeline>/dependency-chain.md) · [Deploy and validate](<pipeline>/deploy-and-validate.md) · [Observations](<pipeline>/observations.md) (both) | |
 
 Sources: <path:line, ticket, or command + date>
 
 ## How it works
 ## Scheduling and triggers
+## Change recipes
+
+Skills for this pipeline:
+- [<Pipeline-pattern>](<relative link to its SKILL.md>): <when to use it here>
+- [<Repo-name>](<relative link to its SKILL.md>): <working in the hosting repository>
+
+## Behaviour and traps
+## Read before
+## Ticket history
+
+Start here (at most 3): [<ID>](<link>), [<ID>](<link>), [<ID>](<link>). <One sentence on why these.>
+
+- [<ID>](<relative link to the primary record>) — <final outcome in one line>
+```
+
+**Sibling templates.** Each sibling carries the home's `repos` and `pipelines` frontmatter (no `workbooks`), a
+title that names the pipeline and the page, and a first line that links back to the home. The first template
+below shows the frontmatter block; the other two open with the same block.
+
+```markdown
+---
+repos:
+  - <repo>
+pipelines:
+  - <pipeline-file-name>
+---
+# <Pipeline display name>: dependency chain
+
+Part of [<Pipeline display name>](../<pipeline>.md). Last reviewed: YYYY-MM-DD (<what was checked>)
+
 ## Dependency Chain
 
 Hops and gates apply to both environments (config read on <production branch/ref>; UAT differences below).
@@ -62,16 +104,28 @@ TODO (unverified): PROD timings marked Pending — verify with: <checks, PROD ta
 
 UAT differences: <config or behaviour that differs from PROD for a hop this page owns, with path:line>
 
-## Change recipes
+Sources: <path:line, ticket, or command + date>
+```
+
+```markdown
+# <Pipeline display name>: deploy and validate
+
+Part of [<Pipeline display name>](../<pipeline>.md). Last reviewed: YYYY-MM-DD (<what was checked>)
+
 ## Deploy
 ### UAT
 ### PROD
 ## Validate
 ### UAT
 ### PROD
-## Behaviour and traps
-## Read before
-## Ticket history
+```
+
+```markdown
+# <Pipeline display name>: observations
+
+Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest first. Add; never rewrite.
+
+- YYYY-MM-DD, <environment>: <what was observed: a timing, a last run, a count>. Source: <command or log>
 ```
 
 **Rules.**
@@ -81,39 +135,54 @@ UAT differences: <config or behaviour that differs from PROD for a hop this page
   business and not the code should be able to follow How it works; a reader who knows the code should learn
   why it is that way.
 - One owner per fact: delivery mechanics (branching, build, generic deploy commands) belong to the repo's
-  runbook in `General Human Knowledge/Repo Workflows/`; this page holds the pipeline-specific VALUES plugged
-  into them (app name, definition names, YAML patterns, DAG ids, buckets) and the validation recipe. Link, never copy.
+  runbook in `General Human Knowledge/Repo Workflows/`; the deploy and validate page holds the pipeline-specific
+  VALUES plugged into them (app name, definition names, YAML patterns, DAG ids, buckets) and the validation
+  recipe. Link, never copy.
 - Every section ends with `Sources:`. A fact is either verified (say against what and when), recorded (cite the
   ticket or note), or `TODO (unverified) — verify with: <exact read-only command>`. Never fill a cell by analogy
   with a sibling pipeline.
-- Mutable runtime facts (schedules, last run, deployed version) carry their observation date.
+- Mutable runtime facts (schedules, last run, deployed version) carry their observation date. A dated run fact
+  that no section owns goes in `observations.md`, not into the home.
+- Keep the home inside its size. When it passes 1,200 words, move detail to the sibling that owns it, generic
+  how-to to the skill or runbook it repeats, and review history to `git log`. Behaviour and traps holds what is
+  particular to this pipeline; a trap every pipeline in the repository shares belongs to the repo skill.
 - Ticket history: one line per ticket, newest last, `[<ID>](<relative link to the primary record>) — <final
   outcome in one line>`; link the walkthrough when one exists.
-- Keep the Identity card under about 25 lines; push detail into sections.
+- Start here: when Ticket history lists more than three tickets, its first line is `Start here (at most 3):`
+  with up to three ticket links and one sentence on why. Choose the ticket that built or last reshaped the
+  pipeline, one that has a walkthrough, and the most recent change; fewer when one ticket is two of those.
+  An agent follows at most three tickets (CONSTITUTION §9), so this line decides which. Set it when creating or
+  refreshing the page, and reconsider it whenever a ticket on the page closes. `audit-inventory.py` reports a
+  page with more than three tickets and no such line.
+- Keep the Identity card to 25 non-empty lines at most; push detail into sections. `check-work-map.py` notes a
+  longer card.
 - Link each runtime name, table and dashboard to its page in the scheduler, catalog or console as a masked
   link (`[orders_daily DAG](<address>)`) when you found its address in command output or the page itself
   (CONSTITUTION §6.1 Links); otherwise write the name plainly. Never a bare or guessed address.
 - Layout (readable by a person first; the page is reread far more often than it is written):
-  - `Last reviewed:` is one short line with the newest date (status scripts read it); every review pass goes
-    in a collapsed `> [!info]- Review history (newest first)` callout, one bullet per pass, newest first.
+  - `Last reviewed:` is one short line with the newest date (status scripts read it). Earlier review passes
+    are in `git log`; do not keep a review history on the page.
   - No prose paragraph over about three lines: use bold-labelled bullets (`- **Scope:** …`), or numbered steps
     when order matters. Every object name (table, view, job, DAG, task, sensor, model, file, path, branch, ref,
     commit, profile, connection, env var, command) is in backticks.
   - Table cells stay short; break a long cell with `<br>` and `•`. In the Dependency Chain keep one short row per
     hop and put the detail in a `**Hop notes**` list under the table (one `**Hop N — <runtime>:**` bullet each).
   - A `Sources:` longer than two lines becomes a collapsed `> [!quote]- Sources` callout, one bullet per source.
-    Outside Obsidian both callouts render as plain blockquotes, so nothing is hidden.
+    Outside Obsidian the callout renders as a plain blockquote, so nothing is hidden.
 - Frontmatter (CONSTITUTION §9.2): `repos` lists every hosting repo by its repo card file name (the same repos
-  as the Identity card's "Repos and source paths" row); `pipelines` lists this page's own file name without
-  `.md`. No YAML comments; `check-work-map.py` reports a page whose block is missing or wrong.
+  as the Identity card's "Repos and source paths" row); `pipelines` lists the home's own file name without
+  `.md`, on the home and on every sibling. No YAML comments; `check-work-map.py` reports a page whose block is
+  missing or wrong, and a sibling the home does not link.
 - Design workbooks (CONSTITUTION §10): `workbooks` lists the file name of each workbook in `Mappings/` this
-  pipeline is designed in (leave the key out when there is none), and the Identity card row links the same
-  file. The page names the workbook; nothing is ever written in or beside a workbook. Never name a version
-  here: a ticket records the version it works from. After changing the list, run
+  pipeline is designed in (leave the key out when there is none), on the home only, and the Identity card row
+  links the same file. The page names the workbook; nothing is ever written in or beside a workbook. Never name
+  a version here: a ticket records the version it works from. After changing the list, run
   `mappings-index.py --write` so the Work Map's workbook index follows.
-- Change recipes: the steps for the kinds of change this pipeline gets. Where a `Repo-*` or `Pipeline-*`
-  skill already describes the pattern, link it and keep only this pipeline's values here (names, paths,
-  parameters). A skill never replaces this section.
+- Change recipes: the section opens with `Skills for this pipeline:`, one line per `Pipeline-*` or `Repo-*`
+  skill that applies here and when to use it, each a link to its `SKILL.md`. A skill written for another
+  platform's twin of this pipeline is named as a twin, in a sentence, never listed as a recipe. Below the list,
+  keep only this pipeline's values for each kind of change (names, paths, parameters). A skill never replaces
+  this section. `check-work-map.py` notes a `Pipeline-*` skill that no pipeline page links.
 - Dependency Chain: one row per hop, ordered from the first upstream producer to this pipeline's own trigger,
   so a reader can walk up from whatever is missing. Name each hop's gate exactly as it is configured (file
   type, table and date column, sensor and metric row) and give the check that proves it passed. A hop that
@@ -130,7 +199,23 @@ UAT differences: <config or behaviour that differs from PROD for a hop this page
 - Refresh mode: show the user each changed fact as **old → new** with its source before writing. A stale fact
   found while writing an approved change is shown old → new and written on the operator's word.
 
-**Sources to mine, in order (stop when the fact is settled):** the existing page; the repo card and runbook;
+**Splitting a page that has no folder yet.** A home written before the folder layout holds every section in
+one file. It is still read as a pipeline page, so split one page at a time, on the operator's word, with no
+fact changed:
+1. Create `Pipelines/<pipeline>/`. The home stays where it is, so no ticket or page that links it changes.
+2. Move the Dependency Chain section, whole, into `dependency-chain.md`; the Deploy and Validate sections into
+   `deploy-and-validate.md`; dated run facts that sit in other sections into `observations.md`. Give each
+   sibling its frontmatter, title and the line that links the home. A relative link inside a moved section
+   gains one `../`.
+3. Add the `More pages` row to the Identity card, the `Skills for this pipeline:` list and the `Start here`
+   line.
+4. Search the estate for links to the moved headings (`<pipeline>.md#Dependency%20Chain`, `#Deploy`,
+   `#Validate` and their sub-headings) and point each at the sibling. A link inside an older Session Log entry
+   is a repair of form (CONSTITUTION §6).
+5. Show the operator the home's word count before and after, then run `check-work-map.py` and
+   `audit-inventory.py`: no missing section, no orphan sibling, no home over its size.
+
+**Sources to mine, in order (stop when the fact is settled):** the existing pages; the repo card and runbook;
 linked tickets' header, Current State and Changes Made (not Session Logs); ticket `AI-Knowledge/_index.md`
 then the selected note; `Agent-Output/` files for verified observations; the repo's default branch
 (`git show origin/<default>:<path>`, never a working tree on another branch); the design workbook via
@@ -151,6 +236,7 @@ Resolve and approve remote targets before use (CONSTITUTION §2):
 - The scheduler's CLI or UI — DAG ids and schedules (read-only; human SSO).
 - The trigger's or scheduler's run and task logs — which dependency a run waited on and when it passed (read-only).
 - `python3 _harness/scripts/mappings-index.py --write` — refresh the Work Map's workbook index after the `workbooks` list changes.
-- `python3 _harness/scripts/check-work-map.py` — confirm links after writing.
+- `python3 _harness/scripts/check-work-map.py` — confirm links after writing; it also notes a home over its size, a long Identity card and an unlinked skill.
+- `python3 _harness/scripts/audit-inventory.py` — missing sections across the home and its siblings, and a Ticket history that needs a Start here line.
 
-Last reviewed: 2026-11-13
+Last reviewed: 2026-11-30

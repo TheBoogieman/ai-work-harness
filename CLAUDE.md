@@ -46,8 +46,9 @@ Doctrine you must never violate when changing this code:
   points at this file.
 - A change that touches ONLY prose (agent contracts, the constitution, guides, skills,
   this file) has a fast lane: `bash dev/scripts/prose-check.sh`. It runs the six
-  documentation detectors, the contract frontmatter guards and the section-pointer
-  check, the same case files the demo runs, in well under a minute. It never
+  documentation detectors, the contract frontmatter guards, the section-pointer
+  check (with the budget for what `AGENTS.md` sends an agent to read at the start, #429)
+  and the skills-index check, the same case files the demo runs, in well under a minute. It never
   stands in for the demo on a machinery change.
 - What the full demo costs on Windows, measured so nobody has to guess (#413). One
   Windows Git Bash seat, 2026-11-30, with `HARNESS_DEMO_TIMING=<file>` (the runner
@@ -305,6 +306,6 @@ the issue board is clear and the project is self-contained.
   a new one), and a NEW case file must be added to `demo_order()` in the runner;
   the runner's `[case-completeness]` check reds by name if it is not.
 - dev/scripts/prose-check.sh — the fast lane for a prose-only change (#413): the
-  documentation detectors plus the two cases that read contracts and section pointers.
+  documentation detectors plus the three cases that read contracts, section pointers and skills.
 - dev/scripts/docs-check.sh — the six documentation detectors (#281, #421, #425). CI runs it as a
   step in the demo job's Linux leg, unconditionally; a red fails that lane.

@@ -7,8 +7,8 @@ user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
 Run directly when the human requests a review, not as another agent's routine
-task-end step. Read your row in `AGENTS.md` (CONSTITUTION.md §1, §6.1, §9.2
-and §17). Produce an accomplishment-focused
+task-end step. Read your row in `AGENTS.md` (CONSTITUTION.md §6.1 and §17 at the
+start; §1 and §9.2 each when its step comes). Produce an accomplishment-focused
 account of real work for a review conversation, not an activity diary.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.

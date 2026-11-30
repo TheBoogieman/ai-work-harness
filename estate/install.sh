@@ -151,9 +151,7 @@ up_same=0; up_record=0; UPGRADE_PARAM=""
 # config as harness.linkstyle, which is where every later run and the levelling procedure read it.
 # STAGE is a temporary copy of the shipped set already converted to that style; it stays empty for
 # GitHub style, where a file is laid down as its source bytes.
-# LINK_RECORD is 0 only when the style could not be settled (an older estate, no Python): the
-# run then records nothing rather than a guess.
-LINK_STYLE=""; STAGE=""; LINK_RECORD=1
+LINK_STYLE=""; STAGE=""
 # A shipped file carrying this exact self-declaration becomes user-owned after laydown. Reading the
 # marker from the file itself keeps ownership beside the content instead of adding another path
 # list that can drift; CONSTITUTION.md and AGENTS.md use it because setup deliberately personalises
@@ -675,8 +673,9 @@ style_count() {
 #   4. a new estate: asked, Obsidian by default.
 # WITHOUT PYTHON the converter cannot run. An estate whose style is Obsidian then STOPS: laying
 # GitHub slugs into it, or writing "github" over its record, is the damage this function exists to
-# prevent. An estate with no decided style is laid down as the source's own bytes, and nothing is
-# recorded for an established one, so a later run with Python still reads it from its files.
+# prevent. An established estate with no recorded style stops too, because its style cannot be
+# read without Python and it may be Obsidian; HARNESS_LINK_STYLE=github is how its operator says
+# it is not. Only a NEW estate goes ahead, in GitHub style, which is the source's own bytes.
 decide_link_style() {
   [ "$RECONFIGURE" -eq 0 ] || return 0
   local dl_recorded dl_gh dl_ob dl_default dl_answer dl_from="" dl_files=()
@@ -701,14 +700,15 @@ decide_link_style() {
     return 0
   fi
   if ! link_python; then
-    LINK_STYLE="github"
     if [ "$ESTABLISHED" -eq 1 ]; then
-      LINK_RECORD=0
-      echo "NOTE: '$PY' not found, so this estate's section-link style could not be read. Files are laid down"
-      echo "  as the source ships them (GitHub style) and no style is recorded; run again with Python to settle it."
-    else
-      echo "NOTE: '$PY' not found, so section links stay in GitHub style (Obsidian style needs anchor-style.py)."
+      echo "install: this estate's section-link style is not recorded, and '$PY' is needed to read it from" >&2
+      echo "  its files but was not found. Nothing was changed. Put Python on PATH (or name it with" >&2
+      echo "  HARNESS_PYTHON) and run again; or, if this estate's section links are GitHub slugs, say so" >&2
+      echo "  with HARNESS_LINK_STYLE=github." >&2
+      exit 1
     fi
+    LINK_STYLE="github"
+    echo "NOTE: '$PY' not found, so section links stay in GitHub style (Obsidian style needs anchor-style.py)."
     return 0
   fi
   if [ "$ESTABLISHED" -eq 1 ]; then
@@ -1522,9 +1522,7 @@ arm_estate_key() {
   git -C "$TARGET" config harness.estate true
   # The estate's section-link style sits beside it (#406), so the next run reads it instead of
   # asking or guessing. Empty only in reconfigure mode, which lays nothing down and decides nothing.
-  if [ -n "$LINK_STYLE" ] && [ "$LINK_RECORD" -eq 1 ]; then
-    git -C "$TARGET" config harness.linkstyle "$LINK_STYLE"
-  fi
+  [ -z "$LINK_STYLE" ] || git -C "$TARGET" config harness.linkstyle "$LINK_STYLE"
   return 0
 }
 

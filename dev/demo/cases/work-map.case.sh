@@ -763,9 +763,7 @@ class WorkMapTests(unittest.TestCase):
         card, page = f"{MAP}/Repos/orders.md", f"{MAP}/Pipelines/orders-load.md"
         repo_skill, pipe_skill = f"{GAK}/Skills/Repo-orders/SKILL.md", f"{GAK}/Skills/Pipeline-add-column/SKILL.md"
         self.put(f"{GAK}/_index.md", "[Map](Work%20Map/_index.md)\n[Skills](Skills/_index.md)\n")
-        self.put(f"{GAK}/Skills/_index.md", "[Repo](Repo-orders/SKILL.md)\n[Column](Pipeline-add-column/SKILL.md)\n"
-                                            "[Ghost](Repo-ghost/SKILL.md)\n")
-        # Repo-ORDERS differs from the card orders.md by letter case only. It is not that card's
+        # Repo-ORDERS-CASE differs from the card orders-case.md by letter case only. It is not that card's
         # skill, on any platform: a helper that compares paths reports it on Windows alone, where
         # paths ignore case, so this line is red there and only there.
         self.put(f"{GAK}/Skills/_index.md", "[Repo](Repo-orders/SKILL.md)\n[Column](Pipeline-add-column/SKILL.md)\n"

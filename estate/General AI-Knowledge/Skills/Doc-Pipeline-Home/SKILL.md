@@ -62,7 +62,8 @@ Aliases: `<runtime name>`, `<names seen in tickets>`. Read the Identity card fir
 | Delivery runbook | [<repo> workflow](<relative link>) | |
 | More pages | [Dependency chain](<pipeline>_PAGES/dependency-chain.md) · [Deploy and validate](<pipeline>_PAGES/deploy-and-validate.md) · [Observations](<pipeline>_PAGES/observations.md) (both) | |
 
-Sources: <path:line, ticket, or command + date>
+> [!quote]- Sources
+> - <path:line, ticket, or command + date>.
 
 ## How it works
 ## Scheduling and triggers
@@ -71,6 +72,13 @@ Sources: <path:line, ticket, or command + date>
 Skills for this pipeline:
 - [<Pipeline-pattern>](<relative link to its SKILL.md>): <when to use it here>
 - [<Repo-name>](<relative link to its SKILL.md>): <working in the hosting repository>
+
+**This pipeline's values**
+
+| Change | Item | Value |
+|---|---|---|
+| <kind of change> | <name, path or parameter> | <this pipeline's value> |
+| Test locally | <command, runbook step or specs> | <a one-line command, or a link to [Local test](<pipeline>_PAGES/deploy-and-validate.md#local-test)> |
 
 ## Behaviour and traps
 ## Read before
@@ -109,7 +117,8 @@ TODO (unverified): PROD timings marked Pending — verify with: <checks, PROD ta
 
 UAT differences: <config or behaviour that differs from PROD for a hop this page owns, with path:line>
 
-Sources: <path:line, ticket, or command + date>
+> [!quote]- Sources
+> - <path:line, ticket, or command + date>.
 ```
 
 ```markdown
@@ -123,7 +132,12 @@ Part of [<Pipeline display name>](../<pipeline>.md). Last reviewed: YYYY-MM-DD (
 ## Validate
 ### UAT
 ### PROD
+### Local test
 ```
+
+`### Local test` is optional: add it when the pipeline has its own test commands (code blocks, spec-to-fixture
+tables, more than one line). It is always the last sub-heading under Validate, and the home's `Test locally`
+row links it.
 
 ```markdown
 # <Pipeline display name>: observations
@@ -143,7 +157,8 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   runbook in `General Human Knowledge/Repo Workflows/`; the deploy and validate page holds the pipeline-specific
   VALUES plugged into them (app name, definition names, YAML patterns, DAG ids, buckets) and the validation
   recipe. Link, never copy.
-- Every section ends with `Sources:`. A fact is either verified (say against what and when), recorded (cite the
+- Every section ends with its Sources callout, on the home and on every sibling, except the home's Read before
+  and Ticket history (their links are the sources) and `observations.md` (each line carries its own). A fact is either verified (say against what and when), recorded (cite the
   ticket or note), or `TODO (unverified) — verify with: <exact read-only command>`. Never fill a cell by analogy
   with a sibling pipeline.
 - Mutable runtime facts (schedules, last run, deployed version) carry their observation date. A dated run fact
@@ -171,8 +186,9 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
     commit, profile, connection, env var, command) is in backticks.
   - Table cells stay short; break a long cell with `<br>` and `•`. In the Dependency Chain keep one short row per
     hop and put the detail in a `**Hop notes**` list under the table (one `**Hop N — <runtime>:**` bullet each).
-  - A `Sources:` longer than two lines becomes a collapsed `> [!quote]- Sources` callout, one bullet per source.
-    Outside Obsidian the callout renders as a plain blockquote, so nothing is hidden.
+  - Sources are always the collapsed `> [!quote]- Sources` callout, one bullet per source, even for one source,
+    on the home and on every sibling; never a plain `Sources:` line. Outside Obsidian the callout renders as a
+    plain blockquote, so nothing is hidden.
 - Frontmatter (CONSTITUTION §9.2): `repos` lists every hosting repo by its repo card file name (the same repos
   as the Identity card's "Repos and source paths" row); `pipelines` lists the home's own file name without
   `.md`, on the home and on every sibling. No YAML comments; `check-work-map.py` reports a page whose block is
@@ -187,6 +203,21 @@ Part of [<Pipeline display name>](../<pipeline>.md). Dated run facts, newest fir
   platform's twin of this pipeline is named as a twin, in a sentence, never listed as a recipe. Below the list,
   keep only this pipeline's values for each kind of change (names, paths, parameters). A skill never replaces
   this section. `check-work-map.py` notes a `Pipeline-*` skill that no pipeline page links.
+- Section shapes: each home section has one shape, with no alternatives, so a reader finds a fact in the same
+  place on every page and a refresh does not drift. In this order:
+
+  | Section | Shape |
+  |---|---|
+  | Identity card | the table → Sources callout |
+  | How it works | one plain sentence of purpose → a numbered flow, one step per line, `1. **<step>:** <what happens, in plain words>` (no paths) → a `**Where each step runs**` table `\| Step \| Runs \| Repo and path \| Writes \|`, one row per flow step → at most one `### <list name>` sub-heading holding only a table, for a long reference list (feeds, tables) → Sources callout |
+  | Scheduling and triggers | bold-labelled bullets (`- **<label>:** …`) → Sources callout |
+  | Change recipes | `Skills for this pipeline:` bullets → a `**This pipeline's values**` table `\| Change \| Item \| Value \|` → for a change no skill owns, a `### <change>` sub-heading holding only bullets → Sources callout. No numbered recipes, prose or code blocks: a `Test locally` row holds a one-line command or a runbook step, or links `deploy-and-validate.md#local-test` when the commands are longer; deploy commands live in `deploy-and-validate.md` |
+  | Behaviour and traps | bullets only, each `- **<trap>:** …` → Sources callout |
+  | Read before | bullets only |
+  | Ticket history | the `Start here` line → bullets |
+
+  A section with no source finds the real one or writes `TODO (unverified) — verify with: <command>`; never an
+  invented source.
 - Dependency Chain: one row per hop, ordered from the first upstream producer to this pipeline's own trigger,
   so a reader can walk up from whatever is missing. Name each hop's gate exactly as it is configured (file
   type, table and date column, sensor and metric row) and give the check that proves it passed. A hop that

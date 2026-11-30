@@ -886,8 +886,8 @@ beside it:
   file, which would change a ticket without a Session Log entry. `check-work-map.py`
   reports a missing, unknown, mismatched or malformed block as a NOTE, so files
   written before this rule stay valid until a backfill (§15).
-- **Provenance.** Each section ends with a `Sources:` line (path:line, ticket, or
-  command and date). Unknowns stay `TODO (unverified)` with the command that would
+- **Provenance.** Each section ends with its sources (path:line, ticket, or
+  command and date) in the collapsed `> [!quote]- Sources` callout the skill below defines. Unknowns stay `TODO (unverified)` with the command that would
   verify them; a dated observation says so. `doc-writer` creates and refreshes pages
   with the [Doc-Pipeline-Home](General%20AI-Knowledge/Skills/Doc-Pipeline-Home/SKILL.md)
   skill.

@@ -277,7 +277,7 @@ Re-running `install.sh` serves three different intents, each with its own home:
   upgrade. It needs `python3`.
 
   **After an upgrade that records the section-link style**: the first upgrade from an
-  earlier version reads the style from your `AGENTS.md` and records it
+  earlier version reads the style from your `AGENTS.md` and `CONSTITUTION.md` and records it
   (`git config harness.linkstyle`). Nothing you already have is converted. If the estate
   had become mixed, the upgrade asks which style to keep; afterwards
   `python3 _harness/scripts/anchor-style.py --to <style> --check AGENTS.md CONSTITUTION.md

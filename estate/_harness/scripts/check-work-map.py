@@ -43,9 +43,17 @@ read a "#" line as a Markdown heading.
 External links (#368): a web address left in prose (BARE_URL) and a pull request
 named by number without a link (UNLINKED_PR) are each one NOTE per file with a
 count, at the first occurrence. Link labels and destinations, code, comments,
-frontmatter, frozen earlier audits and every Session Log entry but the newest
-are ignored. An autolink (<https://...>) still counts as bare: the rule asks for
-a label. Nothing else external is matched; that is the writing agents' job.
+frontmatter and frozen earlier audits are ignored. An autolink (<https://...>)
+still counts as bare: the rule asks for a label. Nothing else external is
+matched; that is the writing agents' job.
+
+Older Session Log entries (#410): the form of an older entry may be repaired
+(CONSTITUTION §6), so the same two patterns are read there too. An estate with a
+long history would print hundreds of lines at every session start, so by default
+they are ONE note for the whole estate with counts (OLDER_ENTRY_LINKS). --history
+prints them per ticket instead (BARE_URL_OLDER, UNLINKED_PR_OLDER), which is what
+an audit works from. A path named without a link in an older entry is still not
+reported: an entry that named a file in passing needs no link added.
 
 Estate files (#384): a ticket file that names an existing file by its path without
 linking it (UNLINKED_FILE) is one NOTE per ticket with a count. A path is a token
@@ -200,6 +208,15 @@ LINK_MESSAGES = {
     "BARE_URL": "{n} bare web address(es); write each as a masked link, [what it is](<address>) (CONSTITUTION §6.1).",
     "UNLINKED_PR": "{n} pull request(s) named by number but not linked; write [PR #N](<address>) (CONSTITUTION §6.1).",
 }
+# The same two patterns inside older Session Log entries (#410). Fixing one is a repair of form with
+# its repair entry, never a rewrite, so the messages point at that rule and not only at §6.1.
+OLDER_MESSAGES = {
+    "BARE_URL": "{n} bare web address(es) in older Session Log entries; a repair of form with its repair entry (CONSTITUTION §6).",
+    "UNLINKED_PR": "{n} unlinked pull request number(s) in older Session Log entries; a repair of form with its repair entry (CONSTITUTION §6).",
+}
+OLDER_SUMMARY = ("{urls} bare web address(es) and {prs} unlinked pull request number(s) in older Session Log entries of "
+                 "{files} ticket file(s); each is a repair of form with its repair entry (CONSTITUTION §6). "
+                 "List them per ticket with --history.")
 
 
 # A path as a ticket file writes one: at least one folder, then a file name with an extension, no
@@ -278,20 +295,35 @@ def without_links(text: str) -> str:
     return "".join(masked)
 
 
-def history_blanked(text: str) -> str:
-    """Blank every Session Log entry except the newest. What an older entry says is never changed
-    (CONSTITUTION §6), and this checker does not ask for links to be added to history; the newest
-    entry is still checked because it was just written. A broken or bare link in an older entry
-    may be repaired (§6, Repairing an older entry), but this function hides those from the notes
-    it feeds, so nothing here reports them (#402)."""
+def older_entries(text: str) -> tuple[int, int] | None:
+    """Where the older Session Log entries sit: from the end of the Session Log heading to the
+    start of the newest entry. None when the file has no log or fewer than two entries."""
     log = re.search(r"^##[ \t]*Session[ \t]*Log[ \t]*#*[ \t]*$", text, re.M)
     if not log:
-        return text
+        return None
     entries = list(re.finditer(r"^## \d{14} - ", text[log.end():], re.M))
     if len(entries) < 2:
+        return None
+    return log.end(), log.end() + entries[-1].start()
+
+
+def history_blanked(text: str) -> str:
+    """Blank every Session Log entry except the newest, so a check reads the newest entry and the
+    rest of the file. What an older entry says is never changed (CONSTITUTION §6); its form may be
+    repaired, and history_only() is what reads it for that (#410)."""
+    span = older_entries(text)
+    if span is None:
         return text
-    start, stop = log.end(), log.end() + entries[-1].start()
-    return text[:start] + blank(text[start:stop]) + text[stop:]
+    return text[:span[0]] + blank(text[span[0]:span[1]]) + text[span[1]:]
+
+
+def history_only(text: str) -> str:
+    """The opposite of history_blanked: blank everything except the older Session Log entries.
+    Line numbers are kept, so a hit is reported at its real line."""
+    span = older_entries(text)
+    if span is None:
+        return blank(text)
+    return blank(text[:span[0]]) + text[span[0]:span[1]] + blank(text[span[1]:])
 
 
 def plain_item(text: str) -> str:
@@ -389,8 +421,10 @@ def header_repos(raw: str) -> set[str]:
 class Observer:
     """Build a temporary graph of scoped files, with no persistent cache or repairs."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, history: bool = False):
         self.root = root
+        # --history: list older-entry link notes per ticket instead of one estate-wide count (#410).
+        self.history = history
         self.documents: dict[Path, str] = {}
         self.edges: dict[Path, set[Path]] = {}
         self.tickets: set[Path] = set()
@@ -636,18 +670,45 @@ class Observer:
 
     def check_external_links(self):
         """Note bare web addresses and unlinked PR numbers (#368): one NOTE per file and pattern,
-        at the first occurrence's line, with a count. Frozen earlier audits are history and skipped."""
+        at the first occurrence's line, with a count. Frozen earlier audits are history and skipped.
+        The same patterns in older Session Log entries are one estate-wide note, or one per ticket
+        and pattern with --history (#410)."""
+        older_totals = {"BARE_URL": 0, "UNLINKED_PR": 0}
+        older_files = 0
         for path in sorted(self.documents):
             if path in self.frozen_audits:
                 continue
             # documents[] already has code and comments blanked; frontmatter and older Session Log
             # entries are blanked here, then links, so only unlinked prose remains.
-            text = without_links(history_blanked(without_frontmatter(self.documents[path])))
+            body = without_frontmatter(self.documents[path])
+            text = without_links(history_blanked(body))
             for code, pattern in (("BARE_URL", BARE_URL_RE), ("UNLINKED_PR", UNLINKED_PR_RE)):
                 hits = list(pattern.finditer(text))
                 if hits:
                     self.note(code, path, LINK_MESSAGES[code].format(n=len(hits)),
                               text.count("\n", 0, hits[0].start()) + 1)
+            # The same two patterns in the older entries of a ticket file (#410). Only a ticket file's
+            # Session Log is a log of entries, so every other document stops here, whatever headings
+            # it happens to carry.
+            if path not in self.tickets:
+                continue
+            older = without_links(history_only(body))
+            found = False
+            for code, pattern in (("BARE_URL", BARE_URL_RE), ("UNLINKED_PR", UNLINKED_PR_RE)):
+                hits = list(pattern.finditer(older))
+                if not hits:
+                    continue
+                found = True
+                older_totals[code] += len(hits)
+                if self.history:
+                    self.note(code + "_OLDER", path, OLDER_MESSAGES[code].format(n=len(hits)),
+                              older.count("\n", 0, hits[0].start()) + 1)
+            older_files += found
+        # Without --history the whole estate is ONE note, because this runs at every session start.
+        if older_files and not self.history:
+            self.note("OLDER_ENTRY_LINKS", self.root / "Tickets",
+                      OLDER_SUMMARY.format(urls=older_totals["BARE_URL"], prs=older_totals["UNLINKED_PR"],
+                                           files=older_files))
 
     def check_workbooks(self):
         """Note the two gaps between Mappings/ and the pipeline pages (#385). A pipeline page names
@@ -844,13 +905,16 @@ def main() -> int:
                         help="estate root (defaults to this script's estate)")
     parser.add_argument("--json", action="store_true", help="deterministic paths/counts/findings, no source contents")
     parser.add_argument("--strict", action="store_true", help="exit 1 on findings; opt-in for tests or manual use only")
+    parser.add_argument("--history", action="store_true",
+                        help="list bare addresses and unlinked PR numbers in older Session Log entries per ticket, "
+                             "instead of one estate-wide count")
     arguments = parser.parse_args()
     # Bad/unavailable roots still produce the same report contract, never a validator-style red.
     try:
         root = arguments.root.expanduser().resolve()
     except (OSError, RuntimeError):
         root = Path(os.path.abspath(arguments.root))
-    report = Observer(root).report()
+    report = Observer(root, history=arguments.history).report()
     if arguments.json:
         print(json.dumps(report, sort_keys=True, ensure_ascii=True))
     else:

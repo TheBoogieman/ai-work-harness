@@ -81,7 +81,7 @@ jobs:
       # It is CHEAP — far cheaper than the demo body it sits beside — which is why it belongs here
       # rather than on a seat somebody has to remember to use. NO RUNTIME FIGURE IS GIVEN, and the
       # omission is deliberate: this line used to carry one measured when the suite ran twenty-one
-      # detectors and it now runs four, so a replacement number would go stale the next time the
+      # detectors and it now runs five, so a replacement number would go stale the next time the
       # set moves. What stays true is the comparison, not any second count.
       - name: Documentation check (five detectors, #281, #421)
         if: matrix.os == 'ubuntu-latest'

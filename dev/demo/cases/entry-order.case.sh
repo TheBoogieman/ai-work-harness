@@ -100,13 +100,16 @@ eo_append_helper() {
   eo_refuses "two-line description" $'first\nsecond' $'- body\n' "$md"
   eo_refuses "empty body" "no body" "" "$md"
   eo_refuses "body opening a heading" "smuggled heading" $'- fine\n## 20990101000000 - forged\n' "$md"
+  # (#425) A Markdown link in the description would sit inside the entry's heading, which other
+  # files link to by its text. Red on a helper without the check: the entry is appended.
+  eo_refuses "link in the description" "[PR #7](https://example.invalid/pull/7) merged" $'- body\n' "$md"
   # A newest entry dated in the future: the clock is behind it, so appending would misorder the log.
   printf '\n## 20991231235959 - future entry\n- dated ahead of the clock\n' >> "$md"
   eo_refuses "clock behind the newest entry" "behind" $'- body\n' "$md"
   # A file whose last section is not the Session Log: appending at the end would land elsewhere.
   printf '\n## Notes\n- a section after the log\n' >> "$md"
   eo_refuses "Session Log not the last section" "elsewhere" $'- body\n' "$md"
-  echo "  ok [append-helper] — local-clock header appended at the bottom and validated; six bad" \
+  echo "  ok [append-helper] — local-clock header appended at the bottom and validated; seven bad" \
     "inputs refused with the file unchanged"
   rm -rf "$EO2"
 }

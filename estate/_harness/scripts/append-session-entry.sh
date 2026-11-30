@@ -80,6 +80,13 @@ esac
 desc_trim="${desc#"${desc%%[![:space:]]*}"}"; desc_trim="${desc_trim%"${desc_trim##*[![:space:]]}"}"
 [ -n "$desc_trim" ] || refuse "the description is empty"
 case "$desc_trim" in '#'*) refuse "the description must not start with '#'" ;; esac
+# The description is the entry's heading, and walkthroughs and notes link to a heading by its
+# text. A Markdown link inside it changes that text and breaks those section links, and it cannot
+# be repaired later without breaking them again (#425). Name a pull request by its number here
+# and put the link in a bullet.
+case "$desc_trim" in
+  *']('*) refuse "the description holds a Markdown link; an entry's title is a heading other files link to, so name the item in plain text (for example 'PR 12 merged') and put the link in a bullet" ;;
+esac
 
 # The body is the entry's bullets. A line opening a level-1 or level-2 heading would end the entry
 # early and start a section (or a forged entry) the validator would read as real.

@@ -247,13 +247,13 @@ def ticket_record(folder: Path, today: dt.date, pipeline_links: dict[str, list[s
 
 def ticket_history(text: str) -> tuple[int, bool]:
     """How many tickets a page's Ticket history lists, and whether it opens with a Start here
-    line (#431). A ticket is one list item that begins with a link; the section ends at the next
-    heading of the same level. Only the page's own text is read."""
+    line (#431). A ticket is one list item, or one table row, that begins with a link; the section
+    ends at the next heading of the same level. Only the page's own text is read."""
     section = re.search(r"^##[ \t]+Ticket history[ \t#]*$(.*?)(?=^##[ \t]|\Z)", text, re.M | re.S)
     if not section:
         return 0, False
     body = section.group(1)
-    tickets = len(re.findall(r"^[ \t]*[-*][ \t]+\[", body, re.M))
+    tickets = len(re.findall(r"^[ \t]*(?:[-*][ \t]+|\|[ \t]*)\[", body, re.M))
     start = bool(re.search(r"^[ \t]*(?:[-*>][ \t]+)?\**Start here\b", body, re.M))
     return tickets, start
 

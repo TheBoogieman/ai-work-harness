@@ -108,6 +108,9 @@ AIMD
   printf "$ai_base"'\n'"$ai_four"'\n## Dependency Chain\n' > "$ai_pipes/history-plain.md"
   printf "$ai_base"'\nStart here (at most 3): [A-1](a.md), [A-4](d.md). Why.\n\n'"$ai_four"'\n## Dependency Chain\n' \
     > "$ai_pipes/history-start.md"
+  # The same four tickets written as a table are counted too.
+  local ai_table='| Ticket | Outcome |\n|---|---|\n| [A-1](a.md) | one |\n| [A-2](b.md) | two |\n| [A-3](c.md) | three |\n| [A-4](d.md) | four |\n'
+  printf "$ai_base"'\n'"$ai_table"'\n## Dependency Chain\n' > "$ai_pipes/history-table.md"
   AI_BEFORE=$(ai_manifest)
 }
 
@@ -187,6 +190,8 @@ check("inventory-pipeline-part", docs.get(pipes + "split/dependency-chain.md", {
       "a sibling page in a pipeline folder was not read as a part of that pipeline")
 check("inventory-start-here", docs.get(pipes + "history-plain.md", {}).get("needs_start_here") is True,
       "a Ticket history of four tickets with no Start here line was not reported")
+check("inventory-start-here-table", docs.get(pipes + "history-table.md", {}).get("needs_start_here") is True,
+      "a Ticket history of four tickets written as a table was not reported")
 check("inventory-start-here-present",
       docs.get(pipes + "history-start.md", {}).get("needs_start_here") is False
       and docs.get(pipes + "with-chain.md", {}).get("needs_start_here") is False,

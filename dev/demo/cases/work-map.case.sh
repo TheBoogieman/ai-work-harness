@@ -718,9 +718,14 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(report["coverage"]["frontmatter_expected"], 7)
         self.put(f"{folder}/deploy-and-validate.md", "---\nrepos: [orders]\npipelines: []\n---\n# Deploy\n")
         self.put(f"{folder}/observations.md", front + "# Orders load: observations\n")
+        # A page nested deeper in the folder is still a part of that pipeline, so it too must list
+        # the folder in pipelines. Red on a helper that reads only the folder's own files.
+        self.put(f"{folder}/archive/old.md", "---\nrepos: [orders]\npipelines: []\n---\n# Old\n")
         _, report = self.run_check()
-        self.assertEqual(self.findings_for(report, "FRONTMATTER_MISMATCH"), {f"{folder}/deploy-and-validate.md"})
-        self.assertEqual(self.findings_for(report, "ORPHAN_NOTE"), {f"{folder}/observations.md"})
+        self.assertEqual(self.findings_for(report, "FRONTMATTER_MISMATCH"),
+                         {f"{folder}/deploy-and-validate.md", f"{folder}/archive/old.md"})
+        self.assertEqual(self.findings_for(report, "ORPHAN_NOTE"),
+                         {f"{folder}/observations.md", f"{folder}/archive/old.md"})
 
     # [work-map-pipeline-home-budget] (#427) A home that has its folder is meant to be read whole,
     # so one over the word budget is noted; a page with no folder is not, because its long sections
@@ -736,6 +741,9 @@ class WorkMapTests(unittest.TestCase):
         self.put(f"{MAP}/Pipelines/orders-load.md", front.format("orders-load") + long_body
                  + "[Chain](orders-load/dependency-chain.md)\n")
         self.put(f"{MAP}/Pipelines/billing.md", front.format("billing") + long_body + long_card.split("\n", 2)[2])
+        # An empty folder of the home's name has moved nothing, so billing is still a page not split.
+        # Red on a helper that takes the folder alone as the split.
+        (self.root / MAP / "Pipelines" / "billing").mkdir()
         _, report = self.run_check()
         self.assertEqual(self.findings_for(report, "PIPELINE_HOME_LONG"), {f"{MAP}/Pipelines/orders-load.md"})
         self.assertEqual(self.findings_for(report, "IDENTITY_CARD_LONG"), {f"{MAP}/Pipelines/billing.md"})
@@ -757,9 +765,16 @@ class WorkMapTests(unittest.TestCase):
         self.put(f"{GAK}/_index.md", "[Map](Work%20Map/_index.md)\n[Skills](Skills/_index.md)\n")
         self.put(f"{GAK}/Skills/_index.md", "[Repo](Repo-orders/SKILL.md)\n[Column](Pipeline-add-column/SKILL.md)\n"
                                             "[Ghost](Repo-ghost/SKILL.md)\n")
-        for skill in (repo_skill, pipe_skill, f"{GAK}/Skills/Repo-ghost/SKILL.md"):
+        # Repo-ORDERS differs from the card orders.md by letter case only. It is not that card's
+        # skill, on any platform: a helper that compares paths reports it on Windows alone, where
+        # paths ignore case, so this line is red there and only there.
+        self.put(f"{GAK}/Skills/_index.md", "[Repo](Repo-orders/SKILL.md)\n[Column](Pipeline-add-column/SKILL.md)\n"
+                                            "[Ghost](Repo-ghost/SKILL.md)\n[Case](Repo-ORDERS-CASE/SKILL.md)\n")
+        for skill in (repo_skill, pipe_skill, f"{GAK}/Skills/Repo-ghost/SKILL.md", f"{GAK}/Skills/Repo-ORDERS-CASE/SKILL.md"):
             self.put(skill, "# Skill\n")
-        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Load](Pipelines/orders-load.md)\n")
+        self.put(f"{MAP}/Repos/orders-case.md", "---\nrepos: [orders-case]\n---\n# Orders case\n")
+        self.put(f"{MAP}/_index.md", "[Orders](Repos/orders.md)\n[Case](Repos/orders-case.md)\n"
+                                    "[Load](Pipelines/orders-load.md)\n")
         self.put(page, "---\nrepos: [orders]\npipelines: [orders-load]\n---\n# Orders load\n")
         _, report = self.run_check()
         self.assertEqual(self.findings_for(report, "REPO_SKILL_UNLINKED"), {card}, report["findings"])

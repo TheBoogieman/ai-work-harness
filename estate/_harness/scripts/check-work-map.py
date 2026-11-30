@@ -615,8 +615,8 @@ class Observer:
             if path.parent == folder:
                 return name
         # A pipeline's folder (#427), Pipelines/<pipeline>/, holds the sibling pages of the home
-        # Pipelines/<pipeline>.md: every Markdown file in it is a part of that pipeline.
-        if path.parent.parent == self.map_dir / "Pipelines":
+        # Pipelines/<pipeline>.md: every Markdown file in it, at any depth, is a part of that pipeline.
+        if path.is_relative_to(self.map_dir / "Pipelines"):
             return "pipeline-part"
         return None
 
@@ -656,7 +656,8 @@ class Observer:
                 self.note("FRONTMATTER_MISMATCH", path, "repos does not list this repo card's own name.", 1)
             elif kind == "pipeline" and path.stem not in (properties.get("pipelines") or []):
                 self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list this pipeline page's own slug.", 1)
-            elif kind == "pipeline-part" and path.parent.name not in (properties.get("pipelines") or []):
+            elif (kind == "pipeline-part" and path.relative_to(self.map_dir / "Pipelines").parts[0]
+                  not in (properties.get("pipelines") or [])):
                 # A sibling page belongs to its folder's pipeline, so views that filter by pipeline find it.
                 self.note("FRONTMATTER_MISMATCH", path, "pipelines does not list the pipeline folder this page is in.", 1)
         # A walkthrough is compared with its ticket's frontmatter, so it runs once every file is read.
@@ -833,7 +834,8 @@ class Observer:
             if self.kind(path) != "pipeline":
                 continue
             body = without_frontmatter(self.raw.get(path, ""))
-            if path.with_suffix("").is_dir():
+            # Split means a sibling page exists: an empty folder of the same name has moved nothing.
+            if any(part.parent == path.with_suffix("") for part in self.documents):
                 words = len(body.split())
                 if words > PIPELINE_HOME_WORDS:
                     self.note("PIPELINE_HOME_LONG", path,
@@ -854,6 +856,9 @@ class Observer:
         matched to the repo card of the same name and nothing is said when there is no such card.
         A Pipeline-* skill serves any number of pages, so it is noted only when none links it."""
         skills = self.root / GAK / "Skills"
+        # Card names as written on disk: a Path comparison ignores letter case on Windows and not
+        # on Linux, and the same estate must get the same notes on both.
+        cards = {path.name for path in self.documents if path.parent == self.map_dir / "Repos"}
         pipeline_pages = [path for path in self.documents if self.kind(path) in ("pipeline", "pipeline-part")]
         for folder in self.entries(skills) if skills.is_dir() else []:
             skill = folder / "SKILL.md"
@@ -861,7 +866,7 @@ class Observer:
                 continue
             if folder.name.startswith("Repo-"):
                 card = self.map_dir / "Repos" / (folder.name[len("Repo-"):] + ".md")
-                if card in self.documents and skill.resolve() not in self.targets.get(card, set()):
+                if card.name in cards and skill.resolve() not in self.targets.get(card, set()):
                     self.note("REPO_SKILL_UNLINKED", card, PIPELINE_MESSAGES["REPO_SKILL_UNLINKED"], 1, skill)
             elif folder.name.startswith("Pipeline-"):
                 if not any(skill.resolve() in self.targets.get(page, set()) for page in pipeline_pages):

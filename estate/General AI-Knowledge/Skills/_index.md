@@ -19,8 +19,8 @@
 #  - SKILL-MAP.md, beside this file, says which skill fits which situation and which agent reads which.
 #    Every skill folder is linked there. This index is what an agent matches a task against; the map is
 #    for a person, or an agent, deciding where a new skill belongs.
-#  - Two families an estate grows for itself, each from its template at this root: Repo-<name> (how to
-#    work in one repository, from REPO-SKILL-TEMPLATE.md) and Pipeline-<pattern> (how one kind of change
+#  - Two families an estate grows for itself, each from its template at this root: `Repo-<name>` (how to
+#    work in one repository, from REPO-SKILL-TEMPLATE.md) and `Pipeline-<pattern>` (how one kind of change
 #    is implemented, from PIPELINE-SKILL-TEMPLATE.md). The harness ships the templates only. Any agent
 #    may propose one; knowledge-curator mints it on the operator's approval.
 #

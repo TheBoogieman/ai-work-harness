@@ -17,7 +17,12 @@ it; the files do.
 - A repo or pipeline page under `Work Map/Repos/` or `Work Map/Pipelines/` links
   its tickets, runbooks and reusable notes. The map root links each page in its
   Repositories and Pipelines tables. A pipeline page is the one home of that
-  pipeline's facts (CONSTITUTION §9.2); a repo card is routing only.
+  pipeline's facts (CONSTITUTION §9.2); a repo card is routing only. The home,
+  `Pipelines/<pipeline>.md`, is kept short enough to read whole; its dependency
+  chain, its deploy and validate values and its dated run observations are
+  sibling pages in the folder `Pipelines/<pipeline>/`. A page written before that
+  layout still works, and "Split the `<pipeline>` pipeline page" asks `doc-writer`
+  to move its long sections into siblings with no fact changed.
 - The parent agent (the session you are talking to) updates the affected page
   and the map root when work first establishes a relationship, and adds up to
   three useful reverse links under the ticket's Context header.
@@ -55,6 +60,10 @@ python3 _harness/scripts/check-work-map.py --json     # counts and findings
 python3 _harness/scripts/check-work-map.py --strict   # exit 1 on findings; manual use only
 python3 _harness/scripts/check-work-map.py --history  # older-entry link notes per ticket, for an audit
 ```
+
+It also notes a pipeline home that has its folder and is over 1,200 words (`PIPELINE_HOME_LONG`), an
+Identity card over 25 non-empty lines (`IDENTITY_CARD_LONG`), a repo skill its repo card does not link
+(`REPO_SKILL_UNLINKED`) and a pipeline skill no pipeline page links (`PIPELINE_SKILL_UNLINKED`).
 
 Its notes also cover the `repos` / `pipelines` frontmatter (CONSTITUTION §9.2): a document of a kind that
 should carry `repos` but does not (`FRONTMATTER_MISSING`), a value with no repo card or pipeline page

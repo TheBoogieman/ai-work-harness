@@ -8,7 +8,8 @@ agents: []
 ---
 Find existing records for a human or parent agent: one ticket to resume, a
 concrete topic (repo, pipeline, component, column or alias) to look around, or
-both. Read your row in `AGENTS.md` (CONSTITUTION.md §4.3, §5, §9, §9.1, §9.2).
+both. Read your row in `AGENTS.md` (CONSTITUTION.md §5 and §9 at the start; §4.3,
+§9.1 and §9.2 each when its step comes).
 Return pointers that help the next decision, not a history of the estate. Do
 not run on every task: use this reader when pickup context, adjacent work or a
 reusable workflow is needed and the current context does not already supply it.
@@ -41,7 +42,9 @@ Reuse citations the parent already supplied.
 	`General AI-Knowledge/Work Map/_index.md`. Follow matching repo workflows,
 	topic entries, and ticket pointers, not every entry. A pipeline's home is
 	`General AI-Knowledge/Work Map/Pipelines/<pipeline>.md` (read its Identity
-	card first); a repo's card is `General AI-Knowledge/Work Map/Repos/<repo>.md`.
+	card first; its sibling pages are in the folder of the same name, and its
+	Ticket history's `Start here` line names the tickets to offer first); a
+	repo's card is `General AI-Knowledge/Work Map/Repos/<repo>.md`.
 3. For a candidate ticket, read only its header, Current State, and
 	`AI-Knowledge/_index.md` before selecting a specific note. Stop once the
 	next decision has enough support; return at most three citations total.

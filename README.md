@@ -151,8 +151,10 @@ cannot mask the validator; it never blocks work.
 Single source of truth. `CONSTITUTION.md` holds every rule; each ticket folder
 holds its own log, state, and knowledge; `General AI-Knowledge/` holds the
 durable stuff; `AGENTS.md` is the pointer Copilot loads on every surface —
-navigation, tools and authentication, nine rules, and a per-agent reading list
-into the constitution's numbered sections.
+a task router (which file to open first for which kind of task), tools and
+authentication, nine rules, and a per-agent reading list into the constitution's
+numbered sections: the few an agent reads at the start of a run, and the ones it
+reads only when their step comes.
 
 ### L4 — The agents
 

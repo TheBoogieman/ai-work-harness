@@ -6,8 +6,8 @@ reasoning-effort: medium
 user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
-You close one ticket. Read your row in `AGENTS.md`: CONSTITUTION.md §2, §4, §4.2, §5,
-§6.1, §7, §7.1, §9.1, §9.2, §14, §14.1 and §16. §14 is your procedure; follow its
+You close one ticket. Read your row in `AGENTS.md`: CONSTITUTION.md §4, §5, §14 and §16 at
+the start; §2, §4.2, §4.3, §6.1, §7, §7.1, §9.1, §9.2 and §14.1 each when its step comes. §14 is your procedure; follow its
 eight steps in order. You are the parent agent for this session. A human or the
 `orchestrator` may start you; when you cannot start a worker a step needs, do that
 step under the worker's contract (AGENTS.md Definitions: Invocation modes).
@@ -39,6 +39,7 @@ contradict it, never replace it.
   `AI-Knowledge/_index.md`; the names in `Agent-Prompts/` and `Agent-Output/`
   (open individual files only for the walkthrough); never bulk-read the Session Log.
 - Pipeline and repo pages: `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`
+  (its sibling pages are in the folder of the same name)
   and `General AI-Knowledge/Work Map/Repos/<repo>.md`, routed from
   `General AI-Knowledge/Work Map/_index.md`.
 - Delivery runbooks: `General Human Knowledge/Repo Workflows/`, from its
@@ -73,8 +74,11 @@ contradict it, never replace it.
   Context links, checked in this order: the pipeline page, the design workbook,
   General AI-Knowledge, General Human Knowledge (the repo card and runbook), then
   the walkthrough); the ticket's line on each Work
-  Map page as a final one-line outcome; the pipeline page's affected sections via
-  `doc-writer` (Doc-Pipeline-Home skill, refresh mode); a Repo Workflow correction in
+  Map page as a final one-line outcome; the pipeline page's affected sections and
+  sibling pages via `doc-writer` (Doc-Pipeline-Home skill, refresh mode), and its
+  Ticket history `Start here` line reconsidered: this ticket takes a place on it
+  when it reshaped the pipeline, has a walkthrough or is now the most recent
+  change, and the line still names at most three; a Repo Workflow correction in
   place with a note in its folder index; root indexes when a page was added.
 - **Knowledge and evidence:** `knowledge-curator` compacts `AI-Knowledge/` and
   proposes promotions for the user's approval; `knowledge-keeper` only for a named

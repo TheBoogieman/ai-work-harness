@@ -4,7 +4,7 @@
 
 > **For AI agents:** this file is the **rulebook**; [AGENTS.md](AGENTS.md) is the **pointer**. Find your row in AGENTS.md and read only the numbered sections it lists — every section is linked from the [Contents](#contents) below. Overlap between rows is deliberate; a broad read of a whole Part is not.
 >
-> **Context budget (STRICT):** load your row's sections plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
+> **Context budget (STRICT):** load the sections your row lists for the start of a run, each of the others when its step comes, plus the target ticket's header and **Current State**, then follow the index-first [Context Discovery](#9-context-discovery) route. Do **not** read full Session Logs, `AI-Knowledge/` folders, `Logs/`, `Dump/`, `Agent-Prompts/` or `Agent-Output/` unless the task or a specific pointer requires it. Context is metered — organise it, don't hoard it.
 >
 > **Tools and authentication first:** before any remote call, read [§2 Tools and Authentication](#2-tools-and-authentication) and the local [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md) it names. Read-only by default; a prompt only a person can answer goes to the human; secrets never reach the model.
 >
@@ -721,7 +721,7 @@ Conventions:
 - The markdown file mirrors the folder name and should stand alone: what was done, why, the exact commands, and a worked **Example** section.
 - **Never commit secrets** (access keys, tokens). Use placeholders and reference the discovery commands instead.
 - **Frontmatter (optional):** a topic about specific repos or pipelines may open with `repos` / `pipelines` lists ([§9.2](#92-pipeline-and-repo-pages)); they are checked when present and kept when a note is promoted.
-- **Exceptions with their own homes:** pipelines and repos are one file each under `Work Map/Pipelines/` and `Work Map/Repos/` ([§9.2](#92-pipeline-and-repo-pages)); craft and documentation targets are `Skills/` modules ([§19](#19-skills-convention)).
+- **Exceptions with their own homes:** a repo is one card under `Work Map/Repos/`, and a pipeline is a home page under `Work Map/Pipelines/` with its sibling pages in a folder of the same name ([§9.2](#92-pipeline-and-repo-pages)); craft and documentation targets are `Skills/` modules ([§19](#19-skills-convention)).
 
 ---
 
@@ -740,9 +740,11 @@ At pickup, before implementation, and when the target repo/pipeline changes:
 3. Search the [Work Map](General%20AI-Knowledge/Work%20Map/_index.md) by exact
    repo/pipeline name and recorded aliases. Open the pipeline page
    (`Work Map/Pipelines/<pipeline>.md`) and read its Identity card first, then only
-   the section you need; open the repo card (`Work Map/Repos/<repo>.md`) for its
-   runbook. Follow at most three relevant tickets or notes. `recall` can do
-   this as a bounded read-only subtask.
+   the section or sibling page you need; open the repo card
+   (`Work Map/Repos/<repo>.md`) for its runbook and its repo skill. Follow the
+   skills the page or card links before any other. Follow at most three relevant
+   tickets or notes, starting from the tickets the page's Ticket history names on
+   its `Start here` line. `recall` can do this as a bounded read-only subtask.
 4. If the map has no match, use a scoped search of ticket headers, Current States
    and knowledge indexes. State what was searched and what was not found; a
    missing map entry does not prove no related work exists.
@@ -784,8 +786,10 @@ never wired into a hook) of encoded relative links (an index entry counts only
 through its link, never its bare filename), whether each initialized ticket is
 reachable from a map entity page, whether its retained files are reachable from its
 ticket file and its header links the rules (§6.1), orphaned general notes and other
-knowledge-tree files, the `repos` / `pipelines` frontmatter and
-a pipeline page's `workbooks` list against `Mappings/` (§9.2, §10). It
+knowledge-tree files, the `repos` / `pipelines` frontmatter,
+a pipeline page's `workbooks` list against `Mappings/` (§9.2, §10), a pipeline
+home over its size or with a long Identity card, and a repo or pipeline skill
+its card or page does not link (§9.2). It
 reads only the Markdown syntax it supports (its
 docstring lists the limits); it does not establish that a fact is true, lineage,
 or cloud state. Report existing uninitialized tickets and references outside the
@@ -802,25 +806,38 @@ See the [Harness Guide](General%20Human%20Knowledge/Harness%20Guide.md).
 
 ### 9.2 Pipeline and Repo Pages
 
-One file per entity, no folders:
+A repo is one card. A pipeline is one home page and a folder of sibling pages
+beside it:
 
 - **Pipeline page** — `General AI-Knowledge/Work Map/Pipelines/<pipeline>.md` is the
   pipeline's **home**: the one owner of what the pipeline is, where it runs and how
-  to prove it. It opens with an **Identity card** (aliases; repos and source paths;
+  to prove it, and the page every ticket and card links. It opens with an
+  **Identity card** (aliases; repos and source paths;
   runtime names per environment — scheduler DAG or job, pipeline or cluster id;
   schedule and trigger; sources; tables populated per environment; egress
   destination; trigger or tenant configuration; design workbook in `Mappings/`;
-  delivery runbook). Fixed sections follow: How it works ·
-  Scheduling and triggers · Dependency Chain · Change recipes · Deploy (UAT, PROD) · Validate (UAT,
-  PROD) · Behaviour and traps · Read before · Ticket history. The **Dependency Chain**
+  delivery runbook; its sibling pages). Fixed sections follow: How it works ·
+  Scheduling and triggers · Change recipes · Behaviour and traps · Read before ·
+  Ticket history. The home is kept to about 800 to 1,200 words so it can be read
+  whole. What grows lives in the folder `Work Map/Pipelines/<pipeline>/`, one
+  sibling page each, linked from the Identity card: `dependency-chain.md` (the
+  **Dependency Chain**), `deploy-and-validate.md` (Deploy and Validate, UAT and
+  PROD) and `observations.md` (dated run facts, newest first, added to and never
+  rewritten). The **Dependency Chain**
   lists every upstream hop that must finish before the pipeline's own trigger fires —
   runtime, what it waits on, what it produces, dated PROD and UAT timing and the
   read-only check that proves it — linking hops another page owns. PROD is the
   primary environment: the hops are written once, and differences are listed
-  as UAT differences. **Read the card
-  first; open one section at a time.**
+  as UAT differences. **Change recipes** opens with the skills that apply to this
+  pipeline, each linked. **Ticket history** opens with a `Start here` line naming at
+  most three tickets once it lists more than three (§9). **Read the card
+  first; open one section or sibling at a time.** A home written before the folder
+  layout holds every section in one file and is still read as a pipeline page; the
+  `Doc-Pipeline-Home` skill says how to split one, with no fact changed and no link
+  to the home broken.
 - **Repo card** — `General AI-Knowledge/Work Map/Repos/<repo>.md` is thin: local path,
-  GitHub repo, default branch, its living delivery runbook, the pipelines it hosts,
+  GitHub repo, default branch, its living delivery runbook, its `Repo-<repo>` skill
+  when the estate has one ([§19](#19-skills-convention)), the pipelines it hosts,
   and ticket history.
 - **Who owns what.** Repo Workflows own **how to deliver** a change in a repo (branch,
   build, test, PR, generic deploy mechanics). Pipeline pages own the
@@ -845,7 +862,8 @@ One file per entity, no folders:
   `.md`); a value is never a path or a wiki-link. A ticket's `repos` equals the
   `GitHub/<repo>` entries of its header **Repos** list; a walkthrough carries at
   least its ticket's repos; a repo card lists itself; a pipeline page lists the
-  repos that host it and its own name in `pipelines`, and may add a third list,
+  repos that host it and its own name in `pipelines` (a sibling page in its folder
+  carries the same two lists), and may add a third list,
   `workbooks`, naming each design workbook it is built from by its file name in
   `Mappings/` ([§10](#10-design-workbooks-in-mappings)); a runbook lists the repo it
   delivers into. A retrospective lists the union of the `repos` and `pipelines`
@@ -1098,7 +1116,8 @@ fresh context, that trusts neither the plan nor the build nor the stated approac
 
 Choose an agent for its job, not to make the roster look busy. Supply the target,
 question and relevant pointers; a delegated reader returns findings, not new work.
-Each agent's reading list is its row in [AGENTS.md](AGENTS.md).
+Each agent's reading list is its row in [AGENTS.md](AGENTS.md): the sections it
+reads at the start of a run, and those it reads only when their step comes.
 
 | Need | Agent | Boundary |
 |---|---|---|
@@ -1557,6 +1576,10 @@ repository) and `Pipeline-<pattern>` (how one kind of change is implemented). Th
 distilled form of what pipeline pages and design workbooks hold, written so a team can share
 them, with one estate's names and values left out. They never replace a pipeline page or a
 workbook: the page's Change recipes section links the skill and keeps the pipeline's own values.
+A minted skill is linked from the page that routes to it, a `Repo-<name>` skill from its repo
+card and a `Pipeline-<pattern>` skill from each pipeline page it serves (§9.2), because an agent
+that arrives through the Work Map follows the page's links and not the skills index;
+`check-work-map.py` notes one that is not.
 Like every skill they advise and never gate. The harness ships the templates only.
 
 **Documentation targets are skills.** Every document type `doc-writer` produces is a

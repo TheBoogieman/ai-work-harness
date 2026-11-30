@@ -19,7 +19,7 @@ Work/                                        [git root · local-only · whitelis
 ├── SPEC.md                                  what this harness guarantees TODAY · descriptive: a line untrue at HEAD is a defect
 ├── folder-map.md                            THIS PAGE · the estate's structure (the rules are CONSTITUTION.md)
 ├── WORKED-EXAMPLE.md                        one piece of work end to end — the day-in-the-life a newcomer reads first
-├── AGENTS.md                                THE POINTER · navigation, tools/auth, nine rules, per-agent reading list → numbered CONSTITUTION.md sections · user-owned after laydown, KEEP on upgrade
+├── AGENTS.md                                THE POINTER · where to start by task, tools/auth, nine rules, per-agent reading list (at the start · when its step comes) → numbered CONSTITUTION.md sections · user-owned after laydown, KEEP on upgrade
 ├── INSTALL-INSTRUCTIONS.md                  the ONE home for every install command, prerequisite and caveat
 ├── install.sh                               the dumb creator that laid this estate down · manual: INSTALL-INSTRUCTIONS.md
 ├── AI-SETUP-PROMPT.md                       the AI-assistant final gate, pasted in after the install
@@ -91,8 +91,8 @@ Work/                                        [git root · local-only · whitelis
 │   ├── _index.md                           read-before triggers for reusable knowledge, tools and ways of working
 │   ├── AI Harness/                          the sheets + build/design notes · Last reviewed: dated
 │   ├── Work Map/                            THE HUB · associations, not lineage · _index.md starts empty and links every repo card, runbook and pipeline page as real work establishes them (CONSTITUTION §9.1–9.2)
-│   │   ├── Pipelines/                       one page per pipeline · the one home of its facts (identity card, deploy, validate UAT/PROD)
-│   │   └── Repos/                           one card per repo · routing: path, code-host repo, default branch, runbook, pipelines hosted
+│   │   ├── Pipelines/                       one home page per pipeline (<pipeline>.md: identity card, how it works, change recipes, traps, ticket history) · its sibling pages in <pipeline>/ (dependency-chain, deploy-and-validate, observations)
+│   │   └── Repos/                           one card per repo · routing: path, code-host repo, default branch, runbook, repo skill, pipelines hosted
 │   └── Skills/                              the worker tier's craft modules + Doc-* documentation targets · _index.md is BOTH the convention home and the availability index (read the index, then ONE SKILL.md)
 │
 ├── General Human Knowledge/                 human-facing references and dated outputs · agents may read both

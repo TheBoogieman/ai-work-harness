@@ -92,6 +92,25 @@ AIMD
   ai_base='# P\n\n## Identity card\n\n## How it works\n\n## Deploy\n\n## Validate\n\n## Behaviour and traps\n\n## Ticket history\n'
   printf "$ai_base" > "$ai_pipes/no-chain.md"
   printf "$ai_base"'\n## Dependency Chain\n' > "$ai_pipes/with-chain.md"
+  # A pipeline with a folder (#427): the home holds no Dependency Chain, Deploy or Validate
+  # section, because the sibling pages in the folder named after it do. "split" has both
+  # siblings; "half" lacks the chain page.
+  mkdir -p "$ai_pipes/split" "$ai_pipes/half"
+  local ai_home='# H\n\n## Identity card\n\n## How it works\n\n## Behaviour and traps\n\n## Ticket history\n'
+  printf "$ai_home" > "$ai_pipes/split.md"
+  printf '# Split: dependency chain\n\n## Dependency Chain\n' > "$ai_pipes/split/dependency-chain.md"
+  printf '# Split: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/split/deploy-and-validate.md"
+  printf "$ai_home" > "$ai_pipes/half.md"
+  printf '# Half: deploy and validate\n\n## Deploy\n\n## Validate\n' > "$ai_pipes/half/deploy-and-validate.md"
+  # Ticket history (#431): four tickets and no Start here line is reported; the same four under a
+  # Start here line, and three tickets without one, are not.
+  local ai_four='- [A-1](a.md) — one\n- [A-2](b.md) — two\n- [A-3](c.md) — three\n- [A-4](d.md) — four\n'
+  printf "$ai_base"'\n'"$ai_four"'\n## Dependency Chain\n' > "$ai_pipes/history-plain.md"
+  printf "$ai_base"'\nStart here (at most 3): [A-1](a.md), [A-4](d.md). Why.\n\n'"$ai_four"'\n## Dependency Chain\n' \
+    > "$ai_pipes/history-start.md"
+  # The same four tickets written as a table are counted too.
+  local ai_table='| Ticket | Outcome |\n|---|---|\n| [A-1](a.md) | one |\n| [A-2](b.md) | two |\n| [A-3](c.md) | three |\n| [A-4](d.md) | four |\n'
+  printf "$ai_base"'\n'"$ai_table"'\n## Dependency Chain\n' > "$ai_pipes/history-table.md"
   AI_BEFORE=$(ai_manifest)
 }
 
@@ -160,6 +179,23 @@ check("inventory-dependency-chain", no_chain == ["Dependency Chain"],
       "a pipeline page without a Dependency Chain section was not reported (missing=%r)" % no_chain)
 check("inventory-dependency-chain-present", with_chain == [],
       "a pipeline page with every fixed section was reported as missing one (%r)" % with_chain)
+split = docs.get(pipes + "split.md", {})
+half = docs.get(pipes + "half.md", {})
+check("inventory-pipeline-folder", split.get("kind") == "pipeline-page" and split.get("missing_pipeline_sections") == [],
+      "a pipeline home whose sibling pages hold the other sections was reported as missing them (%r)"
+      % split.get("missing_pipeline_sections"))
+check("inventory-pipeline-folder-missing", half.get("missing_pipeline_sections") == ["Dependency Chain"],
+      "a pipeline folder without its dependency-chain page was not reported (%r)" % half.get("missing_pipeline_sections"))
+check("inventory-pipeline-part", docs.get(pipes + "split/dependency-chain.md", {}).get("kind") == "pipeline-part",
+      "a sibling page in a pipeline folder was not read as a part of that pipeline")
+check("inventory-start-here", docs.get(pipes + "history-plain.md", {}).get("needs_start_here") is True,
+      "a Ticket history of four tickets with no Start here line was not reported")
+check("inventory-start-here-table", docs.get(pipes + "history-table.md", {}).get("needs_start_here") is True,
+      "a Ticket history of four tickets written as a table was not reported")
+check("inventory-start-here-present",
+      docs.get(pipes + "history-start.md", {}).get("needs_start_here") is False
+      and docs.get(pipes + "with-chain.md", {}).get("needs_start_here") is False,
+      "a Ticket history with a Start here line, or with three tickets or fewer, was reported")
 if bad:
     print("\n".join(bad))
 sys.exit(1 if bad else 0)
@@ -172,6 +208,7 @@ AIPY
   echo "  ok [audit-inventory] — untitled session counted, PR None honoured, error-only notebook" \
     "not evidence, shared walkthrough counted (missing one not), root dead link listed, only" \
     "estate-audit reports date the audit, pipeline page without Dependency Chain reported," \
+    "pipeline folder read with its sibling pages, long Ticket history without Start here reported," \
     "nothing written"
 }
 

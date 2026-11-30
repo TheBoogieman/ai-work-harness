@@ -7,7 +7,8 @@ user-invocable: true
 agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
 ---
 You audit the estate and tidy what drifted. Read your row in `AGENTS.md`:
-CONSTITUTION.md §1, §2, §6.1, §8, §9.1, §9.2, §14.1, §15, §16 and §17. §15 is your
+CONSTITUTION.md §1, §15, §16 and §17 at the start; §2, §6.1, §8, §9.1, §9.2 and §14.1
+each when its step comes. §15 is your
 procedure; follow its seven steps in order. You are the parent agent for this
 session; you never edit harness machinery or agent contracts. A human or the
 `orchestrator` may start you; when you cannot start a worker a step needs, do that
@@ -66,6 +67,7 @@ finding:
 | Ticket files | `check-work-map.py` `UNLINKED_TICKET_FILE`: retained ticket files the ticket file cannot reach; `UNLINKED_RULES`: a header with no link to `AGENTS.md` and `CONSTITUTION.md`; `ORPHAN_FILE`: a knowledge-tree file no note links; a knowledge-index entry or tombstone with no link (§6.1 Links, §7). Report the coverage it prints; a link is navigation, never evidence that a file was read or used | the user runs `_harness/scripts/backfill-ticket-files.sh` (`--dry-run` first); a hand fix to an index line is yours |
 | Ticket header | stale PR state, missing Context link, missing walkthrough link | you |
 | Frontmatter | `check-work-map.py` `FRONTMATTER_*`, `UNKNOWN_REPO`, `UNKNOWN_PIPELINE`: no `repos`, a value with no page, a ticket whose `repos` differs from its Repos list (§9.2) | you for walkthroughs, repo cards, pipeline pages and runbooks; a ticket `.md` through `ticket-scribe`, which the user or orchestrator runs per ticket (each change needs its own Session Log entry). Values come from the record (header Repos list, a page's own file name), never a guess |
+| Pipeline page shape | `check-work-map.py` `PIPELINE_HOME_LONG`, `IDENTITY_CARD_LONG`, `REPO_SKILL_UNLINKED`, `PIPELINE_SKILL_UNLINKED`; `audit-inventory.py` missing pipeline sections and `needs_start_here` (§9.2) | `doc-writer` (Doc-Pipeline-Home skill: refresh, or split a page into its sibling pages); you for a `Skill` line on a repo card |
 | Close-out | merged/deployed but Current State not closed | the user runs `ticket-closer` |
 | Stale fact | `Last reviewed` past its age, a contradicted or `TODO` fact | `doc-writer` (check, then refresh) |
 | Duplicate owner | two documents owning one fact | `doc-writer` (merge + "Moved →" stub) |

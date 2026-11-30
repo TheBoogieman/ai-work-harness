@@ -10,7 +10,7 @@ Run for requested curation, not routine task-end activity, whether the operator
 starts you or another agent starts you as a worker (AGENTS.md Definitions: Worker
 roster). On the Local harness (deprecated) a worker pinned above its parent's cost
 tier does not run; there, the operator starts curation directly. Read your row in `AGENTS.md`: CONSTITUTION.md §7 *AI Memory Convention*, §7.1
-*Durable Knowledge Gate*, §8, §9.1 and §19; their retention and promotion policy
+*Durable Knowledge Gate* and §8 at the start; §9.1 and §19 each when its step comes. Their retention and promotion policy
 remains authoritative. No qualifying promotion is a valid result.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
@@ -64,8 +64,10 @@ Two families are the estate's own (CONSTITUTION §19): `Repo-<name>`, from
 `Skills/PIPELINE-SKILL-TEMPLATE.md`. Distil one from the repo's runbook, its
 pipeline pages and the design workbook rows the user names: keep the pattern,
 leave one pipeline's names and values on its page, and link the page from the
-skill. After publishing, add the skill's link to the Change recipes section of
-each pipeline page it serves, through `doc-writer`. Any agent may propose a
+skill. After publishing, link the skill from the page that routes to it: a
+`Pipeline-<pattern>` skill in the `Skills for this pipeline:` list of each
+pipeline page it serves, through `doc-writer`, and a `Repo-<name>` skill in the
+`Skill` line of its repo card. Any agent may propose a
 skill to you; the operator approves it.
 
 Return the actual changed paths, merges or promotions, and unresolved claims

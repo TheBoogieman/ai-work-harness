@@ -1,4 +1,4 @@
-# <Skill-Name> — SKILL.md (TEMPLATE — copy, do not index this file)
+# `<Skill-Name>` — SKILL.md (TEMPLATE — copy, do not index this file)
 
 Copy this file to `General AI-Knowledge/Skills/<Skill-Name>/SKILL.md`, fill every section, then
 add one line to `Skills/_index.md` so the module is discoverable index-first. The four sections
@@ -19,6 +19,6 @@ Check each named tool exists before relying on it; if it is absent, degrade grac
 (residual constraints declared, never assumed). TOOLS ADVISE, NEVER GATE: tool output is craft feedback
 to heed, never a gate on a commit or a check. List each helpful tool with its EXACT invocation:
 
-- `<tool> <exact invocation>` — <what it does for this craft; what to do if the tool is absent>
+- `<tool> <exact invocation>` — `<what it does for this craft; what to do if the tool is absent>`
 
 Last reviewed: YYYY-MM-DD

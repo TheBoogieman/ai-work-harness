@@ -7,7 +7,11 @@
 #                                      or script element as a tag, a line starting with a block tag);
 #   2. the agent-invocability case   — every contract's frontmatter, its agents list, its effort
 #                                      line and the reading list that names it;
-#   3. the section-pointers case     — every cited §-number has its constitution heading.
+#   3. the section-pointers case     — every cited §-number has its constitution heading, and what
+#                                      AGENTS.md sends an agent to read at the start is within its
+#                                      word budget (#429);
+#   4. the skills-index case         — the skills index matches the skill folders, and every
+#                                      placeholder in a skill template is in a code span (#428).
 #
 # IT IS NOT THE DEMO AND NEVER STANDS IN FOR IT. A behaviour change to shipped machinery still runs
 # dev/scripts/run-demo.sh, which is the truth-teller for that class (CLAUDE.md, GUARD-PER-BUG). This
@@ -28,8 +32,8 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../.."
 bash dev/scripts/docs-check.sh
 
 # Each case exits 1 with a BUG line naming its guard when it reds, so nothing is added here.
-bash dev/scripts/run-demo.sh --only agent-invocability --only section-pointers
+bash dev/scripts/run-demo.sh --only agent-invocability --only section-pointers --only skills-index
 
 echo
-echo "PROSE CHECK PASSED — documents, contract frontmatter and section pointers. This is not the demo:"
+echo "PROSE CHECK PASSED — documents, contract frontmatter, section pointers and skills. This is not the demo:"
 echo "a behaviour change to shipped machinery still runs dev/scripts/run-demo.sh."

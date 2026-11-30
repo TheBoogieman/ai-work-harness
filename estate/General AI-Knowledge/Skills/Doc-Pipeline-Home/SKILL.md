@@ -221,8 +221,10 @@ fact changed:
 
 **A folder named `Pipelines/<pipeline>/`** is the name used before the `_PAGES` suffix. Its pages are reported
 as a `FRONTMATTER_MISMATCH` that says the folder is misnamed. Rename it with `git mv` to `<pipeline>_PAGES/`
-and rewrite every link into it, across the home, the sibling pages, tickets, skills, notes and indexes; then run
-`check-work-map.py`. A link inside an older Session Log entry is a repair of form (CONSTITUTION §6).
+and rewrite every link into it, across the home, the sibling pages, tickets, skills, notes and indexes. Links
+are relative, so the same page is written differently from each folder, and a space is `%20`; a sibling's link
+back to its home does not change. A link inside an older Session Log entry is a repair of form (CONSTITUTION §6).
+Then run `check-work-map.py`, and search the estate for the old folder path: nothing should still link it.
 
 **Sources to mine, in order (stop when the fact is settled):** the existing pages; the repo card and runbook;
 linked tickets' header, Current State and Changes Made (not Session Logs); ticket `AI-Knowledge/_index.md`

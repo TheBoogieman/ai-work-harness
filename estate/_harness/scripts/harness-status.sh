@@ -176,7 +176,7 @@ ticket_names() {
 check_siblings() {
   for f in check-ticket-log.sh harness-status.sh ticket-grammar.sh portability.sh \
     append-notebook-cell.py make-context-pack.sh deploy-agents.sh harness-housekeeping.sh \
-    parse-workbook.py audit-inventory.py; do
+    parse-workbook.py audit-inventory.py sync.sh; do
     p="$SCRIPT_DIR/$f"
     [[ -f "$p" ]] || {
       echo "FAIL: missing script $f. Fix: restore from git:" \

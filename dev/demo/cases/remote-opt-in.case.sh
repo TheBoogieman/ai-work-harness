@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# remote-opt-in.case.sh — #439: local-only by default, one named private remote by opt-in.
-# SOURCED by the runner; see dev/scripts/run-demo.sh.
+# remote-opt-in.case.sh — #439: local-only by default, one named private remote by opt-in, synced by
+# the hooks. SOURCED by the runner; see dev/scripts/run-demo.sh.
 #
-# Two guards, one family, because both read the same rule from the same key
+# Three guards, one family, because all three read the same rule from the same key
 # (git config --local harness.remote): an estate may have exactly one remote, whose URL equals it.
 #   [remote-opt-in-status]   harness-status: no remote OK; the opted-in remote OK (and NOT through the
 #                            demo's NOTE); a remote with no key, two remotes, or a mismatched URL
 #                            FAIL by name; a missing harness.estate FAILs.
 #   [remote-opt-in-install]  install.sh lets the opted-in estate through its remote guard (so it can
 #                            still be upgraded) and still refuses a remote with no key.
+#   [remote-opt-in-sync]     sync.sh does nothing without the opt-in; pushes after a write; brings
+#                            the other device's commits in; rebases when both moved; aborts a
+#                            conflicting rebase, changes nothing and names the file; waits on the
+#                            index lock and never deletes it.
 # REVERT-PROOF: on the pre-#439 status the opted-in remote FAILs and the missing key passes, so
 # [remote-opt-in-status] reds on both; on the pre-#439 installer the opted-in target is refused, so
-# [remote-opt-in-install] reds.
+# [remote-opt-in-install] reds; drop the `rebase --abort` from sync.sh and [remote-opt-in-sync]
+# reds on the conflict leaving a rebase in progress.
 
 # ro_estate <dir> — a light fixture: the shipped estate tree as a git repo with a base commit. Enough
 # for harness-status's git checks; the case reads only their lines, never the overall verdict.
@@ -113,11 +118,98 @@ ro_install_guard() {
     "one through"
 }
 
+# ro_device <bare> <dir> — one device's clone of the shared remote, armed and opted in.
+ro_device() {
+  git -c core.autocrlf=input clone -q "$1" "$2" 2>/dev/null
+  git -C "$2" config user.email t@t.local; git -C "$2" config user.name t
+  git -C "$2" config core.autocrlf input
+  git -C "$2" config harness.estate true
+  git -C "$2" config harness.remote "$1"
+}
+ro_sync() {  # <dir> <mode> — prints output, then "rc=N"
+  local out rc
+  set +e; out=$( HARNESS_SYNC_FOREGROUND=1 bash "$1/_harness/scripts/sync.sh" "$2" 2>&1 ); rc=$?; set -e
+  # Empty output prints no line of its own, so a silent run reads exactly "rc=0".
+  [ -z "$out" ] || printf '%s\n' "$out"
+  printf 'rc=%s\n' "$rc"
+}
+ro_head() { git -C "$1" rev-parse "${2:-HEAD}"; }
+
+ro_sync_guard() {
+  local T="$1" B A Z out seed lock
+  B="$T/sync/remote.git"; A="$T/sync/a"; Z="$T/sync/b"
+  git init -q --bare "$B"
+  # The seed holds sync.sh at the estate's path, so each clone runs its own copy from its own root.
+  seed="$T/sync/seed"; mkdir -p "$seed/_harness/scripts"; git -C "$seed" init -q
+  git -C "$seed" config user.email t@t.local; git -C "$seed" config user.name t
+  git -C "$seed" config core.autocrlf input
+  cp estate/_harness/scripts/sync.sh "$seed/_harness/scripts/sync.sh"
+  printf 'one\ntwo\nthree\n' > "$seed/notes.md"
+  git -C "$seed" add -A; git -C "$seed" commit -q -m seed
+  git -C "$seed" push -q "$B" HEAD:refs/heads/main 2>/dev/null
+  git -C "$B" symbolic-ref HEAD refs/heads/main
+  ro_device "$B" "$A"; ro_device "$B" "$Z"
+
+  # 1. No opt-in: silent, and nothing leaves the device.
+  git -C "$A" config --unset harness.remote
+  echo a1 > "$A/a1.md"; git -C "$A" add -A; git -C "$A" commit -q -m a1
+  out=$(ro_sync "$A" after-write)
+  [ "$out" = "rc=0" ] && [ "$(ro_head "$B" main)" != "$(ro_head "$A")" ] \
+    || { echo "BUG [remote-opt-in-sync]: sync acted without the opt-in: $out"; exit 1; }
+  git -C "$A" config harness.remote "$B"
+  # 2. after-write pushes.
+  out=$(ro_sync "$A" after-write)
+  [ "$(ro_head "$B" main)" = "$(ro_head "$A")" ] \
+    || { echo "BUG [remote-opt-in-sync]: after-write did not push: $out"; exit 1; }
+  # 3. The other device's start fast-forwards.
+  out=$(ro_sync "$Z" start)
+  [ "$(ro_head "$Z")" = "$(ro_head "$A")" ] \
+    || { echo "BUG [remote-opt-in-sync]: start did not bring the other device's commit in: $out"; exit 1; }
+  # 4. Both moved, different files: start rebases and pushes, end of story.
+  echo a2 > "$A/a2.md"; git -C "$A" add -A; git -C "$A" commit -q -m a2; ro_sync "$A" after-write >/dev/null
+  echo b2 > "$Z/b2.md"; git -C "$Z" add -A; git -C "$Z" commit -q -m b2
+  out=$(ro_sync "$Z" start)
+  [ -f "$Z/a2.md" ] && [ "$(ro_head "$B" main)" = "$(ro_head "$Z")" ] \
+    || { echo "BUG [remote-opt-in-sync]: both moved, but start did not rebase and push: $out"; exit 1; }
+  ro_sync "$A" start >/dev/null
+  [ -f "$A/b2.md" ] || { echo "BUG [remote-opt-in-sync]: the rebased commit never reached device A"; exit 1; }
+  # 5. Both changed the same line: the rebase is aborted, nothing changes, the file is named.
+  sed 's/two/two-from-a/' "$A/notes.md" > "$A/n.tmp" && mv "$A/n.tmp" "$A/notes.md"
+  git -C "$A" commit -qam conflict-a; ro_sync "$A" after-write >/dev/null
+  sed 's/two/two-from-b/' "$Z/notes.md" > "$Z/n.tmp" && mv "$Z/n.tmp" "$Z/notes.md"
+  git -C "$Z" commit -qam conflict-b
+  local before; before=$(ro_head "$Z")
+  out=$(ro_sync "$Z" start)
+  printf '%s\n' "$out" | grep -q '^rc=1$' && printf '%s\n' "$out" | grep -q 'FAIL \[sync\].*notes.md' \
+    || { echo "BUG [remote-opt-in-sync]: a conflict did not FAIL naming the file: $out"; exit 1; }
+  [ "$(ro_head "$Z")" = "$before" ] && [ ! -d "$Z/.git/rebase-merge" ] && [ ! -d "$Z/.git/rebase-apply" ] \
+    && [ -z "$(git -C "$Z" status --porcelain)" ] \
+    || { echo "BUG [remote-opt-in-sync]: a conflict left the device changed or mid-rebase"; exit 1; }
+  git -C "$Z" reset -q --hard "$(ro_head "$B" main)"      # the fixture's own resolution
+  # 6. A held index lock: a NOTE, nothing done, the lock left where it was.
+  echo a3 > "$A/a3.md"; git -C "$A" add -A; git -C "$A" commit -q -m a3; ro_sync "$A" after-write >/dev/null
+  lock="$Z/.git/index.lock"; : > "$lock"; before=$(ro_head "$Z")
+  out=$(ro_sync "$Z" start)
+  printf '%s\n' "$out" | grep -q 'NOTE \[sync\]: the git index lock' && [ -e "$lock" ] \
+    && [ "$(ro_head "$Z")" = "$before" ] \
+    || { echo "BUG [remote-opt-in-sync]: a held lock was not waited on and left alone: $out"; exit 1; }
+  rm -f "$lock"
+  # 7. A remote the key doesn't name: a NOTE, and nothing pushed to it.
+  git -C "$Z" config harness.remote "$T/sync/elsewhere.git"
+  out=$(ro_sync "$Z" start)
+  printf '%s\n' "$out" | grep -q "remotes don't match it" \
+    || { echo "BUG [remote-opt-in-sync]: a mismatched remote was not refused: $out"; exit 1; }
+  echo "  ok [remote-opt-in-sync] — silent without the opt-in; after-write pushes; start fast-forwards," \
+    "rebases when both moved, aborts a conflict unchanged and names the file; a held lock waits and" \
+    "stays; a mismatched remote is left alone"
+}
+
 case_remote_opt_in() {
   local T
-  echo "--- #439 remote opt-in: local-only by default, one named remote by opt-in ---"
+  echo "--- #439 remote opt-in: local-only by default, one named remote by opt-in, synced ---"
   T=$(mktemp -d)
   ro_status_guard "$T"
   ro_install_guard "$T"
+  ro_sync_guard "$T"
   rm -rf "$T"
 }

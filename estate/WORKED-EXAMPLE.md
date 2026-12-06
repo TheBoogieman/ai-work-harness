@@ -123,6 +123,7 @@ only looks.
 ```console
 $ bash _harness/scripts/harness-status.sh
 OK: work repo present; last commit <HOW-LONG-AGO>.
+OK: estate key set (harness.estate=true) — the auto-commit hooks are armed.
 OK: nothing uncommitted — every change in the estate is in git.
 OK: record repo .git <SIZE> MiB (working tree <SIZE> MiB) — under the 50 MiB housekeeping threshold.
 OK: hooks config parses.
@@ -273,6 +274,7 @@ line is a `WARN` counting the files you had not yet committed.
 ```console
 $ bash _harness/scripts/harness-status.sh
 OK: work repo present; last commit <HOW-LONG-AGO>.
+OK: estate key set (harness.estate=true) — the auto-commit hooks are armed.
 OK: nothing uncommitted — every change in the estate is in git.
 OK: record repo .git <SIZE> MiB (working tree <SIZE> MiB) — under the 50 MiB housekeeping threshold.
 OK: hooks config parses.

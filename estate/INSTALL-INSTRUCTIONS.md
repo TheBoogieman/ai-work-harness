@@ -94,7 +94,8 @@ bash estate/install.sh ~/Work
 
 `install.sh` is a non-destructive **dumb creator** — it lays down PRODUCT files
 only, scaffolds any absent ticket anatomy, initialises a whitelist-scoped
-**local-only** git repo with a day-zero commit, copies the verified hook config
+**local-only** git repo (no remote unless you opt in: see "Syncing between your
+own devices") with a day-zero commit, copies the verified hook config
 to `.github/hooks/harness.json`, deploys the agents, and runs the validator
 (`_harness/scripts/check-ticket-log.sh`) and status
 (`_harness/scripts/harness-status.sh`); it **never edits an existing file**, so a
@@ -352,8 +353,44 @@ cp _harness/hooks/hooks.example.json .github/hooks/harness.json
 sets, so the hooks can never auto-commit into a nested foreign project repo (e.g.
 under `Github/`). Estates created before this version, or migrated via `git clone`
 (clone does not copy local config), arrive with auto-commit **disarmed**; run
-`git -C <estate> config harness.estate true` to arm it. A plain folder copy or move
-keeps the key and needs nothing.
+`git -C <estate> config harness.estate true` to arm it; harness-status FAILs until
+you do (#439). A plain folder copy or move keeps the key and needs nothing.
+
+## Syncing between your own devices
+
+Optional, and off unless you turn it on (#439). An estate is local-only by default.
+To keep the same estate on more than one of your own devices, give it exactly one
+**private** remote and name it in the estate's own git config:
+
+```bash
+git -C <estate> remote add origin <url>
+git -C <estate> config --local harness.remote <url>
+bash <estate>/_harness/scripts/harness-status.sh   # must say: OK: one remote, 'origin', opted in
+```
+
+From then on sync is automatic. The hooks call `_harness/scripts/sync.sh`:
+
+- **session start** brings the other device's commits in (a fast-forward, or a
+  rebase when both devices moved) and sends this device's;
+- **after every auto-commit** it pushes in the background, so the agent never waits;
+  a push that fails (offline) is left for the next run, and the work stays committed;
+- **session end** does the same as session start, best-effort.
+
+It never forces a push, never deletes a lock, never stashes or discards a change,
+and says nothing when there's nothing to do. **A rebase conflict is the one thing
+that needs you**: sync aborts the rebase, leaves everything as it was, and prints a
+`FAIL [sync]` naming the files. Resolve it by hand: `git pull --rebase`, fix the
+files, `git add` them, `git rebase --continue`, then `git push`.
+
+**A clone carries no git config.** On each new device, after cloning the estate, set
+`harness.estate`, `harness.linkstyle` and `harness.remote` again (git config never
+travels with a clone). Until you do, auto-commit and sync are off, and harness-status
+FAILs to say so.
+
+**The hook config.** `--upgrade` keeps an estate's existing `.github/hooks/harness.json`,
+so an estate installed before #439 has no sync entries: copy the new config over it
+once, as in the Windows note above. harness-status FAILs any other remote shape: a
+remote without the key, a second remote, or a URL the key doesn't name.
 
 ## Running the estate with Claude Code
 
@@ -370,7 +407,9 @@ point against their current documentation.
   import keeps `AGENTS.md` in force, also for older CLIs.
 - **The three hook jobs** go in `.claude/settings.json`: `SessionStart` runs the
   validator and the work-map check (Claude Code adds their output to the session),
-  `PostToolUse` and `SessionEnd` auto-commit. Three differences from the Copilot
+  `PostToolUse` and `SessionEnd` auto-commit. An estate that syncs ("Syncing between
+  your own devices") also runs `_harness/scripts/sync.sh start`, `after-write` and
+  `end` as the last command of each. Three differences from the Copilot
   config matter:
   - a hook runs in the session's *current* directory, which can be inside
     `GitHub/`: take the estate root from the hook script's own location, not the

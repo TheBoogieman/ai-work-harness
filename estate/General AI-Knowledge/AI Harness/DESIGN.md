@@ -102,6 +102,11 @@ and `Agent-Output/NN-review.md` with blocking findings that stop the loop until 
 passes the fix or the operator unblocks it (CONSTITUTION §11.4). No SVG was edited; this note
 names the lag.
 
+**Diagram currency (2026-12-06, #439):** the sheets draw the record repo with no remote. An
+estate may now opt in to exactly one private remote, kept in step by `_harness/scripts/sync.sh`
+as its own last hook command at session start, after each auto-commit and at session end. Neither
+the opt-in nor sync is drawn. No SVG was edited; this note names the lag.
+
 **Diagram currency (2026-11-13, #384):** the sheets do not draw the ticket file's Iterations
 section, the entry helper linking prompts, outputs and reviews into it, the validator's
 unlinked-file check, or `backfill-iterations.sh`. No SVG was edited; this note names the lag.

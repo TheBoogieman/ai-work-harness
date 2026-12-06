@@ -10,7 +10,7 @@ machinery grows: every shipped script's filename appears below, so a front page
 that carried the map would grow with the machinery and stop being a front page.
 
 ```
-Work/                                        [git root · local-only · whitelist]
+Work/                                        [git root · local-only by default · whitelist]
 │
 ├── .gitignore                               /* deny-all → re-include record set
 ├── .gitattributes                           pins tracked *.sh/*.py to LF on any clone (a stray CR breaks a shebang)
@@ -53,6 +53,7 @@ Work/                                        [git root · local-only · whitelis
 │       ├── mappings-index.py                human-run │ doc-writer · Mappings/ + pipeline pages' workbooks lists → Work Map/Mappings.md (versions, owning page, two gap lists) · writes nothing in Mappings/ · CONSTITUTION §10
 │       ├── audit-inventory.py               ← estate-auditor │ human-run · read-only inventory: ticket staleness, PRs, walkthroughs, broken #anchors, pipeline-page sections and section shapes · CONSTITUTION §15
 │       ├── anchor-style.py                  human-run · rewrites section links between GitHub slugs and Obsidian heading text, to the estate's recorded style · older Session Log entries only with --history · --check fails on an unresolved link or one in the other style
+│       ├── sync.sh                          ← sessionStart · postToolUse · sessionEnd hooks · only with the harness.remote opt-in · pulls, pushes, rebases; a conflict FAILs and changes nothing
 │       ├── harness-housekeeping.sh          human-run · git gc + size report · never touches records
 │       └── harness-drill.sh                 human-run · rehearse restore/bundle/undo · read-only toward the estate
 │

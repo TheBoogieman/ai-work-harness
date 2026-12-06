@@ -12,7 +12,7 @@ You work on tickets with an AI assistant. The harness makes that work leave
 **records** instead of vibes: every ticket folder keeps its own log, current
 state, and captured knowledge; a check worth keeping becomes a replayable
 notebook cell (routine checks stay ephemeral); every file write auto-commits to a
-local-only git repo; and a dumb bash validator refuses to let a session start on
+local-only git repo (one private remote of your own by opt-in, synced for you); and a dumb bash validator refuses to let a session start on
 top of an undocumented mess. Small
 AI agents do the clerical work (logging, capturing, compacting) so the
 expensive model — and you — only do the thinking. Nothing self-heals, nothing
@@ -68,8 +68,9 @@ Anything marked *swappable* degrades gracefully if you differ.
 ### The toolchain it expects
 
 - **git** installed; the harness creates a **local-only** repo at the
-  workspace root (it must never get a remote — this public repo is the
-  sanitised exception that proves the rule).
+  workspace root. By default it never gets a remote (this public repo is the
+  sanitised exception); an estate may opt in to exactly one private remote, to
+  carry it between your own devices (L1 below).
 - **A Python environment whose interpreter can `import nbformat`** — that is
   the whole requirement. The notebook helper runs under whatever `python3` is
   on the path, and nothing in the machinery reads, requires or validates the
@@ -123,7 +124,7 @@ cannot carry that and stay a front page.
 
 ## The layers, bottom to top
 
-### L1 — Git (local-only, rooted at `Work/`, whitelist-scoped)
+### L1 — Git (local-only by default, rooted at `Work/`, whitelist-scoped)
 
 The undo button. Every write auto-commits — via the Copilot `postToolUse` hook,
 when it fires; harness-status warns if commits fall behind session activity, and
@@ -132,8 +133,19 @@ would not).
 
 One history covers the RECORDS: tickets (minus each `Logs/` and `Dump/`), the
 constitution, `AGENTS.md`, and General AI-Knowledge — promoted knowledge never
-leaves version control, and every other `Work/` folder never enters it. No
-remote exists, nothing ever pushes.
+leaves version control, and every other `Work/` folder never enters it. By
+default no remote exists and nothing ever pushes.
+
+**One private remote, by opt-in (#439).** To carry an estate between your own
+devices, it may have exactly one remote, named in its own git config:
+`git config --local harness.remote <url>`. Sync is then automatic: the hooks call
+`_harness/scripts/sync.sh`, which brings the other device's commits in at session
+start and pushes in the background after each auto-commit; nobody pushes or pulls
+by hand. A rebase conflict is the one thing it never resolves: it aborts, changes
+nothing and names the files. harness-status FAILs any other remote, and FAILs an
+estate without its `harness.estate` key, because a clone never carries git config
+and auto-commit is off without it. An estate that doesn't opt in behaves exactly
+as before.
 
 ### L2 — Hooks + `check-ticket-log.sh`
 
@@ -300,6 +312,9 @@ telling lives in `CONSTITUTION.md` (Part II) or the home named inline.
 - `harness-housekeeping.sh` — `git gc`/repack to reclaim `.git` growth, all history kept.
 - `harness-drill.sh` — rehearse recovery on a calm day: three read-only modes
   (`restore-drill`, `bundle-drill`, `undo-drill`); modes documented in the script's header.
+- `sync.sh` — keeps an estate that opted in to one private remote in step with it;
+  called by the hooks, silent and inert without the opt-in; modes documented in the
+  script's header.
 
 ## Capture — checks and records
 

@@ -18,7 +18,8 @@ diffs before every write:
 
 1. **Read the installer's closing SUMMARY** (board key or keys, model pins, the derived
    workspace root, and the tunable knobs with their defaults). Confirm the git
-   repo is whitelist-scoped and has **no remote** (estates are local-only).
+   repo is whitelist-scoped and has **no remote** (estates are local-only unless the operator opts in to one
+   private remote of their own).
 2. **Shipping audit:** confirm the estate contains **zero DEV files** — nothing
    from outside the source's `estate/` tree (`dev/`, `.github/`, `CLAUDE.md`,
    `run-demo.sh`).
@@ -62,5 +63,5 @@ CONSTITUTION §2 names, and fill in with me what applies to this seat: the tools
 each, the boards, the sign-in route and time limit, the model pins. Never a secret.
 
 Non-goals: no orchestrator agents, no dashboards, no self-healing, no remote on
-this repo, no changes inside `GitHub/`. Propose anything beyond this in a plan
+this repo unless the operator opts in, no changes inside `GitHub/`. Propose anything beyond this in a plan
 and wait.

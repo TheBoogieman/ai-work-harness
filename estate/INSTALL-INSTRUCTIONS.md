@@ -408,8 +408,11 @@ point against their current documentation.
   import keeps `AGENTS.md` in force, also for older CLIs.
 - **The three hook jobs ship with the harness (#440).** `install.sh` lays
   `.claude/settings.json` down from `_harness/hooks/claude-settings.example.json`, on
-  install and on upgrade, unless the estate has one: then it leaves yours alone and
-  prints a NOTE saying to add the three entries. The `SessionStart`, `PostToolUse` and
+  install and on upgrade, when the estate runs Claude Code: a `.claude/` folder is
+  already there, or the `claude` command is on the PATH (`HARNESS_CLAUDE_CODE=1` or `0`
+  decides outright). A Copilot-only estate gets none, because Copilot reads that file
+  too; a NOTE says how to add it later. An estate with its own `.claude/settings.json`
+  keeps it untouched, with a NOTE saying to add the three entries. The `SessionStart`, `PostToolUse` and
   `SessionEnd` hooks there call `_harness/hooks/claude-hook.sh`, which runs the commands
   `.github/hooks/harness.json` holds for the same event, read from that file each time:
   the validator and the work-map check (Claude Code adds their output to the session),

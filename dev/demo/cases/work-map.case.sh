@@ -298,7 +298,10 @@ class WorkMapTests(unittest.TestCase):
         self.assertEqual(set(config), {"$comment", "version", "hooks"})
         hooks = config["hooks"]
         starts = hooks["sessionStart"]
-        self.assertEqual(len(starts), 2)
+        # Three entries since #439: the validator, this observer, and sync as its own last entry,
+        # so neither the observer nor a sync note can mask the validator's verdict.
+        self.assertEqual(len(starts), 3)
+        self.assertIn("_harness/scripts/sync.sh start", starts[2]["bash"])
         # The validator entry's own line keeps its original text up to the timeoutSec; since #339 the
         # entry continues onto a second line with its Windows ('powershell') variant, which
         # [hooks-windows] checks. Every original field is still asserted exactly.

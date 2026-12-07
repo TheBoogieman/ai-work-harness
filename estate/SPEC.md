@@ -27,7 +27,8 @@ why. The founding goals, unchanged since:
   unasked, a remote change waits for a yes and is then made by the agent that
   asked, and only secrets are kept out of records.
 - **Local-first and private.** The work record lives in a local-only git repo
-  that never gets a remote and never phones home.
+  that gets no remote unless the operator opts in to one private remote of their
+  own, and never phones home.
 - **Rules in one place, enforced dumbly.** One file states the law; a bash
   inspector checks facts and refuses to judge; git undoes mistakes.
 - **Surface, don't impose.** The tools recommend conventions and nudge in
@@ -78,7 +79,8 @@ why. The founding goals, unchanged since:
 
 What the product does **not** guarantee: concurrent multi-user access,
 self-healing of a broken record, or any network behaviour. It assumes a single
-operator, one active session at a time, and no remote — ever.
+operator, one active session at a time, and no remote unless the operator opts in
+to exactly one private remote (#439).
 
 ## Glossary
 

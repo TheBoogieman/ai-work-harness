@@ -180,6 +180,7 @@ demo_order() {
     case:worked-example \
     case:tracker-sweep \
     case:estate-key \
+    case:remote-opt-in \
     case:hook-index-lock \
     case:source-refusal \
     case:in-estate-reconfigure \

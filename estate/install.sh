@@ -217,12 +217,23 @@ guard_target_is_source() {
   exit 1
 }
 
-# guard_no_remote — estates are LOCAL-ONLY: refuse a target whose git repo already has a remote
-# (the prompt path's rule).
+# guard_no_remote — estates are LOCAL-ONLY BY DEFAULT: refuse a target whose git repo already has a
+# remote (the prompt path's rule), with ONE exception (#439): a repo that opted in to exactly one
+# remote, by naming it in its own git config (harness.remote) with the remote's URL equal to it.
+# That is the same rule harness-status enforces, so an estate status calls healthy can still be
+# upgraded, and anything status would FAIL is still refused here.
 guard_no_remote() {
   git -C "$TARGET" rev-parse --git-dir >/dev/null 2>&1 || return 0
   git -C "$TARGET" remote | grep -q . || return 0
-  echo "install: TARGET already has a git REMOTE configured; estates must be local-only." \
+  local opted remotes
+  opted=$(git -C "$TARGET" config --local harness.remote 2>/dev/null || true)
+  remotes=$(git -C "$TARGET" remote)
+  if [ -n "$opted" ] && [ "$(printf '%s\n' "$remotes" | wc -l | tr -d ' ')" = 1 ] \
+     && [ "$(git -C "$TARGET" remote get-url "$remotes" 2>/dev/null)" = "$opted" ]; then
+    return 0
+  fi
+  echo "install: TARGET already has a git REMOTE configured; estates must be local-only unless" \
+       "opted in to exactly one remote (git config --local harness.remote <its url>)." \
        "Remove it first: git -C '$TARGET' remote remove <name>" >&2
   exit 1
 }
@@ -1517,7 +1528,8 @@ upgrade_path() {
 # init block above, which runs ONLY for a brand-new repo: an existing-repo re-install (arming an
 # estate created before this version) passes through the `else` branch and must still be armed.
 # git config is idempotent, so re-setting it every run is safe. install.sh already refused a
-# remoted TARGET (top), so this key can only ever land on a local-only estate.
+# remoted TARGET (top) unless it opted in to its one remote (#439), so this key lands only on a
+# local-only estate or an opted-in one.
 arm_estate_key() {
   git -C "$TARGET" config harness.estate true
   # The estate's section-link style sits beside it (#406), so the next run reads it instead of

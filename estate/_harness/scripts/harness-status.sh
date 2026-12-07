@@ -176,7 +176,7 @@ ticket_names() {
 check_siblings() {
   for f in check-ticket-log.sh harness-status.sh ticket-grammar.sh portability.sh \
     append-notebook-cell.py make-context-pack.sh deploy-agents.sh harness-housekeeping.sh \
-    parse-workbook.py audit-inventory.py; do
+    parse-workbook.py audit-inventory.py sync.sh; do
     p="$SCRIPT_DIR/$f"
     [[ -f "$p" ]] || {
       echo "FAIL: missing script $f. Fix: restore from git:" \
@@ -188,11 +188,19 @@ check_siblings() {
   return 0
 }
 
-# check_git_liveness — is there a record repo, and is it local-only? Its OK line answers RECENCY
+# check_git_liveness — is there a record repo, and is it local-only (or opted in to exactly one
+# remote, #439)? Its OK line answers RECENCY
 # only: WHEN git last recorded anything — which on a fresh estate is the installer's own commit.
 # It does NOT say whether today's work is in git. That is a different question, answered by
 # check_uncommitted on the line after it (#306): "last commit 0 seconds ago" and "your work is
 # committed" are separate claims, and this line must never be read as the second one.
+#
+# THE REMOTE RULE (#439): local-only by default; one named private remote by opt-in. An estate with
+# no remote is OK, exactly as before. An estate may have ONE remote when its own git config names it
+# (`git config --local harness.remote <url>`) and the remote's URL equals that key. Every other shape
+# FAILs with its fix: a remote and no key, more than one remote, or a remote whose URL is not the one
+# the key names. The opt-in is checked BEFORE the demo's template-clone NOTE, so a passing opt-in
+# never leans on HARNESS_DEMO, and HARNESS_DEMO never stands in for one.
 check_git_liveness() {
   if ! git -C "$WORK_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
     echo "FAIL: no git repo at $WORK_ROOT." \
@@ -202,13 +210,67 @@ check_git_liveness() {
   fi
   last=$(git -C "$WORK_ROOT" log -1 --format=%cr 2>/dev/null || echo "never")
   echo "OK: work repo present; last commit $last."
-  git -C "$WORK_ROOT" remote | grep -q . || return 0
+  # The opt-in key, empty when unset (git config exits 1 for a missing key, hence the `|| true`).
+  gl_opted=$(git -C "$WORK_ROOT" config --local harness.remote 2>/dev/null || true)
+  gl_remotes=$(git -C "$WORK_ROOT" remote)
+  if [[ -z "$gl_remotes" ]]; then
+    # No remote: local-only, as it always was. A key with no remote yet is a half-finished opt-in:
+    # nothing syncs and nothing leaks, so it is a NOTE that names the next step, never a FAIL.
+    [[ -z "$gl_opted" ]] || echo "NOTE: harness.remote names $gl_opted, but the work repo has no" \
+      "remote yet, so nothing syncs. Fix: git -C '$WORK_ROOT' remote add origin '$gl_opted'"
+    return 0
+  fi
+  gl_count=$(printf '%s\n' "$gl_remotes" | wc -l | tr -d ' ')
+  gl_url=""
+  if [[ "$gl_count" -eq 1 ]]; then
+    gl_url=$(git -C "$WORK_ROOT" remote get-url "$gl_remotes" 2>/dev/null || true)
+  fi
+  if [[ -n "$gl_opted" && "$gl_count" -eq 1 && "$gl_url" = "$gl_opted" ]]; then
+    echo "OK: one remote, '$gl_remotes', opted in by harness.remote — the estate syncs to it."
+    return 0
+  fi
   if [[ -n "${HARNESS_DEMO:-}" ]]; then
     echo "NOTE: remote present — fine for a template clone; your real Work repo must have none."
     return 0
   fi
-  echo "FAIL: work repo has a REMOTE configured — it must be local-only." \
-       "Fix: git -C '$WORK_ROOT' remote remove <name>"
+  # Each failing shape gets its own message, so the fix it names is the one that applies.
+  if [[ -z "$gl_opted" ]]; then
+    echo "FAIL: work repo has a REMOTE configured — it must be local-only unless opted in." \
+         "Fix: git -C '$WORK_ROOT' remote remove <name>, or opt in to that one remote:" \
+         "git -C '$WORK_ROOT' config --local harness.remote <its url>"
+  elif [[ "$gl_count" -gt 1 ]]; then
+    echo "FAIL: work repo has $gl_count remotes ($(printf '%s' "$gl_remotes" | tr '\n' ' '))" \
+         "— an opted-in estate may have exactly one." \
+         "Fix: git -C '$WORK_ROOT' remote remove <name> for every remote but the one harness.remote names."
+  else
+    echo "FAIL: remote '$gl_remotes' points at $gl_url, but harness.remote names $gl_opted." \
+         "Fix: git -C '$WORK_ROOT' remote set-url $gl_remotes '$gl_opted'," \
+         "or set harness.remote to the URL you meant."
+  fi
+  fails=$((fails+1))
+  return 0
+}
+
+# check_estate_key — is the auto-commit armed (#439)? The commit-bearing hooks commit nothing unless
+# the repo's own git config carries harness.estate=true (#60), and git config never travels with a
+# clone: an estate cloned onto a second device, or a key lost any other way, used to switch
+# auto-commit off in silence. Red, because without the key the git safety net isn't running at all.
+# A template clone has no key by construction, so under HARNESS_DEMO it is a NOTE, the same
+# allowance check_git_liveness makes for the template's remote.
+check_estate_key() {
+  git -C "$WORK_ROOT" rev-parse --git-dir >/dev/null 2>&1 || return 0   # liveness already FAILed
+  if [[ "$(git -C "$WORK_ROOT" config --local harness.estate 2>/dev/null || true)" = "true" ]]; then
+    echo "OK: estate key set (harness.estate=true) — the auto-commit hooks are armed."
+    return 0
+  fi
+  if [[ -n "${HARNESS_DEMO:-}" ]]; then
+    echo "NOTE: no estate key — fine for a template clone; your real Work repo must carry" \
+         "harness.estate=true."
+    return 0
+  fi
+  echo "FAIL: harness.estate is not 'true' in the work repo's git config, so the auto-commit hooks" \
+       "commit nothing (a clone never carries git config)." \
+       "Fix: git -C '$WORK_ROOT' config --local harness.estate true"
   fails=$((fails+1))
   return 0
 }
@@ -581,6 +643,7 @@ main() {
   load_warn_state
   check_siblings
   check_git_liveness
+  check_estate_key    # #439: a missing key turns auto-commit off, so status says so
   check_uncommitted   # #306: coverage, printed right under the recency line it is NOT
   check_commit_lag
   check_repo_size

@@ -4,7 +4,7 @@
 > work estate.** It sits outside the `estate/` tree, which is what the installer
 > derives the shipped set from, so it is never laid down. If you are reading this on an installed Work
 > estate, the install was WRONG: this file describes how to develop the harness
-> (branches, PRs, CI) and directly contradicts an estate's law (no remote ever).
+> (branches, PRs, CI) and directly contradicts an estate's law (no remote unless opted in to exactly one).
 > Delete it from the estate and re-install with `estate/install.sh`, which ships PRODUCT
 > files only.
 

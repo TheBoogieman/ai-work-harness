@@ -25,7 +25,8 @@ room.
 
 **An estate** is one folder on your own machine holding all of that: your work
 records, your notes, and the harness's own scripts. It is an ordinary git
-repository with no remote — nothing is ever pushed anywhere. The estate in this
+repository with no remote — nothing is ever pushed anywhere, unless you opt in to
+one private remote of your own. The estate in this
 document lives at `~/Work`.
 
 **A ticket** is one piece of work. It is a folder under `Tickets/` whose name
@@ -122,6 +123,7 @@ only looks.
 ```console
 $ bash _harness/scripts/harness-status.sh
 OK: work repo present; last commit <HOW-LONG-AGO>.
+OK: estate key set (harness.estate=true) — the auto-commit hooks are armed.
 OK: nothing uncommitted — every change in the estate is in git.
 OK: record repo .git <SIZE> MiB (working tree <SIZE> MiB) — under the 50 MiB housekeeping threshold.
 OK: hooks config parses.
@@ -272,6 +274,7 @@ line is a `WARN` counting the files you had not yet committed.
 ```console
 $ bash _harness/scripts/harness-status.sh
 OK: work repo present; last commit <HOW-LONG-AGO>.
+OK: estate key set (harness.estate=true) — the auto-commit hooks are armed.
 OK: nothing uncommitted — every change in the estate is in git.
 OK: record repo .git <SIZE> MiB (working tree <SIZE> MiB) — under the 50 MiB housekeeping threshold.
 OK: hooks config parses.

@@ -181,6 +181,7 @@ demo_order() {
     case:tracker-sweep \
     case:estate-key \
     case:remote-opt-in \
+    case:claude-hooks \
     case:hook-index-lock \
     case:source-refusal \
     case:in-estate-reconfigure \

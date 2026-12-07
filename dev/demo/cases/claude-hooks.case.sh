@@ -28,6 +28,9 @@ ch_install() {
   sink=$(mktemp -d)
   HARNESS_AGENT_DEPLOY_DIR="$sink" HARNESS_AGENT_ADOPT=1 bash estate/install.sh --yes "$t" >"$t.out" 2>&1 || rc=$?
   rm -rf "$sink"
+  # A committer of its own, like every fixture here: install.sh names one only for its day-zero
+  # commit, and a CI runner has no global identity, so the auto-commit would have no author.
+  git -C "$t" config user.email t@t.local 2>/dev/null; git -C "$t" config user.name t 2>/dev/null
   return "$rc"
 }
 

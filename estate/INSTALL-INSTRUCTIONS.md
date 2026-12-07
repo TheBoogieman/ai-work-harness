@@ -396,7 +396,8 @@ remote without the key, a second remote, or a URL the key doesn't name.
 
 The harness ships wired to Copilot (CONSTITUTION §22 names the three coupling
 points). Claude Code can run the same estate, beside Copilot or instead of it, with
-files you add to the estate and **nothing in the installed harness edited**. What
+**nothing in the installed harness edited**: its hooks ship with the harness (#440),
+and the rest is files you add to the estate. What
 follows was observed on one Windows seat with the Claude Code VS Code extension
 2.1.312 and VS Code 1.143.1 (#342); these products change monthly, so check each
 point against their current documentation.
@@ -405,18 +406,33 @@ point against their current documentation.
   but only while no `CLAUDE.md` exists at or above the working directory. If you add
   an estate `CLAUDE.md` for notes of your own, put `@AGENTS.md` near its top: the
   import keeps `AGENTS.md` in force, also for older CLIs.
-- **The three hook jobs** go in `.claude/settings.json`: `SessionStart` runs the
-  validator and the work-map check (Claude Code adds their output to the session),
-  `PostToolUse` and `SessionEnd` auto-commit. An estate that syncs ("Syncing between
-  your own devices") also runs `_harness/scripts/sync.sh start`, `after-write` and
-  `end` as the last command of each. Three differences from the Copilot
-  config matter:
+- **The three hook jobs ship with the harness (#440).** `install.sh` lays
+  `.claude/settings.json` down from `_harness/hooks/claude-settings.example.json`, on
+  install and on upgrade, when the estate runs Claude Code: a `.claude/` folder is
+  already there, or the `claude` command is on the PATH (`HARNESS_CLAUDE_CODE=1` or `0`
+  decides outright). A Copilot-only estate gets none, because Copilot reads that file
+  too; a NOTE says how to add it later. An estate with its own `.claude/settings.json`
+  keeps it untouched, with a NOTE saying to add the three entries. The `SessionStart`, `PostToolUse` and
+  `SessionEnd` hooks there call `_harness/hooks/claude-hook.sh`, which runs the commands
+  `.github/hooks/harness.json` holds for the same event, read from that file each time:
+  the validator and the work-map check (Claude Code adds their output to the session),
+  the auto-commit, and the sync steps of an estate that syncs ("Syncing between your
+  own devices"). Change a command there and both assistants run the new one. The
+  script covers the three ways Claude Code differs from Copilot:
   - a hook runs in the session's *current* directory, which can be inside
-    `GitHub/`: take the estate root from the hook script's own location, not the
-    working directory, and keep the `harness.estate` guard;
-  - `SessionEnd` hooks share a 1.5-second budget unless their `timeout` raises it;
-  - `PostToolUse` fires for parallel tool calls in parallel, so the commit needs a
-    lock of its own.
+    `GitHub/`: the script takes the estate root from its own location, and
+    `harness.json`'s commands keep the `harness.estate` guard;
+  - `SessionEnd` hooks share a 1.5-second budget unless their `timeout` raises it:
+    the shipped settings give `SessionStart` and `SessionEnd` 180 seconds, and
+    `PostToolUse` 90;
+  - `PostToolUse` fires for parallel tool calls in parallel: the commit-bearing runs
+    take turns on a lock of their own, `.git/claude-hook.lock`.
+  `.claude/settings.json` is part of the estate's record (the whitelist keeps it, and
+  nothing else under `.claude/`), so a fresh clone on another device has the hooks too.
+  Witnessed on the Claude Code CLI 2.1.337 (Windows, Git Bash) on 2026-12-07: in an estate
+  installed from this release, one `claude -p` run fired `SessionStart`, `PostToolUse` and
+  `SessionEnd`, and the write was auto-committed. Not re-witnessed under Copilot: its own
+  config is unchanged, and `claude-hook.sh` exits at once when Copilot runs it.
 - **Copilot reads Claude Code's files.** VS Code's defaults also load hooks from
   `.claude/settings.json`, `.claude/settings.local.json` and
   `~/.claude/settings.json` (`chat.hookFilesLocations`) and agents from
@@ -425,6 +441,7 @@ point against their current documentation.
   harness still ran the `.claude/settings.json` hooks, logged as "repo settings". So
   a Claude-format hook must check that Claude Code is running it: Claude Code sets
   `CLAUDECODE=1`. `CLAUDE_PROJECT_DIR` is no test — Copilot's harness sets it too.
+  `claude-hook.sh` checks: without `CLAUDECODE=1` it exits at once.
 - **Agents.** Each `_agents/*.agent.md` translates mechanically into a Claude Code
   subagent, `.claude/agents/<name>.md`: tools `read` → `Read, Glob, Grep`, `edit` →
   `Edit, Write, NotebookEdit`, `search` → `Glob, Grep`, `execute` → `Bash`, `web` →

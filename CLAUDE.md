@@ -274,7 +274,11 @@ The three Copilot-specific pieces:
    portable; only the wrapper format is Copilot-specific.
 2. **`estate/_harness/hooks/hooks.example.json`** uses Copilot's `postToolUse` hook
    format to fire the auto-commit on file writes. Another assistant's hook
-   system would use a different config shape.
+   system would use a different config shape. Claude Code's ships beside it
+   (#440): `claude-settings.example.json` becomes an estate's
+   `.claude/settings.json`, whose hooks call `claude-hook.sh`, which runs the
+   commands `harness.json` holds: a second assistant's hooks with no second
+   copy of any command.
 3. **`estate/_harness/scripts/deploy-agents.sh`** targets the Copilot agents directory
    (`~/.copilot/agents`).
 

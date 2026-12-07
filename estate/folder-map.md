@@ -25,9 +25,12 @@ Work/                                        [git root · local-only by default 
 ├── AI-SETUP-PROMPT.md                       the AI-assistant final gate, pasted in after the install
 ├── LICENSE                                  MIT · root-pinned because the code host renders it there
 ├── .github/hooks/harness.json               THE ONLY .github/ an estate has: the auto-commit hook config, written AT INSTALL
+├── .claude/settings.json                    Claude Code's hooks (#440), written AT INSTALL from _harness/hooks/claude-settings.example.json · in the record
 │
 ├── _harness/
 │   ├── hooks/hooks.example.json             the ONE hook-schema home · install.sh copies it to .github/hooks/harness.json above
+│   ├── hooks/claude-hook.sh                 Claude Code's hooks: runs harness.json's commands for each event, only under Claude Code (#440)
+│   ├── hooks/claude-settings.example.json   install.sh copies it to .claude/settings.json above
 │   ├── retire-list.tsv                      shipped DATA (not code): which paths a release SUPERSEDED · the ONLY thing --upgrade retires · cumulative · never inferred
 │   └── scripts/                             THE MACHINERY (versioned)
 │       ├── check-ticket-log.sh              ← sessionStart hook │ sessionEnd (bonus)

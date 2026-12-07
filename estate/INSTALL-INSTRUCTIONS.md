@@ -368,6 +368,10 @@ git -C <estate> config --local harness.remote <url>
 bash <estate>/_harness/scripts/harness-status.sh   # must say: OK: one remote, 'origin', opted in
 ```
 
+The two URLs are compared after git's own `url.<base>.insteadOf` rewrites, so a
+`~/.gitconfig` that sends `https://github.com/` over SSH matches whichever spelling
+you used for each (#443).
+
 From then on sync is automatic. The hooks call `_harness/scripts/sync.sh`:
 
 - **session start** brings the other device's commits in (a fast-forward, or a

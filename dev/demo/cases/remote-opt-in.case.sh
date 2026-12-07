@@ -16,7 +16,8 @@
 # REVERT-PROOF: on the pre-#439 status the opted-in remote FAILs and the missing key passes, so
 # [remote-opt-in-status] reds on both; on the pre-#439 installer the opted-in target is refused, so
 # [remote-opt-in-install] reds; drop the `rebase --abort` from sync.sh and [remote-opt-in-sync]
-# reds on the conflict leaving a rebase in progress.
+# reds on the conflict leaving a rebase in progress. Put back the raw `remote get-url` comparison
+# (pre-#443) in any of the three scripts and its guard reds on the url.<base>.insteadOf fixture.
 
 # ro_estate <dir> — a light fixture: the shipped estate tree as a git repo with a base commit. Enough
 # for harness-status's git checks; the case reads only their lines, never the overall verdict.
@@ -73,11 +74,24 @@ ro_status_guard() {
   out=$(ro_status "$E" HARNESS_DEMO=1)
   ro_expect remote-opt-in-status "$out" "^OK: one remote, 'origin', opted in" \
     "the opt-in passes on its own, not through the demo's allowance"
-  # A mismatched URL.
+  # #443: a url.<base>.insteadOf rewrite (as a ~/.gitconfig that sends https://github.com/ over SSH
+  # does) changes the URL git reports for the remote but not the key. Still the opt-in's OK, with
+  # the key in either spelling.
+  git -C "$E" config url."ssh://git@example.invalid/".insteadOf "https://example.invalid/"
+  out=$(ro_status "$E")
+  ro_expect remote-opt-in-status "$out" "^OK: one remote, 'origin', opted in" \
+    "a URL rewrite in git config must not break the opt-in (#443)"
+  git -C "$E" config harness.remote "ssh://git@example.invalid/estate.git"
+  out=$(ro_status "$E")
+  ro_expect remote-opt-in-status "$out" "^OK: one remote, 'origin', opted in" \
+    "the key written in the rewritten spelling matches too (#443)"
+  git -C "$E" config harness.remote "$url"
+  # A mismatched URL, still refused with the rewrite in place.
   git -C "$E" remote set-url origin "https://example.invalid/other.git"
   out=$(ro_status "$E")
   ro_expect remote-opt-in-status "$out" "^FAIL: remote 'origin' points at .*other.git, but harness.remote names" \
     "a remote the key doesn't name FAILs"
+  git -C "$E" config --remove-section url."ssh://git@example.invalid/"
   # Two remotes, one of them the named one.
   git -C "$E" remote set-url origin "$url"; git -C "$E" remote add second "https://example.invalid/2.git"
   out=$(ro_status "$E")
@@ -114,6 +128,12 @@ ro_install_guard() {
     && { echo "BUG [remote-opt-in-install]: the opted-in remote was refused: $err"; exit 1; }
   [ "$rc" -eq 0 ] \
     || { echo "BUG [remote-opt-in-install]: the opted-in dry run exited $rc: $err"; exit 1; }
+  # #443: the same with a url.<base>.insteadOf rewrite in git config: still let through.
+  git -C "$E" config url."ssh://git@example.invalid/".insteadOf "https://example.invalid/"
+  set +e; err=$(bash estate/install.sh --yes --dry-run "$E" 2>&1 >/dev/null); rc=$?; set -e
+  [ "$rc" -eq 0 ] && ! printf '%s\n' "$err" | grep -q 'REMOTE configured' \
+    || { echo "BUG [remote-opt-in-install]: a URL rewrite got the opted-in remote refused (#443):" \
+           "$err"; exit 1; }
   echo "  ok [remote-opt-in-install] — install.sh refuses a keyless remote and lets the opted-in" \
     "one through"
 }
@@ -194,14 +214,25 @@ ro_sync_guard() {
     && [ "$(ro_head "$Z")" = "$before" ] \
     || { echo "BUG [remote-opt-in-sync]: a held lock was not waited on and left alone: $out"; exit 1; }
   rm -f "$lock"
-  # 7. A remote the key doesn't name: a NOTE, and nothing pushed to it.
+  # 7. #443: the remote and the key spelled as an https address that git config rewrites to the
+  # shared remote (as a ~/.gitconfig sends https://github.com/ over SSH). Still syncs: the push lands.
+  git -C "$A" config url."$T/sync/".insteadOf "https://example.invalid/sync/"
+  git -C "$A" remote set-url origin "https://example.invalid/sync/remote.git"
+  git -C "$A" config harness.remote "https://example.invalid/sync/remote.git"
+  echo a4 > "$A/a4.md"; git -C "$A" add -A; git -C "$A" commit -q -m a4
+  out=$(ro_sync "$A" after-write)
+  [ "$(ro_head "$B" main)" = "$(ro_head "$A")" ] \
+    || { echo "BUG [remote-opt-in-sync]: a URL rewrite stopped the opted-in estate syncing (#443):" \
+           "$out"; exit 1; }
+  ro_sync "$Z" start >/dev/null
+  # 8. A remote the key doesn't name: a NOTE, and nothing pushed to it.
   git -C "$Z" config harness.remote "$T/sync/elsewhere.git"
   out=$(ro_sync "$Z" start)
   printf '%s\n' "$out" | grep -q "remotes don't match it" \
     || { echo "BUG [remote-opt-in-sync]: a mismatched remote was not refused: $out"; exit 1; }
   echo "  ok [remote-opt-in-sync] — silent without the opt-in; after-write pushes; start fast-forwards," \
     "rebases when both moved, aborts a conflict unchanged and names the file; a held lock waits and" \
-    "stays; a mismatched remote is left alone"
+    "stays; a URL rewrite still syncs; a mismatched remote is left alone"
 }
 
 case_remote_opt_in() {

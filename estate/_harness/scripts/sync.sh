@@ -48,8 +48,13 @@ g rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 opted="$(g config --local harness.remote 2>/dev/null)" || exit 0
 [ -n "$opted" ] || exit 0
 remotes="$(g remote)"
+# The remote's URL and the key are compared as git will use them, each through the user's
+# url.<base>.insteadOf rewrites (git ls-remote --get-url: config only, no network). Comparing the
+# raw key against the rewritten URL never matched where ~/.gitconfig rewrites https://github.com/
+# to SSH, so an opted-in estate never synced (#443).
 if [ "$(printf '%s\n' "$remotes" | sed '/^$/d' | wc -l | tr -d ' ')" != 1 ] \
-   || [ "$(g remote get-url "$remotes" 2>/dev/null)" != "$opted" ]; then
+   || [ "$(g ls-remote --get-url "$(g config --get "remote.$remotes.url")" 2>/dev/null)" \
+        != "$(g ls-remote --get-url "$opted" 2>/dev/null)" ]; then
   echo "NOTE [sync]: harness.remote is set, but the repo's remotes don't match it (harness-status" \
        "names the fix); nothing synced."
   exit 0

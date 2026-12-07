@@ -221,11 +221,18 @@ check_git_liveness() {
     return 0
   fi
   gl_count=$(printf '%s\n' "$gl_remotes" | wc -l | tr -d ' ')
-  gl_url=""
+  gl_url=""; gl_want=""
   if [[ "$gl_count" -eq 1 ]]; then
-    gl_url=$(git -C "$WORK_ROOT" remote get-url "$gl_remotes" 2>/dev/null || true)
+    # Both sides go through the user's url.<base>.insteadOf rewrites before they are compared
+    # (git ls-remote --get-url: config only, no network). The remote's URL is read raw from config
+    # and expanded here, and so is the key, so a ~/.gitconfig that rewrites https://github.com/ to
+    # SSH matches whichever spelling either side was written in (#443).
+    gl_url=$(git -C "$WORK_ROOT" ls-remote --get-url \
+      "$(git -C "$WORK_ROOT" config --get "remote.$gl_remotes.url" 2>/dev/null)" 2>/dev/null || true)
+    [[ -z "$gl_opted" ]] \
+      || gl_want=$(git -C "$WORK_ROOT" ls-remote --get-url "$gl_opted" 2>/dev/null || true)
   fi
-  if [[ -n "$gl_opted" && "$gl_count" -eq 1 && "$gl_url" = "$gl_opted" ]]; then
+  if [[ -n "$gl_opted" && "$gl_count" -eq 1 && -n "$gl_url" && "$gl_url" = "$gl_want" ]]; then
     echo "OK: one remote, '$gl_remotes', opted in by harness.remote — the estate syncs to it."
     return 0
   fi

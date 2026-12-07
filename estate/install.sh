@@ -228,8 +228,14 @@ guard_no_remote() {
   local opted remotes
   opted=$(git -C "$TARGET" config --local harness.remote 2>/dev/null || true)
   remotes=$(git -C "$TARGET" remote)
+  # The two URLs are compared as git will use them: each through the user's url.<base>.insteadOf
+  # rewrites (git ls-remote --get-url, which reads config and never touches the network). A
+  # ~/.gitconfig that turns https://github.com/ into SSH rewrites the remote's URL but not the raw
+  # key, so comparing the raw key against the rewritten URL could never match (#443).
   if [ -n "$opted" ] && [ "$(printf '%s\n' "$remotes" | wc -l | tr -d ' ')" = 1 ] \
-     && [ "$(git -C "$TARGET" remote get-url "$remotes" 2>/dev/null)" = "$opted" ]; then
+     && [ "$(git -C "$TARGET" ls-remote --get-url \
+             "$(git -C "$TARGET" config --get "remote.$remotes.url")" 2>/dev/null)" \
+          = "$(git -C "$TARGET" ls-remote --get-url "$opted" 2>/dev/null)" ]; then
     return 0
   fi
   echo "install: TARGET already has a git REMOTE configured; estates must be local-only unless" \

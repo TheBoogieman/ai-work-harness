@@ -13,9 +13,11 @@ the commands and the traps.
 **The rule that governs the run.** The estate's custom files trump the source (§18.1). Any file that
 differs from what the source shipped belongs to the estate; the source never overwrites it, and an
 upstream change reaches it only through a three-way merge in which every estate line survives. When a
-line cannot be told apart as customisation or old upstream text, ask the operator. Nothing leaves the
-machine except `git` against the public harness repository; every estate write waits for the
-operator's yes to the diff it will make.
+line cannot be told apart as customisation or old upstream text, ask the operator. The run itself
+contacts nothing but the public harness repository, through `git`. An estate opted in to its own
+private remote (#439) is the one difference: its hooks keep committing and syncing the estate to that
+remote during the run, as in any session, so each approved write reaches it. A local-only estate
+sends nothing. Every estate write waits for the operator's yes to the diff it will make.
 
 Work in temporary copies outside the estate (a scratch folder under the system temp root). Write
 throw-away helpers there as bash or Python files rather than long one-liners (see Traps).
@@ -153,4 +155,4 @@ Check each named tool exists before relying on it; if it is absent, degrade grac
 - `bash _harness/scripts/check-ticket-log.sh`, `bash _harness/scripts/harness-status.sh`,
   `python3 _harness/scripts/check-work-map.py` — the proof.
 
-Last reviewed: 2026-11-04
+Last reviewed: 2026-12-07

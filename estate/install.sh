@@ -818,6 +818,16 @@ plan_scaffold() {
   return 0
 }
 
+# claude_code_used — 0 when this estate runs Claude Code, so its hook settings belong here (#440):
+# HARNESS_CLAUDE_CODE=1 or 0 decides outright; otherwise a .claude/ folder already in the estate, or
+# the claude command on the PATH. A Copilot-only estate gets no .claude/settings.json, because
+# Copilot reads that file too and would run its hooks (on Windows a bare bash can be WSL's launcher).
+claude_code_used() {
+  case "${HARNESS_CLAUDE_CODE:-}" in 1) return 0 ;; 0) return 1 ;; esac
+  [ -d "$TARGET/.claude" ] && return 0
+  command -v claude >/dev/null 2>&1
+}
+
 # plan_prereqs — the non-file prerequisites: a git record repo, the hook config, and Claude Code's
 # hook settings (#440).
 plan_prereqs() {
@@ -825,7 +835,7 @@ plan_prereqs() {
   HOOK_REL=".github/hooks/harness.json"
   NEED_HOOK=0; [ -e "$TARGET/$HOOK_REL" ] || NEED_HOOK=1
   CLAUDE_REL=".claude/settings.json"
-  NEED_CLAUDE=0; [ -e "$TARGET/$CLAUDE_REL" ] || NEED_CLAUDE=1
+  NEED_CLAUDE=0; [ -e "$TARGET/$CLAUDE_REL" ] || { claude_code_used && NEED_CLAUDE=1; }
   return 0
 }
 
@@ -940,6 +950,12 @@ create_hook_config() {
 # so the copy carries no hook command of its own. An existing file is the operator's (it may hold
 # permissions and other settings): it is never edited, only checked, and a note says what to add.
 create_claude_settings() {
+  if [ "$NEED_CLAUDE" -eq 0 ] && [ ! -e "$TARGET/$CLAUDE_REL" ]; then
+    echo "NOTE [claude-code]: Claude Code isn't used here (no .claude/ folder, no claude command), so" \
+      "no $CLAUDE_REL was laid down. To run the estate with Claude Code, copy" \
+      "_harness/hooks/claude-settings.example.json to $CLAUDE_REL (HARNESS_CLAUDE_CODE=1 has install.sh do it)."
+    return 0
+  fi
   if [ "$NEED_CLAUDE" -eq 0 ]; then
     if grep -q "_harness/hooks/claude-hook.sh" "$TARGET/$CLAUDE_REL" 2>/dev/null; then
       echo "exists — $CLAUDE_REL present and runs _harness/hooks/claude-hook.sh. Left untouched."

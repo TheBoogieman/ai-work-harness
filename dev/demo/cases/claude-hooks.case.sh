@@ -26,7 +26,8 @@
 ch_install() {
   local t="$1" sink rc=0
   sink=$(mktemp -d)
-  HARNESS_AGENT_DEPLOY_DIR="$sink" HARNESS_AGENT_ADOPT=1 bash estate/install.sh --yes "$t" >"$t.out" 2>&1 || rc=$?
+  HARNESS_AGENT_DEPLOY_DIR="$sink" HARNESS_AGENT_ADOPT=1 HARNESS_CLAUDE_CODE="${CH_CLAUDE_CODE-1}" \
+    bash estate/install.sh --yes "$t" >"$t.out" 2>&1 || rc=$?
   rm -rf "$sink"
   # A committer of its own, like every fixture here: install.sh names one only for its day-zero
   # commit, and a CI runner has no global identity, so the auto-commit would have no author.
@@ -64,8 +65,18 @@ ch_install_guard() {
     || { echo "BUG [claude-hooks-install]: install.sh changed an operator's own .claude/settings.json"; exit 1; }
   grep -q 'NOTE \[claude-code\]: .claude/settings.json exists but does not run' "$O.out" \
     || { echo "BUG [claude-hooks-install]: no NOTE about the settings.json it left alone"; exit 1; }
+  # Not used here: a Copilot-only estate gets no settings.json, and a NOTE says how to add it.
+  CH_CLAUDE_CODE=0 ch_install "$T/none" || { echo "BUG [claude-hooks-install]: install.sh failed with Claude Code off"; exit 1; }
+  [ ! -e "$T/none/.claude/settings.json" ] && grep -q "NOTE \[claude-code\]: Claude Code isn't used here" "$T/none.out" \
+    || { echo "BUG [claude-hooks-install]: a Copilot-only estate got .claude/settings.json, or no NOTE"; exit 1; }
+  # Detected: a .claude/ folder already there, with nothing forced either way.
+  mkdir -p "$T/seen/.claude"
+  CH_CLAUDE_CODE= ch_install "$T/seen" || { echo "BUG [claude-hooks-install]: install.sh failed on an estate with .claude/"; exit 1; }
+  [ -e "$T/seen/.claude/settings.json" ] \
+    || { echo "BUG [claude-hooks-install]: an estate with a .claude/ folder got no settings.json"; exit 1; }
   echo "  ok [claude-hooks-install] — settings.json laid down from the example and kept in the record;" \
-    "settings.local.json stays out; an operator's own file is untouched, with a NOTE"
+    "settings.local.json stays out; an operator's own file is untouched, with a NOTE; a Copilot-only" \
+    "estate gets none, with a NOTE; a .claude/ folder is enough to get it"
 }
 
 ch_hook_guards() {

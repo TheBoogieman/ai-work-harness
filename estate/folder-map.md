@@ -54,6 +54,7 @@ Work/                                        [git root · local-only by default 
 │       ├── check-work-map.py                ← SessionStart hook │ human-run · read-only Work Map link observer · warnings only
 │       ├── parse-workbook.py                human-run · Mappings/ workbook → ticket Dump/workbooks/ (INDEX linking every file, version history, sheet CSVs, changes-<V>) · --relink refreshes an older extract's links without its workbook · needs openpyxl · CONSTITUTION §10
 │       ├── mappings-index.py                human-run │ doc-writer · Mappings/ + pipeline pages' workbooks lists → Work Map/Mappings.md (versions, owning page, two gap lists) · writes nothing in Mappings/ · CONSTITUTION §10
+│       ├── find-records.py                  ← recall │ human-run · ranked word search over every Markdown record, Session Logs included · read-only, index in memory only, nothing stored
 │       ├── audit-inventory.py               ← estate-auditor │ human-run · read-only inventory: ticket staleness, PRs, walkthroughs, broken #anchors, pipeline-page sections and section shapes · CONSTITUTION §15
 │       ├── anchor-style.py                  human-run · rewrites section links between GitHub slugs and Obsidian heading text, to the estate's recorded style · older Session Log entries only with --history · --check fails on an unresolved link or one in the other style
 │       ├── sync.sh                          ← sessionStart · postToolUse · sessionEnd hooks · only with the harness.remote opt-in · pulls, pushes, rebases; a conflict FAILs and changes nothing

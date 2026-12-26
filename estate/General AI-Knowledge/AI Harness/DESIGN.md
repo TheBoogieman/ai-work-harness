@@ -127,6 +127,10 @@ checks run unasked, and only secrets are kept out of records. They also show the
 Local harness, which its vendor has deprecated; the Harness Guide's Host compatibility section
 is current. No SVG was edited; this note names the lag.
 
+**Diagram currency (2026-12-26, #447):** the sheets do not draw the `planner` asking `recall` before
+every plan, the **Already known** list above the ticket's Plan, or `find-records.py`, the ranked
+search `recall` runs. No SVG was edited; this note names the lag.
+
 **The pattern (every layer):** file states the rule → agent does the work →
 hook catches the miss → git undoes the damage. Corollary: status observes,
 failures prescribe, nothing heals itself — a fixed record is a human act.

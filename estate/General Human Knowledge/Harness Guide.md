@@ -111,7 +111,7 @@ depends on the assistant following the contract, not a guaranteed background job
 | You, directly | `orchestrator`, `ticket-init`, `planner`, `implementer`, `reviewer`, `ticket-closer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` |
 | Any operator-facing agent, as a worker (`AGENTS.md` Definitions: Worker roster), on requested curation or a skill | `knowledge-curator` |
 | The `orchestrator`, when you run one | It starts `ticket-init`, `planner`, `ticket-closer` and `estate-auditor` in your place, and the `implementer` and the `reviewer` only in an autonomous run you asked for |
-| You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both) |
+| You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both; the `planner` asks it before every plan) |
 | You, on a plan before build and a change before its PR; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `reviewer` |
 | You, on a planner prompt; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `implementer` |
 | The parent, when ticket work completes | `ticket-scribe` |
@@ -336,6 +336,7 @@ stay generic either way.
 - Review (`reviewer`): "Review the branch `<branch>` against `<ticket>`." or "Review PR `<number>` in `<repo>`."
 - Review (`planner`): "Review `Agent-Output/01-<slug>.md` and write the next prompt."
 - Recall (`recall`): "What do we already know about `<repo or pipeline>`? Cite at most three." or "Pick up `<ticket>`: what's done and what's next?"
+- Search the records yourself: `python3 _harness/scripts/find-records.py "<your question>" "<the same in other words>"` prints the ten best matches, Session Logs included.
 - Record: "Record this ticket's completed change, update the map links, run the checker."
 - Close (`ticket-closer`): "Close `<ticket>`: it is merged and deployed to PROD."
 - Audit (`estate-auditor`): "Audit the estate; propose the first batch of fixes."

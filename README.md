@@ -206,7 +206,8 @@ The agents:
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
-- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes
+- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, starting
+  from what `recall` says is already known, writes
   numbered prompts one at a time to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
   small corrections into the next prompt, and owns the ticket record; by hand by
   default (you start the implementer and the reviewer), autonomous when you say so
@@ -230,11 +231,14 @@ The agents:
   and read-only live tools, with three citations by default, asking `recall` for
   ticket pointers; writes nothing unasked, and on request keeps what it found
   through the worker whose job it is
-- `recall` (cheap, at pickup or on demand) — read-only; give it a ticket, a
+- `recall` (cheap, before every plan, at pickup or on demand) — read-only; give it a ticket, a
   topic (repo, pipeline, component, alias) or both. It finds related tickets,
-  knowledge and workflows through the linked indexes, with a bounded fallback
-  for unindexed work, and returns up to three ranked pointers first, then, for a
-  ticket, fixed sections (Done / Changed / Unresolved / Suggested next).
+  knowledge and workflows through the linked indexes, with a ranked word search
+  of every record (`find-records.py`) when they do not lead there, and returns up
+  to three ranked pointers first, then, for a ticket, fixed sections (Done /
+  Changed / Unresolved / Suggested next). Before a plan it brings back what it
+  found: what the request goes against, traps, conventions, and up to three past
+  tickets with their lessons.
   Parent-callable: the planner, `ticket-init`, `ticket-closer`,
   `estate-auditor`, `estate-question` and `retrospective` ask it instead of
   searching the estate themselves. Writes nothing

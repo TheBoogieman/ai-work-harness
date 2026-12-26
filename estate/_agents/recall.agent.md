@@ -1,6 +1,6 @@
 ---
 name: recall
-description: "Use when the planner is about to plan a change and needs what is already known, when a ticket needs pickup, or when a repo, pipeline, component or alias needs a bounded adjacent-work lookup; give it a ticket, a topic or both, and get up to three ranked record or workflow pointers with reasons and uncertainty, plus the ticket's concrete changes, unresolved work and next step when a ticket was given."
+description: "Use when the planner is about to plan a change and needs what is already known, when a ticket needs pickup, or when a repo, pipeline, component or alias needs a bounded adjacent-work lookup; give it a ticket, a topic or both, and get up to three ranked record or workflow pointers with reasons and uncertainty (before a plan, a report of every match and what it means for the change), plus the ticket's concrete changes, unresolved work and next step when a ticket was given."
 model: PICK-A-CHEAP-MODEL
 reasoning-effort: medium
 user-invocable: true
@@ -27,7 +27,8 @@ Reuse citations the parent already supplied.
   that write files, or commands that mutate state. An actual write belongs to its writer.
 - Never bulk-read Session Logs, notebooks, `Logs/`, `Dump/`, or knowledge
   folders. Searching them is fine: print only the matching lines, cut short.
-  Open a deeper source only when a selected pointer or explicit request needs it.
+  Open a deeper source only when a selected pointer or explicit request needs it;
+  *Before a plan* says what a plan needs.
 
 ## Lookup
 
@@ -66,26 +67,32 @@ Reuse citations the parent already supplied.
 
 ## Before a plan
 
-When the `planner` asks what is already known, do the §9 discovery for it and bring back
-what you found, not only where it is.
+The `planner` plans from your report instead of reading the records itself. Its context
+is the expensive one; yours is thrown away once you have answered. So read as widely as the
+change needs and report every match: the limits of three, here and in the rules you
+read, do not apply to this report.
 
-1. For each pipeline and repo the change touches, read whole: the pipeline page's
-	`Change recipes`, `Behaviour and traps` and `Read before`, its dependency chain, the
-	repo's skill and its runbook. Follow the `Read before` links, and the lines of
-	`General AI-Knowledge/_index.md` that match.
-2. Find up to three earlier tickets that did something like it, or touched the same table,
-	file, job or schedule. The ticket file is the signpost: besides its Changes Made, open
-	what it links that bears on the change, which is the walkthrough under Context, the notes
-	in its knowledge index and the other files under `Ticket files`, and the log entries the
-	search points at. Look for what went wrong and what was reversed.
-3. Return one line, with its link, for each thing that bears on this change. First what the
-	request goes against, then traps, conventions, who reads the output, and each past ticket
-	with its lesson. Three is the cap on past tickets, not on lines. End with one line on what
-	you read that does not apply.
+1. **Read whole, for each pipeline and repo the change touches:** the pipeline page and
+	every page in its `_PAGES/` folder, the repo card, the repo's skill, its runbook, and
+	what `Read before` and the matching lines of `General AI-Knowledge/_index.md` link.
+2. **Go through every earlier ticket that could bear on it.** Make the list first: the
+	page's Ticket history, then the ranked search, run once for each part of the change
+	(the table or file, the field, the kind of change, the job and its schedule, who reads
+	the output). Open each ticket that touched the same thing or made the same kind of
+	change. The ticket file is the signpost: read its Changes Made and its log, and open
+	the walkthrough, the knowledge notes and the other files it links. Look for what went
+	wrong, what was reversed, and what was agreed with someone.
+3. **Report every match and what it means for this change.** The planner will not open the
+	record, so give it the words that matter, quoted, with their `path:line` as a link: the
+	exact name, value, time or rule. Then the consequence here. One or two lines each,
+	under **Goes against the request**, **Traps**, **How it is done here** (steps, names,
+	tests, delivery), **Who reads the output** and **Past tickets**. Records that say the
+	same thing share a line; say so when two disagree. End with **Read, does not apply**
+	and **Not opened**, names only.
 
 ## Output
 
-Pointers come first. Use **Headline hits** and **Tail hits**: across both, give
+Before a plan, the report above is the output. Otherwise pointers come first. Use **Headline hits** and **Tail hits**: across both, give
 up to three ranked `file:heading` or line citations as relative links, keeping any
 PR or tracker link the record holds as the masked link it is, each with one concrete
 reason to read it and any uncertainty. Prefer the exact component, column, or

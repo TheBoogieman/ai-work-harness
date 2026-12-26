@@ -78,15 +78,19 @@ that word. It stops only where §11 says.
 1. Read the ticket header and Current State (`Tickets/<ticket>/<ticket>.md`), the
    ticket `AI-Knowledge/_index.md`, and the file names in `Agent-Prompts/` and
    `Agent-Output/`. Open the latest output, not the whole ledger.
-2. Follow §9: the Work Map pipeline page (`General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`,
-   Identity card first, then the one section or sibling page the task needs), the repo
-   card (`General AI-Knowledge/Work Map/Repos/<repo>.md`), the skills the page and the
-   card link, and the runbook under `General Human Knowledge/Repo Workflows/`. **Before you
-   plan a change, ask `recall` what is already known**: give it the ticket, its repos and
-   pipelines, and the change in one line. Every time, not only when the pages leave a
-   question open: the trap you do not know about is the one you will not look for. When the
-   host will not start it, do it yourself under its contract and say so. Only a small
-   correction skips it. For "what
+2. **Before you plan a change, have `recall` find what is already known** (§9). Every time:
+   the trap you do not know about is the one you will not look for. Give it the ticket, its
+   repos and pipelines, and the change in a few lines. In a context that is thrown away it
+   reads the pipeline pages, the repo card, the skills, the runbook and every past ticket
+   that bears on the change, and reports each match: the words that matter, quoted with
+   their `path:line`, and what they mean here. **Plan from that report, and do not open
+   those pages or tickets yourself**, not even to check it: a quoted line is a record you
+   have read. When the report leaves a question open that the plan needs, or two records
+   disagree, start `recall` afresh with that question and wait for its answer; a message to
+   one that has finished is answered after your turn has ended. What you check yourself is
+   what no record can settle: the code, the branch, the remote, live state. When the host
+   will not start it, do it yourself under its contract and say so. Only a small correction
+   skips it. For "what
    feeds or reads this table", use the data catalog's lineage search when one is
    configured (§2), else the code.
 3. A design workbook named by the user lives in `Mappings/`; have the implementer
@@ -94,9 +98,10 @@ that word. It stops only where §11 says.
    ticket's `Dump/workbooks/` (§10). Never pick a version the user did not name;
    the version the ticket works from is on its header's `Design workbook:` line.
 4. When the estate has a `Repo-<name>` skill for the ticket's repo, or a
-   `Pipeline-<pattern>` skill for this kind of change (`Skills/_index.md`), read
-   it before planning. When the work shows a pattern worth sharing and no skill
-   holds it, say so at close; `knowledge-curator` mints one on the user's approval.
+   `Pipeline-<pattern>` skill for this kind of change (`Skills/_index.md`), `recall`
+   reports what it asks for; name it in the prompt for the implementer to read. When
+   the work shows a pattern worth sharing and no skill holds it, say so at close;
+   `knowledge-curator` mints one on the user's approval.
 5. Ask which way to work (above), unless the operator has already said.
 
 ## The plan

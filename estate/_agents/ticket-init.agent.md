@@ -60,12 +60,14 @@ or retain credentials in chat; let the user complete authentication privately.
   `General Human Knowledge/_index.md`,
   `General AI-Knowledge/Work Map/_index.md`, and candidate tickets'
   `AI-Knowledge/_index.md`. Hand this bounded lookup to `recall`, with the
-  repos, pipelines and components from the interview, unless its results are
-  already available; it follows the same route. Missing or sparse indexes
-  permit a component-scoped fallback over ticket headers, Current State, and
-  knowledge indexes, never all sessions. Keep up to three citations with why
-  they matter and uncertainty; shared names imply association, not data
-  lineage. Report no matches only for the scope actually searched.
+  repos, pipelines and components from the interview and the request in one
+  line, unless its results are already available; it follows the same route, and
+  falls back on its ranked search where the indexes are missing or sparse. Ask it
+  too what the request goes against (an earlier decision, a trap, a convention),
+  and put that to the operator before you write Scope; the full report is the
+  planner's to ask for. Keep up to three citations with why they matter and
+  uncertainty; shared names imply association, not data lineage. Report no
+  matches only for the scope actually searched.
 5. **Propose branches after reuse.** Apply the verified repo workflow when
   suggesting two or three names per repo. With no documented convention,
   label a generic suggestion as such. Record the user's choice as proposed,

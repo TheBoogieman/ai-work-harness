@@ -755,9 +755,9 @@ At pickup, before implementation, and when the target repo/pipeline changes:
    skills the page or card links before any other. Follow at most three relevant
    tickets or notes, starting from the tickets the page's Ticket history names on
    its `Start here` line. `recall` can do this as a bounded read-only subtask; before a plan the `planner`
-   always asks it (§11.2).
-4. If the map has no match, use a scoped search of ticket headers, Current States
-   and knowledge indexes. State what was searched and what was not found; a
+   always asks it, and it follows every one that bears on the change (§11.2).
+4. If the map has no match, use the ranked search, which reads every record:
+   `python3 _harness/scripts/find-records.py "<the question>" "<the same in other words>"`. State what was searched and what was not found; a
    missing map entry does not prove no related work exists.
 
 Reuse observed findings with a link; recheck mutable runtime/deployment facts
@@ -1053,7 +1053,8 @@ agent unless the operator names one.
 - Own the record: invoke `ticket-scribe` for each completed milestone, and
   `check-scribe` / `knowledge-keeper` only through their gates (§4.2, §7.1);
   maintain Work Map links (§9.1); ask `recall` what is already known before every
-  plan, and answer it there; call `doc-writer` when it saves work.
+  plan, plan from its report rather than reading the records yourself, and answer
+  it in the plan; call `doc-writer` when it saves work.
 
 ### 11.3 Implementer Boundaries
 
@@ -1146,7 +1147,7 @@ reads at the start of a run, and those it reads only when their step comes.
 | Create or refresh a document | `doc-writer` | Target from a `Doc-*` skill; approval before writing outside a ticket; posts or opens a draft itself after the user's yes |
 | Audit and tidy the estate | `estate-auditor` | Started by the human or the `orchestrator`; dated report; fixes batch by batch with approval (§15) |
 | Answer a general question from the estate, repos and read-only live tools | `estate-question` | Started by the human or the `orchestrator`; writes nothing unasked; on the user's request it keeps what the answer found (a ticket note, a log entry, a page correction) itself or through the worker whose job it is |
-| Resume one ticket, or find related tickets and workflows for a topic | `recall` | Read-only, bounded, at most three past tickets; the `planner` asks it before every plan; parent may delegate |
+| Resume one ticket, or find related tickets and workflows for a topic | `recall` | Read-only; at most three pointers, or before every plan a report to the `planner` of every match and what it means; parent may delegate |
 | Record completed ticket changes | `ticket-scribe` | Owns the ticket file: one factual outcome delta per entry through the helper, every other section by edit; fills gaps itself; never for non-ticket work |
 | Capture knowledge | `knowledge-keeper` | Named candidate passing the Durable Knowledge Gate; default zero |
 | Capture evidence | `check-scribe` | Parent-qualified observed result passing the Durable Evidence Gate; default zero |
@@ -1219,7 +1220,7 @@ Run by `ticket-init`; every step below is also the by-hand fallback. Invoked wit
 
 1. Resolve the link's board from the [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md)'s Boards table ([§2](#2-tools-and-authentication)): its row names the tracker to read and the identity rule. An estate with no table has one board, which applies as before; a link from a board with no row is asked about, never guessed. Then pull the full tracker issue — summary, description, acceptance criteria, comments, and the epic/parent one level up. Follow [§2](#2-tools-and-authentication). If the tracker is unreachable, fill Background/Scope with `TODO` markers from the interview instead of failing — a content fallback; identity and naming are handled separately below.
 2. Before creating anything, search for that exact tracker identity across existing ticket names, including earlier months. Resume an existing ticket; do not allocate a second folder. Present a short digest and ask the three kickoff questions: (a) the ticket **in the user's own words**, (b) **non-negotiables**, (c) repo(s). Reuse answers already provided; do not ask the user to repeat them.
-3. Follow [§9 Context Discovery](#9-context-discovery): inspect matching workflow/knowledge indexes, pipeline pages and related tickets before proposing work. Keep at most three directly relevant links and one-line reasons; report a bounded negative search honestly.
+3. Follow [§9 Context Discovery](#9-context-discovery): inspect matching workflow/knowledge indexes, pipeline pages and related tickets before proposing work. Keep at most three directly relevant links and one-line reasons; report a bounded negative search honestly. What the request goes against (an earlier decision, a trap, a convention) is put to the operator before Scope is written.
 4. For each repo, suggest 2-3 branch names following its documented workflow (fallback `feature/<BOARD>-<num>_<short-slug>`). Record the user's choice only. The init agent never creates branches or edits code repos.
 5. Take `<BOARD-num>` from the board's identity rule (step 1), never from the link's shape alone. Locate the actual installed template (shipped default `Tickets/999912Z-PROJ-99999`, possibly customized). Run `bash _harness/scripts/init-ticket.sh --template <actual-path> --identity <BOARD-num>`; use `--dry-run` to inspect the proposed name first. The helper reads local machine time, considers all boards in that month, orders sequences by length then alphabetically, increments past Z, copies the full tree including dotfiles, and renames the primary markdown only. It refuses duplicate identities, unsafe paths and collisions. Do not reconstruct a subset or hand-edit notebooks. `--root <estate>` is available when explicitly targeting another estate.
 6. If no identity can be determined, explicitly use `--pending` instead of `--identity`. The unfinished scaffold has a non-conforming name and `.ticket-pending`. Once identity is confirmed, put it in the record's first heading and preview with `--identity <BOARD-num> --resume <pending-path> --dry-run` alongside `--template`. This excludes only that confirmed pending folder from duplicate checks; it writes nothing. Complete the confirmed folder/primary-markdown rename using the returned name, fill the record, **remove the marker**, and record/validate the real completion. Never invent a conforming tracker identity. Copying a template is not a completed or validated ticket.

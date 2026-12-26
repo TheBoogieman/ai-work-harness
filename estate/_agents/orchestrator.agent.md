@@ -81,7 +81,8 @@ planner runs the ticket, the record is its to keep, not yours.
 
 The full loop costs several agents' worth of context. When the operator asks you
 to work faster, or a change is small enough that the chain would cost more than
-the change, do the work yourself: plan it, make the change, and keep the record.
+the change, do the work yourself: ask `recall` what is already known, as the
+`planner` would (§11.2), plan it, make the change, and keep the record.
 The same gates hold: the repository's own testing and CI rules, approvals, and the
 ticket record, which you write through
 `append-session-entry.sh` (with `--now`, `--next`, `--blocked`) and by editing

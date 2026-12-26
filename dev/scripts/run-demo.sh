@@ -155,6 +155,7 @@ demo_order() {
     case:anchor-style \
     case:workbook-parse \
     case:mappings-index \
+    case:find-records \
     case:section-pointers \
     case:session-clock \
     case:entry-order \

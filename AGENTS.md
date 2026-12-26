@@ -104,7 +104,7 @@ Before any remote call:
 
 | Term in a contract | Means exactly |
 |---|---|
-| Bounded read / pickup | The ticket header, Current State and `AI-Knowledge/_index.md`, plus the Identity card of each named pipeline page and the named repo card. Nothing from Session Logs, `Logs/`, `Dump/` or notebooks unless a cited pointer names the line. |
+| Bounded read / pickup | The ticket header, Current State and `AI-Knowledge/_index.md`, plus the Identity card of each named pipeline page and the named repo card. Nothing from Session Logs, `Logs/`, `Dump/` or notebooks unless a cited pointer or a search result names the line. |
 | Relevant / related | Names the same repo, pipeline page, table, column or tracker key as the task. |
 | Citations, Context links | At most 3 per answer or ticket header, each `path` or `path#heading` (or a commit sha) plus one line saying why. |
 | Verified / recorded / TODO | Verified: checked against a named source (file, command output, tracker) on a stated date. Recorded: quoted from a ticket or note, cited. Anything else is written `TODO (unverified) — verify with: <command>`. |

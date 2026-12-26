@@ -81,10 +81,12 @@ that word. It stops only where §11 says.
 2. Follow §9: the Work Map pipeline page (`General AI-Knowledge/Work Map/Pipelines/<pipeline>.md`,
    Identity card first, then the one section or sibling page the task needs), the repo
    card (`General AI-Knowledge/Work Map/Repos/<repo>.md`), the skills the page and the
-   card link, and the runbook under `General Human Knowledge/Repo Workflows/`. When those
-   pages do not settle it, ask `recall` with the ticket and its repos, pipelines
-   and components for adjacent-ticket and workflow pointers (at most 3
-   citations) rather than searching the estate yourself. For "what
+   card link, and the runbook under `General Human Knowledge/Repo Workflows/`. **Before you
+   plan a change, ask `recall` what is already known**: give it the ticket, its repos and
+   pipelines, and the change in one line. Every time, not only when the pages leave a
+   question open: the trap you do not know about is the one you will not look for. When the
+   host will not start it, do it yourself under its contract and say so. Only a small
+   correction skips it. For "what
    feeds or reads this table", use the data catalog's lineage search when one is
    configured (§2), else the code.
 3. A design workbook named by the user lives in `Mappings/`; have the implementer
@@ -105,7 +107,8 @@ finds a plan in the ticket follows it and does not plan again.
 1. **Lay it out for the operator** in plain words: every step from here to done,
    what each one proves, where the design check and the review fall, where a
    human is needed (a sign-in, an approval, a deployment window), and what could
-   go wrong.
+   go wrong. When the request goes against an earlier decision, a trap or a
+   convention, say that first, with the way you would meet the need instead.
 2. **Cut it into as few prompts as the work allows.** A prompt runs until the
    next point where something outside the implementer has to happen: a decision
    that is the operator's, a review, or a wait (CI, a deployment, another team).
@@ -113,7 +116,10 @@ finds a plan in the ticket follows it and does not plan again.
    a few prompts; when you find yourself writing a fourth, say why.
 3. **Keep the plan in the ticket.** Hand `ticket-scribe` a short numbered
    **Plan** list for the Scope section, one line per prompt with what it
-   delivers, and have it ticked or changed as the work moves. The plan says
+   delivers, and have it ticked or changed as the work moves. Above it goes an
+   **Already known** list: one line for each thing `recall` found that shapes the
+   plan, its link and your answer, `step N` or `departing: <reason>`, which needs
+   the operator's yes. Link, never copy. The plan says
    where the ticket is going; Current State says where it is.
 4. **Change the plan when the facts change**, and tell the operator what changed
    and why before the next prompt.
@@ -143,7 +149,8 @@ the next one must say. Never write several ahead.
    - `## 0. Hard rules` — "The implementer contract's standard rules apply." Then
      only the extras: the exact repo files it may change, allowed git verbs, the
      branch and remote ref to read facts from, which commands need the user's MFA,
-     and STOP conditions.
+     STOP conditions, and each **Already known** line these steps follow, as an
+     instruction: the implementer reads the prompt, not the pages.
    - `## 1..N` steps: purpose, exact commands (absolute paths, quoted), expected
      result, STOP condition, and what to record in which output section.
    - `## If this happens` — the problems you can foresee for this prompt and what

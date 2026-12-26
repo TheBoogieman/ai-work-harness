@@ -754,7 +754,8 @@ At pickup, before implementation, and when the target repo/pipeline changes:
    (`Work Map/Repos/<repo>.md`) for its runbook and its repo skill. Follow the
    skills the page or card links before any other. Follow at most three relevant
    tickets or notes, starting from the tickets the page's Ticket history names on
-   its `Start here` line. `recall` can do this as a bounded read-only subtask.
+   its `Start here` line. `recall` can do this as a bounded read-only subtask; before a plan the `planner`
+   always asks it (§11.2).
 4. If the map has no match, use a scoped search of ticket headers, Current States
    and knowledge indexes. State what was searched and what was not found; a
    missing map entry does not prove no related work exists.
@@ -1017,8 +1018,9 @@ agent unless the operator names one.
 - Plan the whole ticket before the first prompt: every step from here to done,
   what each proves, where the design check and the review fall, and where a human
   is needed. Keep it as a short **Plan** list in the ticket's Scope section, one
-  line per prompt, so a fresh session follows it; change it when the facts change
-  and say why. The plan lists the prompts; they are written one at a time, each
+  line per prompt, under an **Already known** list of what `recall` found that
+  shapes it, so a fresh session follows it; change it when the facts change and
+  say why. The plan lists the prompts; they are written one at a time, each
   after the output before it has been verified, because that output changes the
   next one. A prompt runs until the next point where something outside the
   implementer has to happen (a decision that is the operator's, a review, an
@@ -1050,8 +1052,8 @@ agent unless the operator names one.
   the finding.
 - Own the record: invoke `ticket-scribe` for each completed milestone, and
   `check-scribe` / `knowledge-keeper` only through their gates (§4.2, §7.1);
-  maintain Work Map links (§9.1); call `recall` or `doc-writer` when they
-  save work.
+  maintain Work Map links (§9.1); ask `recall` what is already known before every
+  plan, and answer it there; call `doc-writer` when it saves work.
 
 ### 11.3 Implementer Boundaries
 
@@ -1144,7 +1146,7 @@ reads at the start of a run, and those it reads only when their step comes.
 | Create or refresh a document | `doc-writer` | Target from a `Doc-*` skill; approval before writing outside a ticket; posts or opens a draft itself after the user's yes |
 | Audit and tidy the estate | `estate-auditor` | Started by the human or the `orchestrator`; dated report; fixes batch by batch with approval (§15) |
 | Answer a general question from the estate, repos and read-only live tools | `estate-question` | Started by the human or the `orchestrator`; writes nothing unasked; on the user's request it keeps what the answer found (a ticket note, a log entry, a page correction) itself or through the worker whose job it is |
-| Resume one ticket, or find related tickets and workflows for a topic | `recall` | Read-only, bounded, at most three pointers; parent may delegate |
+| Resume one ticket, or find related tickets and workflows for a topic | `recall` | Read-only, bounded, at most three past tickets; the `planner` asks it before every plan; parent may delegate |
 | Record completed ticket changes | `ticket-scribe` | Owns the ticket file: one factual outcome delta per entry through the helper, every other section by edit; fills gaps itself; never for non-ticket work |
 | Capture knowledge | `knowledge-keeper` | Named candidate passing the Durable Knowledge Gate; default zero |
 | Capture evidence | `check-scribe` | Parent-qualified observed result passing the Durable Evidence Gate; default zero |

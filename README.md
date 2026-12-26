@@ -236,9 +236,10 @@ The agents:
   knowledge and workflows through the linked indexes, with a ranked word search
   of every record (`find-records.py`) when they do not lead there, and returns up
   to three ranked pointers first, then, for a ticket, fixed sections (Done /
-  Changed / Unresolved / Suggested next). Before a plan it brings back what it
-  found: what the request goes against, traps, conventions, and up to three past
-  tickets with their lessons.
+  Changed / Unresolved / Suggested next). Before a plan it reads every page and
+  past ticket that bears on the change, in a context that is thrown away, and
+  reports each match, quoted, with what it means, so the planner does not have to
+  read them.
   Parent-callable: the planner, `ticket-init`, `ticket-closer`,
   `estate-auditor`, `estate-question` and `retrospective` ask it instead of
   searching the estate themselves. Writes nothing

@@ -80,6 +80,11 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
     `python3 <estate>/_harness/scripts/anchor-style.py --to <that style> --history` over each scratch
     tree. No recorded style: the first upgrade records it, so run the dry-run first;
   - the template ticket's folder, file name and board key renamed to the estate's.
+- Simpler, where a practice install runs: make both trees with one. From a checkout of each commit,
+  `HARNESS_LINK_STYLE=<that style> bash estate/install.sh --rehearsal --yes <temp>/<base or new> </dev/null`.
+  Both come out in the installed form and the estate's link style, `README.md` included. An installer from
+  before v1.5.0 ignores the style and says nothing: convert that tree by hand, as above. Rename the template
+  ticket in both when the estate's has another name.
 - `cp <estate copy> merged; git merge-file --diff3 -L mine -L base -L upstream merged base new`.
   `--diff3` shows the base side of each conflict, which is what tells the estate's edit from upstream's.
 - **Clean merge**: prove it. The change from the estate copy to the result must equal the change
@@ -95,6 +100,10 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
   - the conflict pairs the estate's rewritten block with an unrelated base neighbour (an intro
     against a navigation line): keep the estate's block and apply upstream's one-line change to the
     estate's own copy of that line, which sits outside the conflict;
+  - an upstream `description:` next to the estate's `model:` pin: two neighbouring lines, one conflict. Take
+    upstream's description and keep the pin;
+  - a table that the estate's editor padded, so that every row differs: keep the estate's table and port only
+    the cells upstream changed;
   - a neighbouring-line conflict where the estate never edited the upstream line: take upstream's
     line and keep the estate's neighbour;
   - a row upstream deleted because its agent retired: the deletion wins even if the estate reworded

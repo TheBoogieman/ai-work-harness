@@ -61,6 +61,14 @@ ac_privilege_gaps() {
       case " $agents " in *" $w "*) ;; *) echo "$a: agents lacks $w" ;; esac
     done
   done
+  # The implementer and the reviewer are not operator-facing parents, but they start the two readers
+  # (#447). On a host that reads the agents: line, an empty one would stop them without a word.
+  for a in implementer reviewer; do
+    agents=$(ac_fm agents "estate/_agents/$a.agent.md")
+    for w in recall explorer; do
+      case " $agents " in *" $w "*) ;; *) echo "$a: agents lacks $w" ;; esac
+    done
+  done
   # The two recording workers: no tools: line is every tool; a closed list must still hold these.
   tools=$(ac_fm tools estate/_agents/ticket-scribe.agent.md)
   if [ -n "$tools" ]; then
@@ -93,7 +101,7 @@ ac_privileges() {
     || { echo "BUG [agents-privileged]: a contract would force the operator to switch agent:"; \
          printf '%s\n' "$gaps"; exit 1; }
   echo "  ok [agents-privileged] — every operator-facing contract holds edit, execute and the agent" \
-    "tool with the full worker roster"
+    "tool with the full worker roster, and the implementer and the reviewer list the two readers"
 }
 
 # [agents-core] the agents a daily workflow cannot run without — the planner/implementer loop,

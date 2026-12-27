@@ -996,7 +996,8 @@ a step the plan did not hold.
 write, it lacks a tool, its model is not available), whoever started it stops and
 tells the operator what failed. It does not rerun the work on another agent, on the
 default agent or on another model, and passes no model override when it starts an
-agent unless the operator names one.
+agent unless the operator names one. What a reader reports as not settled is an
+open question, not this ([§12.1](#121-the-two-readers)).
 
 ### 11.1 Prompt and Output Files
 
@@ -1259,7 +1260,7 @@ readers themselves and the three that only write down what they are handed
 - **An open question is an answer**, whatever left it open: a record that is silent, a tool
   the reader was refused, a sign-in that did not reach it. Build on what it did settle, and
   for the rest send a new one with a better question or look yourself. *Never substitute*
-  (§11) is for a reader that came back with nothing because it could not work at all.
+  (§11) is for a reader that never reported: it did not run, or its model is not there.
 - **They change nothing.** A commit, a push, a pull request or a tracker write stays with
   the agent that has the operator's yes (AGENTS.md rule 8).
 - **These are defaults, and the operator's word wins** (AGENTS.md rule 8): how many

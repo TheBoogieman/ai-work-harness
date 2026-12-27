@@ -162,6 +162,16 @@ starts them), waits on CI through your host's PR notifications, and
 brings you only what needs you. It approves, merges or pushes only on your
 word in that session (below); without it, it asks you.
 
+**Looking things up.** Whichever agent you talk to sends its reading to two cheap,
+read-only agents whose context is thrown away (CONSTITUTION §12.1): `recall` for what
+your records say, `explorer` for what the code and the live systems say. What you will
+see: first a request to sign in, when a live check needs it, so that the agents it
+starts do not each ask you; then several of them started at once; then an answer with
+the command or the line behind each fact. They change nothing. All of it is a default:
+say "look yourself", "use one explorer" or "start no agents" and it holds for that
+session. An estate brought up from an older release needs its merges done first
+([INSTALL-INSTRUCTIONS](../INSTALL-INSTRUCTIONS.md), Upgrade).
+
 **Tests and review comments.** Each repository's own rules decide its testing:
 write them in its contributor file or its runbook (Repo Workflows), and the
 agents follow them there and nowhere else. Where a repository states none, the

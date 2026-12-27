@@ -62,6 +62,11 @@ Then open `General AI-Knowledge/Tools and Environments/Tools and Environments.md
 CONSTITUTION §2 names, and fill in with me what applies to this seat: the tools and the exact profile for
 each, the boards, the sign-in route and time limit, the model pins. Never a secret.
 
+Then try the two readers once, because every other agent leans on them. Have me sign in to each tool the
+note names, and start `explorer` with one read-only question per tool; start `recall` with one question about
+my records. Each must answer with its proof. A sign-in that did not reach `explorer` goes on the note's line
+for that, under Sign-ins.
+
 Non-goals: no agents beyond the shipped ones, no dashboards, no self-healing, no remote on
 this repo unless the operator opts in, no changes inside `GitHub/`. Propose anything beyond this in a plan
 and wait.

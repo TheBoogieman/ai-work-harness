@@ -53,6 +53,9 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
   add `--yes` with stdin from `/dev/null`: the cheap pin then comes from `ticket-scribe` and the
   second pin from `ticket-init`. Check that every created contract carries the estate's pin, never a
   `PICK-A-*` placeholder.
+- A created contract is a **new agent, and nothing starts it yet**: the estate's kept `AGENTS.md`,
+  constitution and contracts do not name it until step 6 merges them. After the merges, check that each
+  contract upstream lets start it names it on its `agents:` line.
 - Report every line about `_retired/`. Restore each customised replaced file with the `mv` the run
   printed, and confirm it is byte-identical to the estate's last commit of it.
 
@@ -86,7 +89,9 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
   Patterns a real levelling met:
   - upstream added a sentence inside a paragraph the estate reworded: add the sentence to the
     estate's paragraph;
-  - a frontmatter `tools:` or `agents:` line: keep the estate's tools, take upstream's agent list;
+  - a frontmatter `tools:` or `agents:` line: keep the estate's tools, take upstream's agent list. When
+    upstream lets an agent start others for the first time (the `implementer` and the `reviewer`, the two
+    readers of CONSTITUTION §12.1), a closed `tools:` line there also needs the agent tool: ask the operator;
   - the conflict pairs the estate's rewritten block with an unrelated base neighbour (an intro
     against a navigation line): keep the estate's block and apply upstream's one-line change to the
     estate's own copy of that line, which sits outside the conflict;
@@ -116,7 +121,8 @@ diagram-currency entries keep old names on purpose.
 
 ### 9. Deploy, prove, record
 - `bash _harness/scripts/deploy-agents.sh` from the estate, even though the upgrade deployed once:
-  that copy held the unmerged contracts. Delete exactly the files on its `LEFTOVER:` lines once the
+  that copy held the unmerged contracts. Where the estate also runs Claude Code, translate the contracts
+  again (INSTALL-INSTRUCTIONS, "Running the estate with Claude Code"). Delete exactly the files on its `LEFTOVER:` lines once the
   operator approves, then confirm every deployed contract is byte-identical to `_agents/`.
 - `bash _harness/scripts/check-ticket-log.sh` and `bash _harness/scripts/harness-status.sh`, both
   green; `python3 _harness/scripts/check-work-map.py` once, counting its link notes per ticket without
@@ -155,4 +161,4 @@ Check each named tool exists before relying on it; if it is absent, degrade grac
 - `bash _harness/scripts/check-ticket-log.sh`, `bash _harness/scripts/harness-status.sh`,
   `python3 _harness/scripts/check-work-map.py` — the proof.
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-27

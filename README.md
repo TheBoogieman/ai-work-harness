@@ -14,7 +14,8 @@ state, and captured knowledge; a check worth keeping becomes a replayable
 notebook cell (routine checks stay ephemeral); every file write auto-commits to a
 local-only git repo (one private remote of your own by opt-in, synced for you); and a dumb bash validator refuses to let a session start on
 top of an undocumented mess. Small
-AI agents do the clerical work (logging, capturing, compacting) so the
+AI agents do the clerical work (logging, capturing, compacting) and the looking up
+(your records, your code, your live systems) so the
 expensive model — and you — only do the thinking. Nothing self-heals, nothing
 phones home, and one markdown file is the law.
 
@@ -191,8 +192,8 @@ What every one of them does, whichever you start:
   to fix tells you and proposes the fix; it makes it when you say so. Say it once
   ("fix those as you find them") and it holds for that session.
 - **Only secrets are kept out of records.** API keys, passwords, tokens and
-  credentials never go in. Everything else is recorded as observed. A public
-  surface stays generic.
+  credentials never go in. Everything else, customer data included, is recorded as
+  observed, and answers use the real values. A public surface stays generic.
 - **Every agent holds every tool your session has**, MCP servers included. What
   an agent should do is said in its contract, not by a tool list.
 
@@ -296,6 +297,12 @@ group and filter documents by repo or pipeline. The shipped indexes are starting
 not fictional work. The [Harness Guide](estate/General%20Human%20Knowledge/Harness%20Guide.md)
 explains how the graph is maintained, what runs automatically versus what you
 start, and the optional model profile.
+
+You seldom follow that route by hand. `recall` reads the records and `explorer` the
+code and the live systems, each in a context that is thrown away, and they hand back
+short answers with their proof ([The Two Readers](estate/CONSTITUTION.md#121-the-two-readers)).
+An agent starts them when it needs more than a look or two, and you can start either
+yourself. `find-records.py`, the ranked word search behind `recall`, also runs by hand.
 
 Ticket initialization uses the actual full template and a deterministic scaffold
 helper; the agent still supplies the interview, facts and final validation.

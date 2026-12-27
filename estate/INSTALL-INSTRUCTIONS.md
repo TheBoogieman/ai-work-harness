@@ -294,6 +294,19 @@ Re-running `install.sh` serves three different intents, each with its own home:
   ("close it, with a walkthrough", or once for a session), and the audit no longer
   lists closed tickets without one as gaps.
 
+  **After an upgrade that brings in the `explorer` agent**: the upgrade lays down
+  `_agents/explorer.agent.md` with your cheap model pin (the one `ticket-scribe` has)
+  and deploys it. Your own `AGENTS.md`, constitution and agent contracts are kept as
+  they were, so **no agent starts it until you have merged their upstream changes**
+  (CONSTITUTION §18.1; the P.S. below): the *Two Readers* section and the sign-in rule
+  in the constitution, the roster and reading list in `AGENTS.md`, and each contract. Three things to
+  look at then: every contract that may start it names `explorer` on its `agents:`
+  line; a contract you gave a closed `tools:` line also holds the agent tool, which the
+  `implementer` and the `reviewer` never needed before; and your tools note says which
+  sign-ins do not reach an agent started from the main session. Then deploy again, and ask
+  `explorer` one read-only question for each tool you use. In Claude Code, also translate
+  the contracts again.
+
   **The tools note.** A fresh install lays down a blank
   [tools note](General%20AI-Knowledge/Tools%20and%20Environments/Tools%20and%20Environments.md),
   the file CONSTITUTION §2 has agents read before any remote call. An upgrade never

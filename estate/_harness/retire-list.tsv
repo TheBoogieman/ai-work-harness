@@ -57,12 +57,12 @@
 # WHY THESE THREE WENT. None had a job in the workflow this harness is for, and nothing called any
 # of them. A session record restates where a ticket now stands, which is judgement, not stamping —
 # a person writes it, or `ticket-scribe` does. A check is recorded as a REAL executable notebook
-# cell through `append_notebook_cell.py` and run by the operator, which binds the output to the
+# cell through `append-notebook-cell.py` and run by the operator, which binds the output to the
 # cell that produced it; transcribing a shell command's output into markdown is the weaker record.
 # And a pure transport helper that executes nothing is a copy-and-paste an editor already does.
-_harness/scripts/append_entry.sh	removed — write the session entry by hand or via the ticket-scribe agent; check_ticket_log.sh still validates it
-_harness/scripts/check_run.sh	removed — record checks as executable cells via append_notebook_cell.py and run them in the notebook
-_harness/scripts/literate_capture.py	removed — append notebook cells with append_notebook_cell.py
+_harness/scripts/append_entry.sh	removed — the ticket-scribe agent or append-session-entry.sh writes the session entry; check-ticket-log.sh still validates it
+_harness/scripts/check_run.sh	removed — record checks as executable cells via append-notebook-cell.py and run them in the notebook
+_harness/scripts/literate_capture.py	removed — append notebook cells with append-notebook-cell.py
 #
 # THE THREE ROWS AFTER THOSE (#140) ARE THE LIST'S FIRST TRUE RENAMES — the same path under a new
 # name, which is what the format was written for. Each estate document was named after where it

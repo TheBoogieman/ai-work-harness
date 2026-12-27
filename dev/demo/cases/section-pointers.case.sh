@@ -136,9 +136,35 @@ PY
   echo "  ok [section-pointers-start-budget] — AGENTS.md and every row's start sections are within budget"
 }
 
+# 5. A pointer of another kind that goes stale the same way (#450): the message a retire-list row
+#    prints when an upgrade retires a file. It is prose, so renaming a script leaves it naming one
+#    that is gone, and whoever upgrades from an old release is sent there. Every script a message
+#    names must be one the harness ships, so a message cannot name the retired file either. Rows
+#    are TAB-separated; field two is the message.
+#    REVERT-PROVABLE: put append_notebook_cell.py back into a message and this reds.
+sp_retire_messages() {
+  local list="estate/_harness/retire-list.tsv" old msg rest name checked=0 bad=""
+  echo "--- section pointers: every script a retire-list message names is shipped ---"
+  while IFS=$'\t' read -r old msg rest; do
+    case "$old" in ''|'#'*) continue ;; esac
+    for name in $(printf '%s\n' "$msg" | grep -oE '[A-Za-z0-9_-]+\.(sh|py)' || true); do
+      checked=$((checked+1))
+      [ -f "estate/_harness/scripts/$name" ] || [ -f "estate/$name" ] || bad="$bad ${old##*/}:$name"
+    done
+  done < "$list"
+  # A list that was not read, or a pattern that matches nothing, must not pass in silence.
+  [ "$checked" -gt 0 ] \
+    || { echo "BUG [retire-list-names]: no script name was found in any message of $list"; exit 1; }
+  [ -z "$bad" ] \
+    || { echo "BUG [retire-list-names]: a message sends an upgrading user to a script that is not" \
+           "shipped (row:script):$bad"; exit 1; }
+  echo "  ok [retire-list-names] — all $checked script names in the retire list's messages are shipped"
+}
+
 case_section_pointers() {
   sp_numbers_resolve
   sp_retired_names
   sp_validator_fix_line
   sp_start_budget
+  sp_retire_messages
 }

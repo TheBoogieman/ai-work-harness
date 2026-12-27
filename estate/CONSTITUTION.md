@@ -166,7 +166,8 @@ a tool is unavailable, state the limit and the next useful action.
   names, query text with literal values and result rows, in ticket logs,
   notebooks, prompts, outputs, knowledge notes and drafts for the tracker or an
   internal PR, at whatever size the record needs. Do not redact it, reduce it to
-  counts or ask again before writing it. An estate whose organisation is stricter
+  counts or ask again before writing it, and answer with the real values: an example
+  with a made-up or generic stand-in does not help anyone decide. An estate whose organisation is stricter
   says so in its tools note, and that note then governs. One surface stays
   generic whatever the estate allows: a public repository, issue or PR, and the
   context pack, which stays scrubbed ([§21](#21-context-pack-convention)).
@@ -271,10 +272,10 @@ Any supporting files (exports, scripts, etc.) also live in this folder. Design w
 The standard subfolders:
 
 - **`AI-Knowledge/`** — AI agent memory/knowledge `.md` files for this ticket (see [§7](#7-ai-memory-convention) — including the **index + compaction** rules).
-- **`Agent-Prompts/`** and **`Agent-Output/`** — the planner/implementer iteration ledger ([§11.1](#111-prompt-and-output-files)). Tracked records: the planner writes prompts, the implementer writes outputs, the reviewer writes its reviews beside them ([§11.4](#114-the-review-gate)), and `ticket-closer` cites them in the walkthrough. Never credentials, tokens, customer rows or raw authentication output.
+- **`Agent-Prompts/`** and **`Agent-Output/`** — the planner/implementer iteration ledger ([§11.1](#111-prompt-and-output-files)). Tracked records: the planner writes prompts, the implementer writes outputs, the reviewer writes its reviews beside them ([§11.4](#114-the-review-gate)), and `ticket-closer` cites them in the walkthrough. Never credentials, tokens or raw authentication output; any other data, customer rows included, is recorded as observed ([§2](#2-tools-and-authentication)).
 - **`Checks/`** — selected, reproducible evidence in ANY language your work needs (SQL, Python, shell, API probes). `checks_master.ipynb` is the default recorder — one markdown why-note + one code cell per durable claim, appended via `append-notebook-cell.py`, on the workspace default kernel (`venv_global` by convention — see *Python environment* below; register other kernels freely). Routine verification stays ephemeral; scratch files may hold temporary work. Add per-tool subfolders if your stack wants them — the harness imposes none.
 - **`Logs/`** — long-running command output (e.g. build/test output, dbt runs, pipeline logs). **AI agents: always redirect long logs here** instead of printing them into chat, so they can be sliced with `grep`/`tail`/`awk` and don't overflow the session context window.
-- **`Dump/`** — the "landfill" for user-generated misc files dropped in for the AI to read: `.csv` extracts, screenshots (`.png`/`.jpg`), `.docx`/`.pptx`/`.eml`, plus parsed workbook output (`Dump/workbooks/`). This is *user input for the AI*, distinct from checks you write (`Checks/`) and command output (`Logs/`). Large scratch or dropped inputs belong **here** (git-ignored), not in the tracked ticket root — `harness-status` WARNs (yellow, never blocks) if a ticket's tracked root grows past `HARNESS_TICKET_WARN_MB` (default 5), pointing you here. **No customer PII, credentials, or secrets ever land in `Dump/`** — if an extract contains PII it doesn't belong in this folder tree at all; work with it in the approved location and reference it by path/description instead.
+- **`Dump/`** — the "landfill" for user-generated misc files dropped in for the AI to read: `.csv` extracts, screenshots (`.png`/`.jpg`), `.docx`/`.pptx`/`.eml`, plus parsed workbook output (`Dump/workbooks/`). This is *user input for the AI*, distinct from checks you write (`Checks/`) and command output (`Logs/`). Large scratch or dropped inputs belong **here** (git-ignored), not in the tracked ticket root — `harness-status` WARNs (yellow, never blocks) if a ticket's tracked root grows past `HARNESS_TICKET_WARN_MB` (default 5), pointing you here. **No credentials or secrets ever land in `Dump/`**; customer data does, as it came ([§2](#2-tools-and-authentication)).
 
 ### 4.2 Durable Evidence Gate
 

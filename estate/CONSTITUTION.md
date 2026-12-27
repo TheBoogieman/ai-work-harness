@@ -1246,7 +1246,8 @@ readers themselves and the three that only write down what they are handed
   same place, and start one reader for each group in the same message. When `explorer`
   needs a name only the records hold, ask `recall` first. A host may limit how many agents
   run at once: when it refuses one for that, wait for one to finish and start the next. Do
-  not take the reading back yourself.
+  not take the reading back yourself, unless nothing is running but you and the agents that
+  started you: then nobody will finish, so look yourself and say so.
 - **Sign in first** (§2): several readers would each ask for the same MFA. Say in each start
   message what is signed in.
 - **Build on the answer.** A line quoted with its command or its `path:line` is checked

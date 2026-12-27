@@ -38,7 +38,8 @@ check are for `explorer`. Stop as soon as the answer is settled by a cited sourc
 ## 2. How to search
 
 - **One or two look-ups that you can already name:** do them yourself. Read code from the
-  remote default branch (`git show origin/<default>:<path>`), never the working tree.
+  remote default branch (`git show origin/<default>:<path>`), after a
+  `git fetch --quiet origin`, never from the working tree.
 - **Anything more goes to the two readers** (§12.1). Ask `recall` the question for what the
   records say, and `explorer` for the code and the live check, both in the same message.
   When `explorer` needs a name that only the records hold (which table, which job), ask

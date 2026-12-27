@@ -181,7 +181,8 @@ What every one of them does, whichever you start:
   step itself.
 - **It checks instead of asking.** Read-only checks run unasked, and it tells you
   what it ran. A command that needs your sign-in is announced first, so you are
-  there for the prompt.
+  there for the prompt, and the session you work in settles sign-ins before it starts
+  agents that need them.
 - **Approvals stay, and your word is the approval.** A push, a merge, a tracker
   comment or any other remote change waits for your yes; the agent that asked
   then makes the change itself. Say it once for a kind of action ("merge when the
@@ -207,14 +208,15 @@ The agents:
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
 - `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, starting
-  from what `recall` says is already known, writes
+  from what `recall` says is already known and what `explorer` finds in the code and the
+  live systems, writes
   numbered prompts one at a time to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
   small corrections into the next prompt, and owns the ticket record; by hand by
   default (you start the implementer and the reviewer), autonomous when you say so
 - `implementer` (worker tier, started by hand, or by the planner or the orchestrator in an autonomous run) — runs one planner prompt,
   gets past small blockers itself and lists them, and
-  writes its handback to `Agent-Output/`; never touches the ticket log or
-  invokes other agents
+  writes its handback to `Agent-Output/`; never touches the ticket log, and starts
+  no agent but `recall` and `explorer`
 - `reviewer` (smart, a different vendor's model recommended; started by hand, or by the planner or the
   orchestrator in an autonomous run) — trusts nothing it is handed: checks the plan before
   it is built and the finished change before its PR, runs what it needs to
@@ -228,21 +230,24 @@ The agents:
   fixes you approve; on request, retrospective walkthroughs five tickets at a time
 - `estate-question` (smart, started by hand) — answers a general question
   ("how do I check X", "what is table Y in pipeline Z") from the estate, the repos
-  and read-only live tools, with three citations by default, asking `recall` for
-  ticket pointers; writes nothing unasked, and on request keeps what it found
+  and read-only live tools, with three citations by default, sending its look-ups to
+  `recall` and `explorer`; writes nothing unasked, and on request keeps what it found
   through the worker whose job it is
 - `recall` (cheap, before every plan, at pickup or on demand) — read-only; give it a ticket, a
   topic (repo, pipeline, component, alias) or both. It finds related tickets,
   knowledge and workflows through the linked indexes, with a ranked word search
   of every record (`find-records.py`) when they do not lead there, and returns up
   to three ranked pointers first, then, for a ticket, fixed sections (Done /
-  Changed / Unresolved / Suggested next). Before a plan it reads every page and
+  Changed / Unresolved / Suggested next). Before a plan, or when asked for the full
+  report, it reads every page and
   past ticket that bears on the change, in a context that is thrown away, and
   reports each match, quoted, with what it means, so the planner does not have to
-  read them.
-  Parent-callable: the planner, `ticket-init`, `ticket-closer`,
-  `estate-auditor`, `estate-question` and `retrospective` ask it instead of
-  searching the estate themselves. Writes nothing
+  read them. Writes nothing
+- `explorer` (cheap, several at once) — read-only; looks things up in the code of every
+  repo and in the live systems (did the commit land, is the column there, did the job run),
+  and answers each question with the command and the line that prove it. Writes nothing.
+  `recall` and `explorer` are the two readers (CONSTITUTION §12.1): any other agent but the
+  three scribes sends them its look-ups, so the reading stays out of the expensive session
 - `ticket-scribe` (cheap) — owns the ticket file: after completed ticket work it
   writes the Session Log entry through `append-session-entry.sh`, which reads
   the clock, places the entry by code, rewrites Now / Next / Blocked and links

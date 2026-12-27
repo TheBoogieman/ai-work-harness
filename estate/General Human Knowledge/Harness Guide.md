@@ -111,7 +111,7 @@ depends on the assistant following the contract, not a guaranteed background job
 | You, directly | `orchestrator`, `ticket-init`, `planner`, `implementer`, `reviewer`, `ticket-closer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` |
 | Any operator-facing agent, as a worker (`AGENTS.md` Definitions: Worker roster), on requested curation or a skill | `knowledge-curator` |
 | The `orchestrator`, when you run one | It starts `ticket-init`, `planner`, `ticket-closer` and `estate-auditor` in your place, and the `implementer` and the `reviewer` only in an autonomous run you asked for |
-| You, or any operator-facing agent as a worker (`AGENTS.md` Definitions: Worker roster) | `recall` (read-only; a ticket, a topic or both; the `planner` asks it before every plan) |
+| You, or any agent but the two readers themselves and the three scribes (CONSTITUTION §12.1) | `recall` (read-only; what the records say: a ticket, a topic or a question; the `planner` asks it before every plan) and `explorer` (read-only; what the code and the live systems say; several at once) |
 | You, on a plan before build and a change before its PR; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `reviewer` |
 | You, on a planner prompt; in an autonomous run you asked for, the `planner` (the `orchestrator` when you run one) | `implementer` |
 | The parent, when ticket work completes | `ticket-scribe` |
@@ -134,19 +134,20 @@ next point that needs you, a review or an external wait.
   view: stage what you have looked at, if you want that mark (nothing waits on
   it). A file you staged and it then edits shows in both lists: staged is what
   you have seen, unstaged is what is new since. It saves a snapshot at the end of each prompt and writes how to restore
-  it. It commits when you say "commit", or "commit as you go".
+  it. It commits when you say "commit", or "commit as you go". When the ticket is up to date
+  the planner suggests a new session: a long one pays for its whole history at every step.
 - **Autonomous (only when you say so).** The planner starts the implementer and
   the reviewer itself and runs to the end, committing as it goes: every step of
   the plan it showed you, the pull request and tracker updates included. It
   ends with the pull request green and ready; say "and merge" if you want it
   merged too. Name a stop if you want one ("show me the
-  reviewer's findings before going on"). Without one it still stops at a prompt only you can answer (an MFA code, a passphrase),
+  reviewer's findings before going on"). It asks for the sign-ins it will need at the start, while you are there. Without a stop from you it still stops at a prompt only you can answer (an MFA code, a passphrase),
   at a check that stays red after it has put right what its change broke, at a
   finding from a review of the pull request, and at a step the plan did not hold. Say "by hand from here" at any point to
   switch back.
 
-The implementer never writes the ticket log or invokes agents; the planner owns
-the record. It gets past small blockers by itself (a wrong branch name in the
+The implementer never writes the ticket log, and starts no agent but the two readers
+(`recall` and `explorer`); the planner owns the record. It gets past small blockers by itself (a wrong branch name in the
 prompt, a missing dependency, a small edit the change cannot work without) and
 lists each one under `Self-fixes` in its output; design and scope questions come
 back. The `reviewer` (CONSTITUTION §11.4) writes `Agent-Output/NN-review.md`, and
@@ -187,7 +188,7 @@ an Opus profile too.
 
 | Agents | Profile |
 |---|---|
-| `check-scribe`, `knowledge-keeper`, `recall`, `ticket-scribe` | a Sonnet-class model |
+| `check-scribe`, `knowledge-keeper`, `recall`, `explorer`, `ticket-scribe` | a Sonnet-class model |
 | `ticket-init`, `planner`, `ticket-closer`, `doc-writer`, `estate-auditor`, `estate-question`, `knowledge-curator`, `retrospective` | an Opus-class model |
 | `orchestrator` | the strongest model available: an Opus- or Fable-class model |
 | `reviewer` | a strong model from a different vendor than the planner's, so the two do not share blind spots. The installer gives it the same pin as the row above; change the `model:` line in `_agents/reviewer.agent.md` by hand and re-run `deploy-agents.sh` |
@@ -197,7 +198,9 @@ an Opus profile too.
 measurement) the planner and the reviewer are where most of the spend goes,
 through how often they run more than how hard they think.
 What cuts it, in order: fewer rounds (the planner plans the ticket once and writes
-a few large prompts; the implementer does not come back for small things); running
+a few large prompts; the implementer does not come back for small things); a new
+planner session whenever the ticket is up to date, and look-ups sent to `recall` and
+`explorer`, because every step of a session pays again for all it has read; running
 the reviewer when you choose to, which by hand is your call; and the strongest
 model on the `planner` only, with the `reviewer` on another vendor's model and
 every other agent on a cheaper one. Try a cheaper model on real tickets and
@@ -261,15 +264,15 @@ a host does, the Copilot harness is meant unless the Local one is named.
 | No `tools:` line | Not verified. The documentation states "omitted means the enabled tools" for the Local harness only; for the Copilot harness it says `*` selects all tools and `<server name>/*` one server's. | Ask any agent: "List your tools, MCP servers included." If a configured server is missing, add `tools: ['*']` to that contract in your estate and re-run `deploy-agents.sh`. |
 | `agents:` | Read: not accepted; the Copilot harness delegates through its own task tool. The lines are kept because they are harmless there, and they bind in the Local harness until it is removed. The Claude Code translation in `INSTALL-INSTRUCTIONS.md` reads a list only for a contract that carries a `tools:` line naming `agent`, and no shipped contract carries a `tools:` line, so it does not read them today. Whom to start is said in `AGENTS.md` (Definitions: Worker roster) and in each agent's `description`, which is what the task tool reads. | Ask the planner: "Start `recall` on this ticket." It should start it, not answer for it. |
 | `disable-model-invocation: true` (orchestrator only) | Read: stops other agents starting that agent; default `false`. Nothing overrides it in the Copilot harness. | None needed: no agent should start the orchestrator. |
-| `user-invocable: true` | Read: the agent appears in the agents dropdown, in both harnesses; default `true`. | The fifteen agents are in the picker. |
+| `user-invocable: true` | Read: the agent appears in the agents dropdown, in both harnesses; default `true`. | The sixteen agents are in the picker. |
 | Deploy directory | Read: user-level agents are read from `~/.copilot/agents`, which is where `deploy-agents.sh` writes. The Local harness keeps its own in VS Code profile storage. | `harness-status.sh` fails with the fix when a contract is missing there or differs. |
-| A subagent starting its own subagents | Not verified. `chat.subagents.allowInvocationsFromSubagents` (off by default, depth at most 5) is documented for the Local harness; the documentation says only that the Copilot harness "manages delegation". | Ask the orchestrator to run the planner and have it start `ticket-scribe`. If it cannot, the planner does the scribe's step itself and says so (`AGENTS.md` Definitions: Invocation modes); turn the setting on if your host has it. |
+| A subagent starting its own subagents | Works, on the maintainer's word (2026-12-27), and read the same day: the [Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) describes "Subagents that spawn their own nested subagents". No setting, depth or limit was found there. `chat.subagents.allowInvocationsFromSubagents` (off by default, depth at most 5) belongs to the Local harness. | Ask the orchestrator to run the planner and have it start `recall`. If it cannot, the planner does the step itself and says so (`AGENTS.md` Definitions: Invocation modes). |
 | Hooks (`.github/hooks/harness.json`) | Witnessed: `sessionStart`, `postToolUse` and `sessionEnd` fired with the shipped file on the Copilot agent host in VS Code (2026-11-11) and on its Copilot CLI harness on Windows (`INSTALL-INSTRUCTIONS.md`). Read: the harness loads `.github/hooks/*.json` and names those three events among its own; hooks are in preview there. The shipped entries use `bash` and `powershell` keys; the documentation's example uses `command`. | Open a session: the validator's `OK:` or `FAIL:` line is its first output. Write a file: `git log -1` shows an `auto-write` commit. |
 | Asking you a question | Read: no tool is named for it. The contracts say "ask the user" and never name a host tool; an agent uses the host's question tool when it has one and the chat when it does not. | None needed. |
 
 Sources, all read 2026-11-13: [custom agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference), [subagents](https://code.visualstudio.com/docs/agents/run/subagents), [agent hooks](https://code.visualstudio.com/docs/agent-customization/hooks).
 Nothing in this table was tested on a live Copilot harness for this release except
-the hooks row; run the checks once on yours.
+the hooks row and the row on nested subagents; run the checks once on yours.
 
 Hosts also differ in whether one agent can start another. An agent that cannot start
 the agent a step needs hands that step back (`AGENTS.md` Definitions: Invocation
@@ -278,13 +281,13 @@ modes).
 | Host | What was found |
 |---|---|
 | VS Code agents, Local harness (deprecated, removal February 2027) | Naming an agent in another agent's `agents:` list overrides its `disable-model-invocation: true`; the listing agent needs the `agent` tool. A subagent cannot start further subagents unless `chat.subagents.allowInvocationsFromSubagents` is on (off by default; nesting depth at most 5). **Turn it on**: every operator-facing agent lists the worker roster, and an agent started by another (the planner under the orchestrator, `doc-writer` under the closer) can start its workers only with this setting; without it that agent does the worker's step itself. Read in the VS Code docs on 2026-10-29: [subagents](https://code.visualstudio.com/docs/agents/run/subagents), [custom agent file reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference). |
-| VS Code agents, Copilot harness; Copilot CLI and cloud agent | They do not accept the `agents:` field and delegate through their own task tool. `disable-model-invocation: true` is documented as stopping other agents starting that agent. Nested agents are not verified: see the table above. |
+| VS Code agents, Copilot harness; Copilot CLI and cloud agent | They do not accept the `agents:` field and delegate through their own task tool. `disable-model-invocation: true` is documented as stopping other agents starting that agent. Nested agents work: see the table above. |
 | Claude Code | `user-invocable` and `disable-model-invocation` have no equivalent (`INSTALL-INSTRUCTIONS.md`, "Running the estate with Claude Code"). On one seat, a subagent started a further subagent of its own (2026-10-29). |
 
 ## What each agent can reach
 
 - **CLIs need nothing.** Any agent that can run a command can run every CLI on your path
-  (`aws`, `gh`, `snow`, `dbt`, and the rest). All fifteen agents can run commands.
+  (`aws`, `gh`, `snow`, `dbt`, and the rest). All sixteen agents can run commands.
 - **No `tools:` line means every tool.** A contract without that line gets whatever the session
   has enabled: the built-in tools, every configured MCP server and every extension tool. No
   shipped contract carries a `tools:` line, so a server you add reaches every agent with no
@@ -297,9 +300,10 @@ modes).
   carries it; the others omit the line, because `false` is the default, so each can be started
   as a subagent. Whom to start is said by name in
   `AGENTS.md` (Definitions: Worker roster) and in each agent's `description`, which is what a host's delegation tool
-  reads; the `agents:` lines repeat it for hosts that read them. A worker that starts nothing (`implementer`,
-  `reviewer`, `ticket-scribe`, `check-scribe`, `knowledge-keeper`, `recall`) carries `agents: []`,
-  because a host that reads the line treats an omitted one as every agent.
+  reads; the `agents:` lines repeat it for hosts that read them. A worker that starts nothing (`ticket-scribe`,
+  `check-scribe`, `knowledge-keeper`, `recall`, `explorer`) carries `agents: []`,
+  because a host that reads the line treats an omitted one as every agent; the `implementer` and
+  the `reviewer` list the two readers.
 - **Check it on your host.** What an omitted `tools` gives in the Copilot harness is not
   stated in its documentation, so ask an agent to list its tools once. "Host compatibility"
   above has that check and the others, with what to change when one fails.
@@ -313,7 +317,9 @@ environment mappings in an indexed local `Tools and Environments` note under
 General AI-Knowledge (recommended), never in public files. A configured tool is
 not an authenticated one. For MFA, SSO or passphrases, the human completes the
 prompt in the terminal, a system dialog or the browser and the agent waits;
-secrets never reach the model. Check whether your agent host gives commands an
+secrets never reach the model. The session you work in settles the sign-ins before it
+starts an agent that needs them, and tells that agent what is signed in; one you start
+yourself, or one that meets a prompt all the same, asks you. Check whether your agent host gives commands an
 interactive terminal: if it does not, a terminal prompt cannot reach you. Use a
 helper that shows a system dialog or reads the OS keychain (or the host's secure
 sign-in prompt, if it has one), wrap prompting commands in a time limit, and
@@ -336,6 +342,7 @@ stay generic either way.
 - Review (`reviewer`): "Review the branch `<branch>` against `<ticket>`." or "Review PR `<number>` in `<repo>`."
 - Review (`planner`): "Review `Agent-Output/01-<slug>.md` and write the next prompt."
 - Recall (`recall`): "What do we already know about `<repo or pipeline>`? Cite at most three." or "Pick up `<ticket>`: what's done and what's next?"
+- Look up (`explorer`): "1. Did `<sha>` land on `<branch>` in `<repo>`? 2. Which columns differ between `<table A>` and `<table B>` in `<environment>`? 3. Did `<job>` run on `<date>`?"
 - Search the records yourself: `python3 _harness/scripts/find-records.py "<your question>" "<the same in other words>"` prints the ten best matches, Session Logs included.
 - Record: "Record this ticket's completed change, update the map links, run the checker."
 - Close (`ticket-closer`): "Close `<ticket>`: it is merged and deployed to PROD."

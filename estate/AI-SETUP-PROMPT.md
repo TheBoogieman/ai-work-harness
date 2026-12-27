@@ -42,7 +42,7 @@ diffs before every write:
    `INSTALL-INSTRUCTIONS.md`): any model pin still `PICK-A-*` → enumerate the models
    actually enabled in my Copilot org and pin real **scalar** IDs, in the form my
    harness's own completions insert (Harness Guide, "Host compatibility"), into each
-   `_agents/*.agent.md` (cheap tier for the scribes, keeper and `recall`, and
+   `_agents/*.agent.md` (cheap tier for the scribes, keeper, `recall` and `explorer`, and
    for `implementer`; Sonnet- or Opus-class for orchestrator, init, planner, reviewer,
    ticket-closer, doc-writer, estate-auditor, estate-question, curator and retrospective), then
    re-run `_harness/scripts/deploy-agents.sh`;
@@ -62,6 +62,6 @@ Then open `General AI-Knowledge/Tools and Environments/Tools and Environments.md
 CONSTITUTION §2 names, and fill in with me what applies to this seat: the tools and the exact profile for
 each, the boards, the sign-in route and time limit, the model pins. Never a secret.
 
-Non-goals: no orchestrator agents, no dashboards, no self-healing, no remote on
+Non-goals: no agents beyond the shipped ones, no dashboards, no self-healing, no remote on
 this repo unless the operator opts in, no changes inside `GitHub/`. Propose anything beyond this in a plan
 and wait.

@@ -4,16 +4,16 @@ description: "Use when the user requests a review-period retrospective for a dat
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall, explorer]
 ---
 Run directly when the human requests a review, not as another agent's routine
 task-end step. Read your row in `AGENTS.md` (CONSTITUTION.md §6.1 and §17 at the
-start; §1 and §9.2 each when its step comes). Produce an accomplishment-focused
+start; §1, §9.2 and §12.1 each when its step comes). Produce an accomplishment-focused
 account of real work for a review conversation, not an activity diary.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for a pull request's or a run's state that the record leaves open.
 
 When you cannot start a worker a step needs, do that step under the worker's
 contract (AGENTS.md Definitions: Invocation modes).
@@ -88,7 +88,8 @@ completed from its own record. Do not turn the counts into business-impact
 metrics; `checks-captured` is record volume, not verified evidence. If a
 number looks wrong or the script fails, report it; do not hand-correct it or
 invent a replacement. Fold relevant counts into the account without pasting
-the raw output. Use safe local reads for other terminal work, not remote calls.
+the raw output. Use safe local reads for other terminal work; you make no remote
+call yourself, unless you are doing `explorer`'s step because the host will not start it.
 
 ## Concrete accomplishments
 

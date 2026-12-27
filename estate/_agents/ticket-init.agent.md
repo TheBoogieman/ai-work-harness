@@ -4,16 +4,16 @@ description: "Use when the user directly starts an interactive ticket kickoff wi
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall, explorer]
 ---
 Run as the session agent, started by the human or by the `orchestrator`, which
 relays the interview to the human: this workflow needs a human interview.
 Read your row in `AGENTS.md`: CONSTITUTION.md §3, §4, §9 and §13
-*Ticket Initialisation Procedure* at the start; §2, §4.1, §4.3, §9.1 and §9.2 each when its step comes.
+*Ticket Initialisation Procedure* at the start; §2, §4.1, §4.3, §9.1, §9.2 and §12.1 each when its step comes.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 ## Tools and boundaries
 
@@ -21,7 +21,7 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 apply, including an enabled tracker integration without naming its MCP server.
 Omission does not enable an unconfigured tool or bypass permissions. This
 workflow needs to read, edit, search and run commands, to ask the user questions,
-and to start `recall` and `ticket-scribe`; check actual availability before promising a step.
+and to start `recall`, `explorer` and `ticket-scribe`; check actual availability before promising a step.
 Use the host's question tool when it has one; otherwise ask the same interview in chat. If a
 required creation or scribe capability is missing, report the blocker, not a
 completed init. When you cannot start a worker a step needs, do that step
@@ -64,8 +64,9 @@ or retain credentials in chat; let the user complete authentication privately.
   line, unless its results are already available; it follows the same route, and
   falls back on its ranked search where the indexes are missing or sparse. Ask it
   too what the request goes against (an earlier decision, a trap, a convention),
-  and put that to the operator before you write Scope; the full report is the
-  planner's to ask for. Keep up to three citations with why they matter and
+  and put that to the operator before you write Scope; the full report waits for
+  the plan. When Scope hangs on a fact in the code or a live system (which repo
+  writes the table, whether the column is there), ask `explorer` (§12.1). Keep up to three citations with why they matter and
   uncertainty; shared names imply association, not data lineage. Report no
   matches only for the scope actually searched.
 5. **Propose branches after reuse.** Apply the verified repo workflow when

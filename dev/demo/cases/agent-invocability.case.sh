@@ -32,7 +32,7 @@ case_agent_invocability() {
 # job needs when they carry a list at all: ticket-scribe reads, searches, edits and runs the
 # helper; knowledge-keeper can run a check. No agent but the orchestrator may refuse to be
 # started by another.
-AC_WORKERS="ticket-scribe check-scribe knowledge-keeper knowledge-curator doc-writer recall"
+AC_WORKERS="ticket-scribe check-scribe knowledge-keeper knowledge-curator doc-writer recall explorer"
 AC_OPERATOR_FACING="planner ticket-init ticket-closer doc-writer estate-auditor estate-question knowledge-curator retrospective"
 
 # ac_fm KEY FILE — the words of one frontmatter line (brackets and commas become spaces); empty when

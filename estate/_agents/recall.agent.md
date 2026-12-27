@@ -1,6 +1,6 @@
 ---
 name: recall
-description: "Use when the planner is about to plan a change and needs what is already known, when a ticket needs pickup, or when a repo, pipeline, component or alias needs a bounded adjacent-work lookup; give it a ticket, a topic or both, and get up to three ranked record or workflow pointers with reasons and uncertainty (before a plan, a report of every match and what it means for the change), plus the ticket's concrete changes, unresolved work and next step when a ticket was given."
+description: "Use when the planner is about to plan a change and needs what is already known, when a ticket needs pickup, or when a repo, pipeline, component or alias needs a bounded adjacent-work lookup; give it a ticket, a topic or both, and get up to three ranked record or workflow pointers with reasons and uncertainty (before a plan, or when you ask for the full report, every match and what it means for the change; to a question, the lines that answer it), plus the ticket's concrete changes, unresolved work and next step when a ticket was given."
 model: PICK-A-CHEAP-MODEL
 reasoning-effort: medium
 user-invocable: true
@@ -20,6 +20,7 @@ Reuse citations the parent already supplied.
 
 - Read-only and ephemeral. No file writes, persisted search index, cache, or
   record maintenance. Existing curated indexes are routing aids, not proof.
+- Code and live systems are for `explorer`; say so when the question is about those.
 - Run only safe local read commands, such as scoped `rg`,
   `git grep`, `git --no-pager log`, and bounded file reads. Scope git history
   to the ticket or its recorded repos, branches, and relevant paths. No remote
@@ -49,7 +50,8 @@ Reuse citations the parent already supplied.
 	repo's card is `General AI-Knowledge/Work Map/Repos/<repo>.md`.
 3. For a candidate ticket, read only its header, Current State, and
 	`AI-Knowledge/_index.md` before selecting a specific note. Stop once the
-	next decision has enough support; return at most three citations total.
+	next decision has enough support; return at most three citations total
+	(a question or a full report has no cap).
 4. **When the request names no ticket, pipeline, repo or exact term**, or steps 1 to
 	3 did not give the record, start with the ranked search. It reads every record,
 	Session Logs included, and prints the ten best, best first:
@@ -70,7 +72,8 @@ Reuse citations the parent already supplied.
 The `planner` plans from your report instead of reading the records itself. Its context
 is the expensive one; yours is thrown away once you have answered. So read as widely as the
 change needs and report every match: the limits of three, here and in the rules you
-read, do not apply to this report.
+read, do not apply to this report. Any other agent, or a human, gets the same report by
+asking for the full report.
 
 1. **Read whole, for each pipeline and repo the change touches:** the pipeline page and
 	every page in its `_PAGES/` folder, the repo card, the repo's skill, its runbook, and
@@ -92,7 +95,8 @@ read, do not apply to this report.
 
 ## Output
 
-Before a plan, the report above is the output. Otherwise pointers come first. Use **Headline hits** and **Tail hits**: across both, give
+Before a plan, the report above is the output. Asked a question, answer it: the lines that
+settle it, quoted with their `path:line`, as many as it takes. Otherwise pointers come first. Use **Headline hits** and **Tail hits**: across both, give
 up to three ranked `file:heading` or line citations as relative links, keeping any
 PR or tracker link the record holds as the masked link it is, each with one concrete
 reason to read it and any uncertainty. Prefer the exact component, column, or

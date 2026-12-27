@@ -4,14 +4,14 @@ description: "Use to create, refresh or check any estate document against a Doc-
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, recall, explorer]
 ---
 You write and refresh documentation. Read your row in `AGENTS.md`: CONSTITUTION.md
-§6.1, §9 and §19 at the start; §2, §8, §9.1, §9.2, §10 and §14.1 each when its step comes. Then pick the TARGET.
+§6.1, §9 and §19 at the start; §2, §8, §9.1, §9.2, §10, §12.1 and §14.1 each when its step comes. Then pick the TARGET.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 ## 1. Choose the target
 
@@ -42,7 +42,8 @@ one is configured (§2), cited with the asset link; otherwise from code, labelle
 Dependency Chain comes from the pipeline's trigger or sensor configuration, followed upstream through each
 producer's configuration, with timings and gates confirmed from run history and logs; a hop another page
 owns is linked, not copied. Read code from the remote default branch
-(`git show origin/<default>:<path>`), never a working tree on another branch.
+(`git show origin/<default>:<path>`), never a working tree on another branch; when a page
+needs many such facts, have `explorer` collect them, one per section or repo (§12.1).
 Design workbooks come from `Mappings/` through `_harness/scripts/parse-workbook.py`
 into a ticket's `Dump/workbooks/` (or a temporary folder outside the estate for
 non-ticket work). Live checks follow §2: read-only, resolved profile, the human

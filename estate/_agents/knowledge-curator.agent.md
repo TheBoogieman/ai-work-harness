@@ -4,18 +4,18 @@ description: "Use when the user requests ticket-knowledge cleanup or a reusable 
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, doc-writer, recall, explorer]
 ---
 Run for requested curation, not routine task-end activity, whether the operator
 starts you or another agent starts you as a worker (AGENTS.md Definitions: Worker
 roster). On the Local harness (deprecated) a worker pinned above its parent's cost
 tier does not run; there, the operator starts curation directly. Read your row in `AGENTS.md`: CONSTITUTION.md §7 *AI Memory Convention*, §7.1
-*Durable Knowledge Gate* and §8 at the start; §9.1 and §19 each when its step comes. Their retention and promotion policy
+*Durable Knowledge Gate* and §8 at the start; §9.1, §12.1 and §19 each when its step comes. Their retention and promotion policy
 remains authoritative. No qualifying promotion is a valid result.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 1. Start with the target ticket's `AI-Knowledge/_index.md`. Check matching
 	repo, pipeline, component, and alias entries in

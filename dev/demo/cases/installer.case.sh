@@ -1165,6 +1165,24 @@ in_upgrade_still_interviews() {
          tail -5 "$I39_ROOT/si.err" | sed 's/^/      /'; exit 1; }
   up_n=$(grep -c 'ACCEPT DEFAULT' "$I39_ROOT/si.err" || true)
   in_still_interviews_check "$up_kk" "$up_n"
+  in_names_created_agent
+}
+
+# in_names_created_agent — [upgrade-names-new-agent] (#447) the same run has just created one agent
+#   contract while keeping the estate's own documents, which is how a new agent arrives in an
+#   existing estate. The summary must name it and say the kept files still have to be merged, or the
+#   agent sits unused with every check green. The first upgrade of this fixture created none, so its
+#   output is the control: a line printed on every upgrade would say nothing.
+in_names_created_agent() {
+  grep -q '^Agent contracts created: knowledge-keeper$' "$I39_ROOT/si.out" \
+    && grep -q 'no other agent starts it yet' "$I39_ROOT/si.out" \
+    || { echo "BUG [upgrade-names-new-agent]: the upgrade created knowledge-keeper.agent.md and its"; \
+         echo "    summary did not name it and what is still to merge. The summary reads:"; \
+         sed -n '/INSTALL SUMMARY/,/^Choices/p' "$I39_ROOT/si.out" | sed 's/^/      /'; exit 1; }
+  ! grep -q '^Agent contracts created:' "$I39_ROOT/up.first" \
+    || { echo "BUG [upgrade-names-new-agent]: an upgrade that created no agent contract says it did"; exit 1; }
+  echo "  ok [upgrade-names-new-agent] — the summary names a created agent contract and says the kept" \
+    "files still have to be merged; an upgrade that creates none says nothing"
 }
 
 # in_still_interviews_check — the two assertions, split out so each sits next to its own message and

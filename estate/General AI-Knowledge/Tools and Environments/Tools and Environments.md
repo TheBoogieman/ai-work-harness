@@ -28,6 +28,7 @@ One row per board (§2). A one-board estate may keep one row.
 - **Route for a prompt that needs you** (MFA, SSO, a passphrase): `<the terminal / a system dialog helper / the OS keychain helper / the host's secure sign-in prompt>`.
 - **Time limit for a command that can prompt:** `<for example timeout 180s>`.
 - **Sign-ins that complete by themselves here:** `<cached sessions, service profiles, or none>`.
+- **Sign-ins that do not reach an agent started from the main session:** `<for example a token set in one terminal, or none>`.
 
 ## Model pins
 

@@ -54,23 +54,25 @@ Work/                                        [git root · local-only by default 
 │       ├── check-work-map.py                ← SessionStart hook │ human-run · read-only Work Map link observer · warnings only
 │       ├── parse-workbook.py                human-run · Mappings/ workbook → ticket Dump/workbooks/ (INDEX linking every file, version history, sheet CSVs, changes-<V>) · --relink refreshes an older extract's links without its workbook · needs openpyxl · CONSTITUTION §10
 │       ├── mappings-index.py                human-run │ doc-writer · Mappings/ + pipeline pages' workbooks lists → Work Map/Mappings.md (versions, owning page, two gap lists) · writes nothing in Mappings/ · CONSTITUTION §10
+│       ├── find-records.py                  ← recall │ human-run · ranked word search over every Markdown record, Session Logs included · read-only, index in memory only, nothing stored
 │       ├── audit-inventory.py               ← estate-auditor │ human-run · read-only inventory: ticket staleness, PRs, walkthroughs, broken #anchors, pipeline-page sections and section shapes · CONSTITUTION §15
 │       ├── anchor-style.py                  human-run · rewrites section links between GitHub slugs and Obsidian heading text, to the estate's recorded style · older Session Log entries only with --history · --check fails on an unresolved link or one in the other style
 │       ├── sync.sh                          ← sessionStart · postToolUse · sessionEnd hooks · only with the harness.remote opt-in · pulls, pushes, rebases; a conflict FAILs and changes nothing
 │       ├── harness-housekeeping.sh          human-run · git gc + size report · never touches records
 │       └── harness-drill.sh                 human-run · rehearse restore/bundle/undo · read-only toward the estate
 │
-├── _agents/                                 SOURCE OF TRUTH (versioned) · 15 agents · who reads what: AGENTS.md reading list
+├── _agents/                                 SOURCE OF TRUTH (versioned) · 16 agents · who reads what: AGENTS.md reading list
 │   ├── ticket-init.agent.md                 ┐
 │   ├── orchestrator.agent.md                │ hand-started · runs a ticket end to end · approves only on the operator's word in the session
 │   ├── planner.agent.md                     │ hand-started · plans the ticket end to end, writes Agent-Prompts/, reviews Agent-Output/ · by hand by default, autonomous on the operator's word
-│   ├── implementer.agent.md                 │ hand-started (planner- or orchestrator-started in an autonomous run) · runs ONE prompt · resolves small blockers, lists them · no ticket log, no agents
+│   ├── implementer.agent.md                 │ hand-started (planner- or orchestrator-started in an autonomous run) · runs ONE prompt · resolves small blockers, lists them · no ticket log · starts only recall and explorer
 │   ├── reviewer.agent.md                    │ hand-started (planner- or orchestrator-started in an autonomous run) · design check + review before the PR · blocking findings (CONSTITUTION §11.4)
 │   ├── ticket-closer.agent.md               │ hand-started · close-out, and a walkthrough when asked for (CONSTITUTION §14)
 │   ├── estate-auditor.agent.md              │ hand-started · dated audit + batch fixes + walkthrough backfill (CONSTITUTION §15)
 │   ├── estate-question.agent.md             │ hand-started · answers one general question with citations · writes only on request
 │   ├── ticket-scribe.agent.md               │ deploy-agents.sh → user-level dir
 │   ├── recall.agent.md                      │
+│   ├── explorer.agent.md                    │
 │   ├── check-scribe.agent.md                │   [live · derived · unversioned]
 │   ├── doc-writer.agent.md                  │   drift check (status): differ ⇒ FAIL
 │   ├── knowledge-keeper.agent.md            │   fix ⇒ re-run deploy-agents.sh

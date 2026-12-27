@@ -32,7 +32,7 @@ case_agent_invocability() {
 # job needs when they carry a list at all: ticket-scribe reads, searches, edits and runs the
 # helper; knowledge-keeper can run a check. No agent but the orchestrator may refuse to be
 # started by another.
-AC_WORKERS="ticket-scribe check-scribe knowledge-keeper knowledge-curator doc-writer recall"
+AC_WORKERS="ticket-scribe check-scribe knowledge-keeper knowledge-curator doc-writer recall explorer"
 AC_OPERATOR_FACING="planner ticket-init ticket-closer doc-writer estate-auditor estate-question knowledge-curator retrospective"
 
 # ac_fm KEY FILE — the words of one frontmatter line (brackets and commas become spaces); empty when
@@ -58,6 +58,14 @@ ac_privilege_gaps() {
     agents=$(ac_fm agents "$f")
     for w in $AC_WORKERS; do
       [ "$w" = "$a" ] && continue   # an agent does not list itself
+      case " $agents " in *" $w "*) ;; *) echo "$a: agents lacks $w" ;; esac
+    done
+  done
+  # The implementer and the reviewer are not operator-facing parents, but they start the two readers
+  # (#447). On a host that reads the agents: line, an empty one would stop them without a word.
+  for a in implementer reviewer; do
+    agents=$(ac_fm agents "estate/_agents/$a.agent.md")
+    for w in recall explorer; do
       case " $agents " in *" $w "*) ;; *) echo "$a: agents lacks $w" ;; esac
     done
   done
@@ -93,16 +101,16 @@ ac_privileges() {
     || { echo "BUG [agents-privileged]: a contract would force the operator to switch agent:"; \
          printf '%s\n' "$gaps"; exit 1; }
   echo "  ok [agents-privileged] — every operator-facing contract holds edit, execute and the agent" \
-    "tool with the full worker roster"
+    "tool with the full worker roster, and the implementer and the reviewer list the two readers"
 }
 
 # [agents-core] the agents a daily workflow cannot run without — the planner/implementer loop,
-# close-out and the audit among them — are on harness-status's CORE list, so a missing contract is
+# close-out, the audit and the two readers (#447) among them — are on harness-status's CORE list, so a missing contract is
 # a red with its fix, not a silently shorter roster. Each is moved aside in turn and restored.
 ac_core_roster() {
   local a out
   echo "--- [agents-core]: a missing core agent contract is a status FAIL that names it ---"
-  for a in planner implementer ticket-closer estate-auditor; do
+  for a in planner implementer ticket-closer estate-auditor recall explorer; do
     mv "estate/_agents/$a.agent.md" "estate/_agents/$a.agent.md.aside"
     set +e; out=$(bash estate/_harness/scripts/harness-status.sh 2>&1); set -e
     mv "estate/_agents/$a.agent.md.aside" "estate/_agents/$a.agent.md"
@@ -110,7 +118,7 @@ ac_core_roster() {
       || { echo "BUG [agents-core]: with $a.agent.md missing, status did not FAIL naming it:"; \
            printf '%s\n' "$out" | grep -E '^(FAIL|WARN)'; exit 1; }
   done
-  echo "  ok [agents-core] — planner, implementer, ticket-closer and estate-auditor are core:" \
+  echo "  ok [agents-core] — planner, implementer, ticket-closer, estate-auditor and the two readers are core:" \
     "each missing contract is a FAIL with its fix"
 }
 

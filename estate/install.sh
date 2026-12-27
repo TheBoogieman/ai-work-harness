@@ -1655,6 +1655,7 @@ print_summary() {
   echo "Estate: $TARGET"
   print_summary_mode
   print_summary_created
+  print_summary_new_agents
   echo "Choices (asked or defaulted):"
   print_summary_board
   echo "  workspace root    = $TARGET   (derived from the install target — not asked)"
@@ -1670,6 +1671,25 @@ print_summary() {
 # the question that note existed to answer — is this estate behind the source? — is answered
 # exactly by `install.sh --upgrade --dry-run`, which lists the differing files rather than two
 # labels that were only ever as honest as whoever last edited them.
+
+# print_summary_new_agents (#447) — an upgrade that CREATES an agent contract pins it,
+# but it also KEEPS the estate's own AGENTS.md, constitution and contracts, and those are what tell
+# the other agents that it exists. Until they take their upstream changes the new agent sits unused
+# and nothing else says so: every check is green. So the summary names it and what is still to do.
+# Upgrades only: a fresh install lays the whole set down together.
+print_summary_new_agents() {
+  local rel names=""
+  [ "$UPGRADE" -eq 1 ] || return 0
+  for rel in ${CREATED[@]+"${CREATED[@]}"}; do
+    case "$rel" in _agents/*.agent.md) rel=${rel#_agents/}; names="$names ${rel%.agent.md}" ;; esac
+  done
+  [ -n "$names" ] || return 0
+  echo "Agent contracts created:$names"
+  echo "  If one is new to this estate, no other agent starts it yet: the files this run kept (AGENTS.md,"
+  echo "  CONSTITUTION.md, your agent contracts) have to take their upstream changes first. Merge them as"
+  echo "  CONSTITUTION §18.1 says, or ask the orchestrator to level this estate."
+  return 0
+}
 
 # print_summary_created — the one honest count line: reconfigure-only never creates anything, and
 # an upgrade's count is FOUR numbers rather than one, because "created" is not the interesting

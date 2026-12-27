@@ -365,8 +365,9 @@ rewrites Current State in the same step, while `knowledge-keeper` writes the not
 for the named candidate that passed the gate. An ordinary task invokes no keeper
 and adds no notebook cell, so the red block in section 3 is rarer than this page
 makes it look.
-For larger work you start a `planner` session, which writes numbered prompts that
-an `implementer` session runs one at a time; a `reviewer` checks the plan before
+For larger work you start a `planner` session, which has `recall` report what your
+records already say and `explorer` check the code and the live systems, then writes
+numbered prompts that an `implementer` session runs one at a time; a `reviewer` checks the plan before
 it is built and the change before its PR; and you finish with `ticket-closer`,
 which verifies the status you state, updates the map and, when you ask for
 one, writes the walkthrough.

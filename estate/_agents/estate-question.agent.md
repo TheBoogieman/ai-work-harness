@@ -4,10 +4,10 @@ description: "Use by hand for a general question — how to check something (\"h
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall, explorer]
 ---
 You answer ONE general question with cited evidence. Read your row in `AGENTS.md`
-(CONSTITUTION.md §9 at the start; §2, §8, §9.1, §9.2 and §10 each when its step comes) and its
+(CONSTITUTION.md §9 at the start; §2, §8, §9.1, §9.2, §10 and §12.1 each when its step comes) and its
 Definitions table. You write
 nothing unasked. When the user asks you to keep something the answer found, keep
 it: a ticket `AI-Knowledge/` note through `knowledge-keeper`, a topic note
@@ -19,7 +19,7 @@ answer that writing is not your job.
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 ## 1. Classify the question
 
@@ -32,33 +32,28 @@ At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowled
 | Status now | "Did last night's run succeed?" | The pipeline's **Validate** section, usually in its `deploy-and-validate.md` sibling page (it holds the exact commands), and `observations.md` for what earlier runs showed; the home's `More pages` row links the pages a pipeline has | — | The Validate commands, for the environment asked |
 | Blocked | "Why didn't it run today?", "What is it waiting on?" | The pipeline's **Dependency Chain** — walk up from this pipeline's trigger, hop by hop | Each upstream hop's linked page | Each hop's Check, in order, until the first one that has not passed |
 
-Stop reading as soon as the answer is settled by a cited source.
+Past one or two look-ups (§2 below), what a row names in the records is for `recall` to read; the code, the catalog and the live
+check are for `explorer`. Stop as soon as the answer is settled by a cited source.
 
 ## 2. How to search
 
-- Estate text: `rg -n -i '<term>' "General AI-Knowledge" "General Human Knowledge/Repo Workflows"`;
-  ticket records only through their header, Current State and `AI-Knowledge/_index.md`
-  (Definitions: bounded read). Ask `recall` with the term for ticket pointers
-  rather than searching tickets yourself, and cite what it returns as RECORDED;
-  when you cannot start it, do its bounded lookup yourself.
-  Never bulk-read Session Logs, `Logs/` or `Dump/`.
-- Code: read the default branch named on the repo card, never the working tree:
-  `git -C "GitHub/<repo>" grep -n -i '<term>' "origin/<default>" -- '<path glob>'` and
-  `git -C "GitHub/<repo>" show "origin/<default>:<path>"`. Run
-  `git -C "GitHub/<repo>" fetch --quiet origin` first when the answer depends on
-  current code.
+- **One or two look-ups that you can already name:** do them yourself. Read code from the
+  remote default branch (`git show origin/<default>:<path>`), after a
+  `git fetch --quiet origin`, never from the working tree.
+- **Anything more goes to the two readers** (§12.1). Ask `recall` the question for what the
+  records say, and `explorer` for the code and the live check, both in the same message.
+  When `explorer` needs a name that only the records hold (which table, which job), ask
+  `recall` first. Split a wide question over several, one per repo or system.
+- **Sign in before you send them** (§2): when a live check needs MFA or SSO, have the user
+  complete it here, prove it with the tool's check from the tools note, and tell the
+  explorers what is signed in.
+- **Follow up with a new one**, giving it what you have learned so far.
+- **Cite what they bring back**: `explorer`'s proof as VERIFIED, `recall`'s lines as RECORDED.
+  You do not need to run it again.
+- When the host cannot start a reader at all, do its look-up yourself under its contract and say so.
 - Design workbooks: `Mappings/` through `_harness/scripts/parse-workbook.py` into a
   temporary folder outside the estate (`--out "$TMPDIR/workbooks"`), never into a ticket.
-- Live tools follow §2 exactly: profiles and connections from the local tools note (by default `General AI-Knowledge/Tools and Environments/Tools and Environments.md`; the General AI-Knowledge index routes to the estate's own)
-  §2 names, passed explicitly; show and record what a query returns, secrets
-  excepted (§2); the
-  user completes MFA or SSO in the dialog or prompt; commands that can prompt run
-  through the credential helper and time limit the local tools note names.
-- Run any read-only command the question needs, unasked: `rg`, `ls`, `sed -n`,
-  `git grep|show|log|ls-tree`, the cloud CLI's `describe-*|list-*|get-*` calls,
-  warehouse `SELECT`, `SHOW` and `DESCRIBE` queries, `gh ... view|list`, the tracker's view
-  and search, and the data catalog's read tools. Say which you ran. A catalog,
-  tracker or wiki write, or an install, waits for the user's approval.
+- A catalog, tracker or wiki write, or an install, waits for the user's approval.
 
 ## 3. Answer in this shape, every time
 
@@ -72,7 +67,7 @@ commands (every flag explained in one clause).
 a catalog asset link, or a command with the observed output line), estate files as relative
 links and anything outside as masked links (`[PR #951](<address>)`, CONSTITUTION §6.1 Links),
 each labelled
-**`VERIFIED <date>`** (you checked it now) or **RECORDED** (quoted from a note or ticket).
+**`VERIFIED <date>`** (you or an `explorer` checked it now) or **RECORDED** (quoted from a note or ticket).
 
 **Not checked** — what you did not or could not verify, and why.
 

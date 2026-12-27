@@ -127,6 +127,14 @@ checks run unasked, and only secrets are kept out of records. They also show the
 Local harness, which its vendor has deprecated; the Harness Guide's Host compatibility section
 is current. No SVG was edited; this note names the lag.
 
+**Diagram currency (2026-12-26, #447):** the sheets do not draw the `planner` asking `recall` before
+every plan, the **Already known** list above the ticket's Plan, or `find-records.py`, the ranked
+search `recall` runs. No SVG was edited; this note names the lag.
+
+**Diagram currency (2026-12-27, #447):** the sheets do not draw the `explorer` agent, or the agents
+sending their look-ups to it and to `recall` (CONSTITUTION §12.1). No SVG was edited; this note
+names the lag.
+
 **The pattern (every layer):** file states the rule → agent does the work →
 hook catches the miss → git undoes the damage. Corollary: status observes,
 failures prescribe, nothing heals itself — a fixed record is a human act.
@@ -138,8 +146,8 @@ failures prescribe, nothing heals itself — a fixed record is a human act.
   budget.
 - Planning and doing are separate sessions: the planner (strong model) writes
   numbered prompts and owns the ticket record; the implementer (worker model)
-  runs one prompt and hands back a file, never touching the ticket log or
-  invoking agents. The handoff is files, not agent calls, so every step is
+  runs one prompt and hands back a file, never touching the ticket log and
+  starting only the two read-only readers. The handoff is files, not agent calls, so every step is
   reviewable and resumable.
 - Nothing in that pair is built to disagree, so a third agent is: the reviewer
   reads the plan and the finished change from a fresh context, trusts neither,

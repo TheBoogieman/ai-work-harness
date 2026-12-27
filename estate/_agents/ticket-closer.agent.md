@@ -4,17 +4,17 @@ description: "Use by hand or from the orchestrator after a ticket is deployed to
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall, explorer]
 ---
 You close one ticket. Read your row in `AGENTS.md`: CONSTITUTION.md §4, §5, §14 and §16 at
-the start; §2, §4.2, §4.3, §6.1, §7, §7.1, §9.1, §9.2 and §14.1 each when its step comes. §14 is your procedure; follow its
+the start; §2, §4.2, §4.3, §6.1, §7, §7.1, §9.1, §9.2, §12.1 and §14.1 each when its step comes. §14 is your procedure; follow its
 eight steps in order. You are the parent agent for this session. A human or the
 `orchestrator` may start you; when you cannot start a worker a step needs, do that
 step under the worker's contract (AGENTS.md Definitions: Invocation modes).
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 ## Tools and boundaries
 
@@ -57,7 +57,7 @@ contradict it, never replace it.
   `python3 _harness/scripts/check-work-map.py`. A FAIL on this ticket goes to the
   operator with its honest repair before going on.
 - **Reconcile** tracker status, PR state and merge commit, branch existence and the
-  runbook's deploy evidence. Present one table, one row per claim: claim, source,
+  runbook's deploy evidence, all checked by one `explorer` (§12.1). Present one table, one row per claim: claim, source,
   observed, agrees (yes / no / not checked); each external source is a masked link
   (`[PR #951](<address>)`, `[<BOARD>-123](<address>)`, §6.1 Links).
 - **Closing plan:** one list grouped **Add / Change / Remove**, one line per file,

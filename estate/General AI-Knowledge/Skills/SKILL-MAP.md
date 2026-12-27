@@ -30,7 +30,8 @@ belongs, and where a new skill would go. Skills advise and never gate. Every ski
 |---|---|
 | Every operator-facing agent | `i-have-adhd` at the start of each run |
 | `doc-writer` | The `Doc-*` skill of the document it is asked for |
-| `planner` | `Repo-<name>` and `Pipeline-<pattern>` for the ticket's repo and kind of change; `SQL-Writing` before writing SQL into a prompt |
+| `recall` | `Repo-<name>` and `Pipeline-<pattern>` for the ticket's repo and kind of change, before a plan: it reports to the `planner` what they ask for |
+| `planner` | `SQL-Writing` before writing SQL into a prompt; it names in the prompt the `Repo-` and `Pipeline-` skills that `recall` reported |
 | `implementer` | Only what its prompt names |
 | `reviewer` | `Repo-<name>` and `Pipeline-<pattern>`, to check a change against how the estate does it; `SQL-Writing` |
 | `ticket-closer` | `Doc-Ticket-Walkthrough` and `Doc-Pipeline-Home`, through `doc-writer` |

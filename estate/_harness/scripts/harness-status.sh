@@ -32,9 +32,11 @@ epoch_from_date() {  # YYYY-MM-DD -> epoch
 }
 fails=0
 # Agents whose absence breaks a daily workflow: init, the planner/implementer loop, close-out,
-# the recorders, documentation, curation and the audit.
+# the recorders, documentation, curation and the audit; and the two readers (#447), which every
+# plan starts: without one the planner does the reading itself, which works and costs far more,
+# so nothing else would say that it is gone.
 CORE=(ticket-init planner implementer ticket-closer ticket-scribe check-scribe doc-writer
-  knowledge-keeper knowledge-curator estate-auditor)
+  knowledge-keeper knowledge-curator estate-auditor recall explorer)
 
 # ---- #71 WARN aging: one primary-observation state file + tunable tiers + the WARN chokepoint ----
 # Doctrine says yellow SCHEDULES, but nothing aged a yellow, so a months-old WARN silently read as

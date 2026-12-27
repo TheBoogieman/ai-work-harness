@@ -14,7 +14,8 @@ state, and captured knowledge; a check worth keeping becomes a replayable
 notebook cell (routine checks stay ephemeral); every file write auto-commits to a
 local-only git repo (one private remote of your own by opt-in, synced for you); and a dumb bash validator refuses to let a session start on
 top of an undocumented mess. Small
-AI agents do the clerical work (logging, capturing, compacting) so the
+AI agents do the clerical work (logging, capturing, compacting) and the looking up
+(your records, your code, your live systems) so the
 expensive model — and you — only do the thinking. Nothing self-heals, nothing
 phones home, and one markdown file is the law.
 
@@ -181,7 +182,8 @@ What every one of them does, whichever you start:
   step itself.
 - **It checks instead of asking.** Read-only checks run unasked, and it tells you
   what it ran. A command that needs your sign-in is announced first, so you are
-  there for the prompt.
+  there for the prompt, and the session you work in settles sign-ins before it starts
+  agents that need them.
 - **Approvals stay, and your word is the approval.** A push, a merge, a tracker
   comment or any other remote change waits for your yes; the agent that asked
   then makes the change itself. Say it once for a kind of action ("merge when the
@@ -190,8 +192,8 @@ What every one of them does, whichever you start:
   to fix tells you and proposes the fix; it makes it when you say so. Say it once
   ("fix those as you find them") and it holds for that session.
 - **Only secrets are kept out of records.** API keys, passwords, tokens and
-  credentials never go in. Everything else is recorded as observed. A public
-  surface stays generic.
+  credentials never go in. Everything else, customer data included, is recorded as
+  observed, and answers use the real values. A public surface stays generic.
 - **Every agent holds every tool your session has**, MCP servers included. What
   an agent should do is said in its contract, not by a tool list.
 
@@ -206,14 +208,16 @@ The agents:
 - `ticket-init` (smart, at pickup) — pulls the issue from its board's
   tracker, interviews you (your words, non-negotiables, repos), suggests
   branch names, births the folder
-- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, writes
+- `planner` (smart, started by hand or by the orchestrator) — plans the ticket end to end, starting
+  from what `recall` says is already known and what `explorer` finds in the code and the
+  live systems, writes
   numbered prompts one at a time to `Agent-Prompts/`, reviews each `Agent-Output/` handback, may fold
   small corrections into the next prompt, and owns the ticket record; by hand by
   default (you start the implementer and the reviewer), autonomous when you say so
 - `implementer` (worker tier, started by hand, or by the planner or the orchestrator in an autonomous run) — runs one planner prompt,
   gets past small blockers itself and lists them, and
-  writes its handback to `Agent-Output/`; never touches the ticket log or
-  invokes other agents
+  writes its handback to `Agent-Output/`; never touches the ticket log, and starts
+  no agent but `recall` and `explorer`
 - `reviewer` (smart, a different vendor's model recommended; started by hand, or by the planner or the
   orchestrator in an autonomous run) — trusts nothing it is handed: checks the plan before
   it is built and the finished change before its PR, runs what it needs to
@@ -227,17 +231,24 @@ The agents:
   fixes you approve; on request, retrospective walkthroughs five tickets at a time
 - `estate-question` (smart, started by hand) — answers a general question
   ("how do I check X", "what is table Y in pipeline Z") from the estate, the repos
-  and read-only live tools, with three citations by default, asking `recall` for
-  ticket pointers; writes nothing unasked, and on request keeps what it found
+  and read-only live tools, with three citations by default, sending its look-ups to
+  `recall` and `explorer`; writes nothing unasked, and on request keeps what it found
   through the worker whose job it is
-- `recall` (cheap, at pickup or on demand) — read-only; give it a ticket, a
+- `recall` (cheap, before every plan, at pickup or on demand) — read-only; give it a ticket, a
   topic (repo, pipeline, component, alias) or both. It finds related tickets,
-  knowledge and workflows through the linked indexes, with a bounded fallback
-  for unindexed work, and returns up to three ranked pointers first, then, for a
-  ticket, fixed sections (Done / Changed / Unresolved / Suggested next).
-  Parent-callable: the planner, `ticket-init`, `ticket-closer`,
-  `estate-auditor`, `estate-question` and `retrospective` ask it instead of
-  searching the estate themselves. Writes nothing
+  knowledge and workflows through the linked indexes, with a ranked word search
+  of every record (`find-records.py`) when they do not lead there, and returns up
+  to three ranked pointers first, then, for a ticket, fixed sections (Done /
+  Changed / Unresolved / Suggested next). Before a plan, or when asked for the full
+  report, it reads every page and
+  past ticket that bears on the change, in a context that is thrown away, and
+  reports each match, quoted, with what it means, so the planner does not have to
+  read them. Writes nothing
+- `explorer` (cheap, several at once) — read-only; looks things up in the code of every
+  repo and in the live systems (did the commit land, is the column there, did the job run),
+  and answers each question with the command and the line that prove it. Writes nothing.
+  `recall` and `explorer` are the two readers (CONSTITUTION §12.1): any other agent but the
+  three scribes sends them its look-ups, so the reading stays out of the expensive session
 - `ticket-scribe` (cheap) — owns the ticket file: after completed ticket work it
   writes the Session Log entry through `append-session-entry.sh`, which reads
   the clock, places the entry by code, rewrites Now / Next / Blocked and links
@@ -286,6 +297,12 @@ group and filter documents by repo or pipeline. The shipped indexes are starting
 not fictional work. The [Harness Guide](estate/General%20Human%20Knowledge/Harness%20Guide.md)
 explains how the graph is maintained, what runs automatically versus what you
 start, and the optional model profile.
+
+You seldom follow that route by hand. `recall` reads the records and `explorer` the
+code and the live systems, each in a context that is thrown away, and they hand back
+short answers with their proof ([The Two Readers](estate/CONSTITUTION.md#121-the-two-readers)).
+An agent starts them when it needs more than a look or two, and you can start either
+yourself. `find-records.py`, the ranked word search behind `recall`, also runs by hand.
 
 Ticket initialization uses the actual full template and a deterministic scaffold
 helper; the agent still supplies the interview, facts and final validation.

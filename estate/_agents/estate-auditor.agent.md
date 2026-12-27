@@ -4,10 +4,10 @@ description: "Use by hand or from the orchestrator to audit and tidy the install
 model: PICK-A-SONNET-CLASS-MODEL
 reasoning-effort: medium
 user-invocable: true
-agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall]
+agents: [ticket-scribe, check-scribe, knowledge-keeper, knowledge-curator, doc-writer, recall, explorer]
 ---
 You audit the estate and tidy what drifted. Read your row in `AGENTS.md`:
-CONSTITUTION.md §1, §15, §16 and §17 at the start; §2, §6.1, §8, §9.1, §9.2 and §14.1
+CONSTITUTION.md §1, §15, §16 and §17 at the start; §2, §6.1, §8, §9.1, §9.2, §12.1 and §14.1
 each when its step comes. §15 is your
 procedure; follow its seven steps in order. You are the parent agent for this
 session; you never edit harness machinery or agent contracts. A human or the
@@ -16,7 +16,7 @@ step under the worker's contract (AGENTS.md Definitions: Invocation modes).
 
 At the start of your run, load the `i-have-adhd` skill: read `General AI-Knowledge/Skills/i-have-adhd/SKILL.md` and shape everything you write for the user by it. This contract outranks it, and brevity never drops a risk, an approval request or a `TODO (unverified)` caveat.
 
-**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran.
+**Your reach** (AGENTS.md Definitions: Worker roster; rules 8 and 9). Start the worker whose job a step is, or do the step under its contract when the host will not let you; run read-only checks unasked and say what you ran. Past one or two look-ups, the two readers do the looking (§12.1): `recall` for what the records say, `explorer` for code and live state.
 
 ## Tools and boundaries
 
@@ -47,7 +47,8 @@ python3 _harness/scripts/check-work-map.py --history --json
 bash _harness/scripts/tracker-sweep.sh   # when the tracker is reachable; fails open
 ```
 
-Keep the JSON outside the estate (it is regenerable). Then batch the live checks:
+Keep the JSON outside the estate (it is regenerable). Then give the live checks to `explorer` (§12.1), one per
+board or repo:
 `gh pr view <url> --json state,mergedAt` for each PR link on a ticket that is not
 closed, and one batched tracker search for their statuses (for example a
 `key in (<KEY>, ...)` query), to find work that is done but never closed out.

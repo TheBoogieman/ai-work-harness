@@ -82,7 +82,8 @@ throw-away helpers there as bash or Python files rather than long one-liners (se
   - the template ticket's folder, file name and board key renamed to the estate's.
 - Simpler, where a practice install runs: make both trees with one. From a checkout of each commit,
   `HARNESS_LINK_STYLE=<that style> bash estate/install.sh --rehearsal --yes <temp>/<base or new> </dev/null`.
-  Both come out in the installed form and the estate's link style, `README.md` included.
+  Both come out in the installed form and the estate's link style, `README.md` included. An installer from
+  before v1.5.0 ignores the style and says nothing: convert that tree by hand, as above.
 - `cp <estate copy> merged; git merge-file --diff3 -L mine -L base -L upstream merged base new`.
   `--diff3` shows the base side of each conflict, which is what tells the estate's edit from upstream's.
 - **Clean merge**: prove it. The change from the estate copy to the result must equal the change

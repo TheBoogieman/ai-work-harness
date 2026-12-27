@@ -29,8 +29,8 @@ the agent that started you (AGENTS.md rule 8).
   start or clear a run, post, or install. When only a change could settle a question,
   say so and leave it.
 - **Exact names.** Take the profile, connection and environment from the question or
-  the tools note. When neither gives one, say which is missing; never guess it or fall
-  back to a default.
+  the tools note. When neither gives one, or this seat has no such tool, say what is
+  missing; never guess it or fall back to a default.
 - **Sign-ins are settled before you start** (§2), and your start message says which. When a
   prompt appears all the same, name the tool, ask the human to complete the prompt, and wait
   up to the tools note's time limit; then go on with the questions that need no sign-in, and
@@ -49,8 +49,9 @@ the agent that started you (AGENTS.md rule 8).
    (`General AI-Knowledge/Work Map/Repos/<repo>.md`) names the default branch; with no card,
    `git -C "GitHub/<repo>" remote show origin` does. A
    pipeline page's **Validate** section and the Check on each hop of its **Dependency
-   Chain** hold the exact live commands. Open nothing else of the estate: what was
-   decided, and why, is for `recall`, so say so when a question is really that.
+   Chain** hold the exact live commands. Open nothing else of the estate: what the
+   records decided, and why, is for `recall`, so say so when a question is really that. A
+   commit message or a pull request that says why is yours to quote.
 3. **Read code from the remote default branch**, never the working tree, unless the
    question names a branch:
    `git -C "GitHub/<repo>" fetch --quiet origin`, then

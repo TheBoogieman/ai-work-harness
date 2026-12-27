@@ -56,7 +56,9 @@ the agent that started you (AGENTS.md rule 8).
    question names a branch:
    `git -C "GitHub/<repo>" fetch --quiet origin`, then
    `git -C "GitHub/<repo>" grep -n -i '<term>' "origin/<default>" -- '<path glob>'` and
-   `git -C "GitHub/<repo>" show "origin/<default>:<path>"`.
+   `git -C "GitHub/<repo>" show "origin/<default>:<path>"`. When another agent is fetching
+   the same repo the fetch fails on a lock: wait a few seconds and fetch once more, and when
+   that fails too, say how old the copy is that you read.
 4. **Look a second way before you say it is not there**: another spelling, another
    repo, the catalog.
 

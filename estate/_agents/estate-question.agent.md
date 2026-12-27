@@ -37,7 +37,8 @@ check are for `explorer`. Stop as soon as the answer is settled by a cited sourc
 
 ## 2. How to search
 
-- **One or two look-ups that you can already name:** do them yourself.
+- **One or two look-ups that you can already name:** do them yourself. Read code from the
+  remote default branch (`git show origin/<default>:<path>`), never the working tree.
 - **Anything more goes to the two readers** (§12.1). Ask `recall` the question for what the
   records say, and `explorer` for the code and the live check, both in the same message.
   When `explorer` needs a name that only the records hold (which table, which job), ask
@@ -48,7 +49,7 @@ check are for `explorer`. Stop as soon as the answer is settled by a cited sourc
 - **Follow up with a new one**, giving it what you have learned so far.
 - **Cite what they bring back**: `explorer`'s proof as VERIFIED, `recall`'s lines as RECORDED.
   You do not need to run it again.
-- When you cannot start a reader, do its look-up yourself under its contract and say so.
+- When the host cannot start a reader at all, do its look-up yourself under its contract and say so.
 - Design workbooks: `Mappings/` through `_harness/scripts/parse-workbook.py` into a
   temporary folder outside the estate (`--out "$TMPDIR/workbooks"`), never into a ticket.
 - A catalog, tracker or wiki write, or an install, waits for the user's approval.

@@ -1244,7 +1244,9 @@ readers themselves and the three that only write down what they are handed
   reader costs you as much as running them.
 - **All at once.** Write down everything you need to know, group what is looked up in the
   same place, and start one reader for each group in the same message. When `explorer`
-  needs a name only the records hold, ask `recall` first.
+  needs a name only the records hold, ask `recall` first. A host may limit how many agents
+  run at once: when it refuses one for that, wait for one to finish and start the next. Do
+  not take the reading back yourself.
 - **Sign in first** (§2): several readers would each ask for the same MFA. Say in each start
   message what is signed in.
 - **Build on the answer.** A line quoted with its command or its `path:line` is checked

@@ -85,10 +85,10 @@ that word. It stops only where §11 says.
    that bears on the change, and reports each match: the words that matter, quoted with
    their `path:line`, and what they mean here. **Plan from that report, and do not open
    those pages or tickets yourself**, not even to check it: a quoted line is a record you
-   have read. When the report leaves a question open that the plan needs, or two records
+   have read. The exception is the one fact that a step nobody can undo rests on (§12.1). When the report leaves a question open that the plan needs, or two records
    disagree, start `recall` afresh with that question and wait for its answer; a message to
    one that has finished is answered after your turn has ended. When the host
-   will not start it, do it yourself under its contract and say so. Only a small correction
+   cannot start it at all, do it yourself under its contract and say so. Only a small correction
    skips it.
    **What no record can settle goes to `explorer`**, past one or two look-ups (§12.1): the code, the branch, the
    remote, live state, what feeds or reads a table. Write down every such question the

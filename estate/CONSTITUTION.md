@@ -1256,10 +1256,10 @@ readers themselves and the three that only write down what they are handed
 - **Start a new one for a follow-up**, and tell it what you have learned. Message one that
   has already answered only when what it read is what you need and cannot be put in a few
   lines: its reply may come only after your turn has ended.
-- **An open question is an answer.** When a reader could not settle something, send a new
-  one with a better question or look yourself. *Never substitute* (§11) is for a reader that
-  could not do its job at all (a tool it lacks, a model that is not there), not for a
-  question it could not settle.
+- **An open question is an answer**, whatever left it open: a record that is silent, a tool
+  the reader was refused, a sign-in that did not reach it. Build on what it did settle, and
+  for the rest send a new one with a better question or look yourself. *Never substitute*
+  (§11) is for a reader that came back with nothing because it could not work at all.
 - **They change nothing.** A commit, a push, a pull request or a tracker write stays with
   the agent that has the operator's yes (AGENTS.md rule 8).
 - **These are defaults, and the operator's word wins** (AGENTS.md rule 8): how many

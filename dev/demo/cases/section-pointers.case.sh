@@ -139,8 +139,8 @@ PY
 # 5. A pointer of another kind that goes stale the same way (#450): the message a retire-list row
 #    prints when an upgrade retires a file. It is prose, so renaming a script leaves it naming one
 #    that is gone, and whoever upgrades from an old release is sent there. Every script a message
-#    names must be one the harness ships. The row's own first field is let through, because a
-#    message may name the file it is about. Rows are TAB-separated; field two is the message.
+#    names must be one the harness ships, so a message cannot name the retired file either. Rows
+#    are TAB-separated; field two is the message.
 #    REVERT-PROVABLE: put append_notebook_cell.py back into a message and this reds.
 sp_retire_messages() {
   local list="estate/_harness/retire-list.tsv" old msg rest name checked=0 bad=""
@@ -148,7 +148,6 @@ sp_retire_messages() {
   while IFS=$'\t' read -r old msg rest; do
     case "$old" in ''|'#'*) continue ;; esac
     for name in $(printf '%s\n' "$msg" | grep -oE '[A-Za-z0-9_-]+\.(sh|py)' || true); do
-      [ "$name" = "${old##*/}" ] && continue
       checked=$((checked+1))
       [ -f "estate/_harness/scripts/$name" ] || [ -f "estate/$name" ] || bad="$bad ${old##*/}:$name"
     done
